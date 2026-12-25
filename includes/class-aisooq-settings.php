@@ -111,6 +111,10 @@ class AI_Sooq_Settings {
 			'allow_status_writeback' => 0,
 			'debug_log'             => 0,
 			'enable_updates'        => 1,
+			// Content shortcodes. The token is optional: needed only when the
+			// store enforces storefront tokens, and it lifts the per-IP limit.
+			'storefront_token'      => '',
+			'content_cache_ttl'     => 60,
 			// WooCommerce-method → platform-shipping-rate map, keyed by the
 			// shipping line code "<method_id>:<instance_id>" → platform rate id.
 			'shipping_map'          => array(),
@@ -518,12 +522,19 @@ class AI_Sooq_Settings {
 			// Secret is write-only in the UI: blank submit keeps the stored value.
 			$secret_in                = isset( $raw['client_secret'] ) ? trim( $raw['client_secret'] ) : '';
 			$clean['client_secret']   = ( '' === $secret_in ) ? $existing['client_secret'] : sanitize_text_field( $secret_in );
+			// Write-only like the secret; a tick is the only way to remove it.
+			$token_in                  = isset( $raw['storefront_token'] ) ? sanitize_text_field( trim( $raw['storefront_token'] ) ) : '';
+			$clean['storefront_token'] = ( '' === $token_in ) ? $existing['storefront_token'] : $token_in;
+			if ( ! empty( $raw['storefront_token_remove'] ) ) {
+				$clean['storefront_token'] = '';
+			}
 		} else {
 			$clean['api_base']        = $existing['api_base'];
 			$clean['storefront_base'] = $existing['storefront_base'];
 			$clean['sid']             = $existing['sid'];
 			$clean['client_id']       = $existing['client_id'];
 			$clean['client_secret']   = $existing['client_secret'];
+			$clean['storefront_token'] = $existing['storefront_token'];
 		}
 		// Held to `update_plugins`, not this screen's `manage_woocommerce`: a
 		// shop manager should not be able to switch off the channel that
@@ -574,6 +585,8 @@ class AI_Sooq_Settings {
 		$clean['catalog_sync_dir']      = $clean['category_sync_dir'];
 		$clean['allow_status_writeback'] = empty( $raw['allow_status_writeback'] ) ? 0 : 1;
 		$clean['debug_log']             = empty( $raw['debug_log'] ) ? 0 : 1;
+		$content_ttl                    = absint( isset( $raw['content_cache_ttl'] ) ? $raw['content_cache_ttl'] : 60 );
+		$clean['content_cache_ttl']     = max( 60, min( 3600, $content_ttl ? $content_ttl : 60 ) );
 		$clean['abandoned_idle_min']    = max( 5, absint( isset( $raw['abandoned_idle_min'] ) ? $raw['abandoned_idle_min'] : 30 ) );
 
 		$statuses = isset( $raw['order_statuses'] ) && is_array( $raw['order_statuses'] ) ? $raw['order_statuses'] : array();

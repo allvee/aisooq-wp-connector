@@ -309,6 +309,60 @@ class AI_Sooq_Api_Client {
 		return $this->storefront_post( $path, $body, $auth, self::TIMEOUT_INTERACTIVE );
 	}
 
+	/**
+	 * Read headless-CMS content from the STOREFRONT host, as any headless shop
+	 * does: X-Store-Sid, plus the storefront token when one is set. Never the
+	 * OAuth token. Redirects are not followed, so the token stays on the host
+	 * the operator configured. The token is never logged.
+	 *
+	 * @param string $path    Path below /api/v1.
+	 * @param array  $query   Query arguments.
+	 * @param string $etag    Sent as If-None-Match when not empty.
+	 * @param int    $timeout Seconds.
+	 * @return array|WP_Error `status`, `etag`, `body` (array or null).
+	 */
+	public function storefront_read( $path, array $query = array(), $etag = '', $timeout = self::TIMEOUT_INTERACTIVE ) {
+		$headers = array(
+			'Accept'      => 'application/json',
+			'X-Store-Sid' => $this->settings->get_sid(),
+		);
+		$token = trim( (string) $this->settings->get( 'storefront_token' ) );
+		if ( '' !== $token ) {
+			$headers['X-Storefront-Token'] = $token;
+		}
+		if ( '' !== $etag ) {
+			$headers['If-None-Match'] = $etag;
+		}
+		$url = $this->storefront_base() . $path;
+		if ( $query ) {
+			$url .= '?' . http_build_query( $query, '', '&', PHP_QUERY_RFC3986 );
+		}
+
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout'     => (int) $timeout,
+				'redirection' => 0,
+				'headers'     => $headers,
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			$this->logger->error( 'GET ' . $path . ' transport error: ' . $response->get_error_message() );
+			return $response;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( 200 !== $code && 304 !== $code ) {
+			$this->logger->debug( 'GET ' . $path . ' -> HTTP ' . $code );
+		}
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+		$tag  = wp_remote_retrieve_header( $response, 'etag' );
+		return array(
+			'status' => $code,
+			'etag'   => is_string( $tag ) ? $tag : '',
+			'body'   => is_array( $body ) ? $body : null,
+		);
+	}
+
 	/** Back-compat alias: public (unauthenticated) storefront POST. */
 	public function public_post( $path, $body ) {
 		return $this->storefront_post( $path, $body, false );

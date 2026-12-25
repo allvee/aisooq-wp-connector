@@ -59,6 +59,17 @@ Then:
   (`Connected to store "<sid>"`) means you're live.
 - **Sync now** → backfills your recent orders to the platform.
 
+## 5. Show platform content (optional)
+
+The `[aisooq_content]` and `[aisooq_content_list]` shortcodes read public content
+from the storefront API. They need the Store SID and the API address, not the
+OAuth app.
+
+If your store enforces storefront tokens (or you want to lift the limit of 120
+requests a minute per IP address), mint a token in the platform admin under
+**Storefront tokens** (`POST /storefront-tokens`) with the `read_content` scope,
+and paste it into **AI Sooq → Advanced → Storefront token**.
+
 ## Where do I find my host URLs?
 
 They're the public domains your AI Sooq platform is served on:

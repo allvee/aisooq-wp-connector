@@ -289,6 +289,7 @@ class AI_Sooq_Install {
 		AISOOQ_PRODUCT_SYNC_ACTION,
 		AISOOQ_PRODUCT_DELETE_ACTION,
 		AISOOQ_ABANDONED_PUSH_ACTION,
+		'aisooq_content_refresh',
 	);
 
 	public static function deactivate() {

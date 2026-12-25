@@ -62,6 +62,9 @@ class AI_Sooq_Plugin {
 
 	private $products_column;
 
+	/** @var AI_Sooq_Content */
+	private $content;
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -103,6 +106,10 @@ class AI_Sooq_Plugin {
 		// components only hook when the connection is Active — flipping the
 		// master switch off fully pauses order/abandoned/analytics/fraud/poll.
 		$this->settings->register();
+		// Content shortcodes only read, so the pause switch leaves them alone: a
+		// paused sync must not turn a published page into raw shortcode text.
+		$this->content = new AI_Sooq_Content( new AI_Sooq_Content_Cache( $this->settings, $this->api ) );
+		$this->content->register();
 		add_action( 'admin_notices', array( 'AI_Sooq_Install', 'admin_notices' ) );
 		// Registered unconditionally: a data-subject request must be honourable
 		// even while the connection is paused — the captured PII is still here.

@@ -43,6 +43,7 @@ function aisooq_uninstall_site() {
 		'aisooq_redirect_push_hashes',
 		'aisooq_redirects',
 		'aisooq_robots_disallow',
+		'aisooq_content_gen',
 		// Previous names.
 		'shopify_pulse_settings',
 		'shopify_pulse_status',
@@ -63,6 +64,18 @@ function aisooq_uninstall_site() {
 	delete_transient( 'aisooq_dashboard_stats' );
 	delete_site_transient( 'aisooq_update_manifest' );
 	delete_site_transient( 'aisooq_update_etag' );
+
+	// Cached content reads (`aisooq_c_*`). With an external object cache these
+	// are not in the table and expire on their own within a day.
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+			$wpdb->esc_like( '_transient_aisooq_c_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_aisooq_c_' ) . '%'
+		)
+	);
+	// The refresh event carries arguments, so it is removed by hook.
+	wp_unschedule_hook( 'aisooq_content_refresh' );
 
 	$crons = array(
 		'aisooq_abandoned_sweep',
@@ -88,7 +101,7 @@ function aisooq_uninstall_site() {
 	// scheduled minutes before uninstall would keep being retried against a
 	// callback that no longer exists.
 	if ( function_exists( 'as_unschedule_all_actions' ) ) {
-		foreach ( array( 'aisooq_sync_order', 'aisooq_sync_customer', 'aisooq_sync_term', 'aisooq_sync_product', 'aisooq_delete_product', 'aisooq_abandoned_push' ) as $action ) {
+		foreach ( array( 'aisooq_sync_order', 'aisooq_sync_customer', 'aisooq_sync_term', 'aisooq_sync_product', 'aisooq_delete_product', 'aisooq_abandoned_push', 'aisooq_content_refresh' ) as $action ) {
 			// Hook only, no group: with both set this fell through to an exact
 			// match on EMPTY args, and every job here carries args, so it removed
 			// nothing. See AI_Sooq_Install::deactivate() for the full story.

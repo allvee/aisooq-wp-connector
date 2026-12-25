@@ -6,7 +6,7 @@ Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 6.0
 WC tested up to: 9.9
-Stable tag: 2.16.0
+Stable tag: 2.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,16 @@ No — one WooCommerce site connects to one AI Sooq store (one OAuth app = one
 store). Run separate sites for separate stores.
 
 == Changelog ==
+
+= 2.17.0 =
+
+* **New: content shortcodes.** `[aisooq_content]` shows one entry and
+  `[aisooq_content_list]` shows a list from your AI Sooq content (an FAQ, a size
+  guide, store locations), read from the storefront API.
+* Content is cached and refreshed in the background; if the platform is down the
+  last copy stays on the page. A "Clear content cache" button is under
+  Settings, Advanced.
+* New optional setting: storefront token.
 
 = 2.16.0 =
 

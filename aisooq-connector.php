@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/allvee/aisooq-wp-connector
  * Update URI:        https://github.com/allvee/aisooq-wp-connector
  * Description:        Mirrors WooCommerce orders, incomplete/abandoned carts and analytics into the AI Sooq platform so a store can be managed from there. Connects any WooCommerce site to one AI Sooq store via OAuth.
- * Version:           2.16.0
+ * Version:           2.17.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            AI Sooq
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'AISOOQ_VERSION', '2.16.0' );
+define( 'AISOOQ_VERSION', '2.17.0' );
 define( 'AISOOQ_FILE', __FILE__ );
 define( 'AISOOQ_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AISOOQ_URL', plugin_dir_url( __FILE__ ) );
@@ -94,6 +94,8 @@ require_once AISOOQ_DIR . 'includes/class-aisooq-blocklist-admin.php';
 require_once AISOOQ_DIR . 'includes/class-aisooq-updater.php';
 require_once AISOOQ_DIR . 'includes/class-aisooq-failed-admin.php';
 require_once AISOOQ_DIR . 'includes/class-aisooq-privacy.php';
+require_once AISOOQ_DIR . 'includes/class-aisooq-content-cache.php';
+require_once AISOOQ_DIR . 'includes/class-aisooq-content.php';
 require_once AISOOQ_DIR . 'includes/class-aisooq-install.php';
 require_once AISOOQ_DIR . 'includes/class-aisooq-plugin.php';
 

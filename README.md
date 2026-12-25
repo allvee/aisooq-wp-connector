@@ -25,6 +25,7 @@ AI Sooq Connector links a single WooCommerce store to the AI Sooq platform. It k
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [Content shortcodes](#content-shortcodes)
 - [Admin screen](#admin-screen)
 - [Architecture](#architecture)
 - [Platform endpoints](#platform-endpoints)
@@ -63,6 +64,8 @@ AI Sooq Connector links a single WooCommerce store to the AI Sooq platform. It k
 | Products / variants | Yes | Yes | Two-way (Yoast / Rank Math / AIOSEO) |
 
 **One-way flows:** abandoned carts, analytics events, and attribution are push-only (WC → Platform). SEO redirects and robots rules are pull-only (Platform → WC).
+
+**Content shortcodes** — Show content from your AI Sooq store (an FAQ, a size guide, store locations) on any WordPress page without copying it. See [Content shortcodes](#content-shortcodes).
 
 ## How it works
 
@@ -172,6 +175,42 @@ All settings live in the `aisooq_connector_settings` option.
 | `allow_status_writeback` | Allow the platform to reconcile WooCommerce order status (forward-only). |
 | `debug_log` | Write verbose logs via `WC_Logger`. |
 
+**Content**
+
+| Field | Meaning |
+| --- | --- |
+| `storefront_token` | Optional storefront access token with the `read_content` scope, sent as `X-Storefront-Token`. Required only if the store enforces storefront tokens; it also lifts the per-IP limit of 120 requests a minute. |
+| `content_cache_ttl` | Seconds before cached content is refreshed, 60 to 3600 (default 60). |
+
+## Content shortcodes
+
+Put these in a page or post (in the block editor, use the Shortcode block).
+
+```
+[aisooq_content type="faq" handle="shipping" fields="question,answer" locale="bn" market="12"]
+[aisooq_content_list type="faq" take="10" sort="position:asc" filter="topic=delivery"]
+```
+
+| Attribute | Used by | Meaning |
+| --- | --- | --- |
+| `type` | both | The content type's handle. Required. |
+| `handle` | one entry | The entry's handle. A type that holds one entry needs none. |
+| `fields` | both | Comma list of field keys, shown in that order. Default: all. |
+| `locale` | both | Language, for example `bn`. Default: the page's WordPress language. |
+| `market` | both | Market id, for types limited to some markets. |
+| `take` | list | 1 to 20, default 10. |
+| `sort` | list | `key:asc` or `key:desc`. |
+| `filter` | list | `key=value` pairs separated by `;`, on fields marked filterable. All must match. |
+
+An attribute that does not fit these rules renders nothing. So does content that is missing, not public or refused; a user who can edit posts finds the reason in an HTML comment in the page source.
+
+**What is shown.** Text, numbers, yes/no, links, rich text (filtered with `wp_kses_post`), https pictures, and lists of these. Markdown is shown as plain text. References, JSON objects, components, blocks, videos and files are skipped. No field names are printed; style with the classes `aisooq-content`, `aisooq-item` and `aisooq-field-<key>`.
+
+**Caching.** Each call is cached. After `content_cache_ttl` the old copy is shown at once and refreshed in the background; if the platform is down, the old copy stays for up to a day. **Clear content cache** is under Settings, Advanced. A page cache plugin keeps whole pages by its own rules.
+
+**Theming.** A theme can provide `aisooq/content-entry.php` or `aisooq/content-list.php`. It receives `$args['entry']` or `$args['list']` (the decoded platform answer) and `$args['atts']`, and **must escape its own output**: the values are not sanitised for it. Without a template, the plugin's HTML passes through the `aisooq_content_html` filter.
+
+
 ## Admin screen
 
 The **AI Sooq** settings page gives you:
@@ -193,6 +232,8 @@ includes/
 ├── class-aisooq-settings.php        Admin screen + Verify / Sync / status badge
 ├── class-aisooq-api-client.php      OAuth token + signed HTTP (admin + storefront hosts)
 ├── class-aisooq-logger.php          WC_Logger wrapper
+├── class-aisooq-content.php         Content shortcodes: attribute rules + escaping
+├── class-aisooq-content-cache.php   Transient cache with ETag revalidation
 ├── class-aisooq-order-mapper.php    WC_Order → payload
 ├── class-aisooq-order-sync.php      Order hooks → Action Scheduler → /connect/orders
 ├── class-aisooq-status-poller.php   Poll → reconcile WC status (forward-only)
@@ -230,6 +271,7 @@ uninstall.php                      Cleans options, token, cron, and the capture 
 | GET | `/connect/robots` | Fetch robots disallow rules | Admin |
 | POST | `/pixel/events` | Analytics events (fanned to Meta / TikTok / GA4) | Storefront |
 | POST | `/fraud/screen` | Screen a checkout | Storefront |
+| GET | `/content/:type[/:handle]` | Content for the shortcodes (no OAuth token) | Storefront |
 
 ## Extending
 
@@ -252,6 +294,7 @@ deprecated aliases, so a filter written against an older release keeps working.
 | Filter | Default | What it decides |
 | --- | --- | --- |
 | `aisooq_order_payload` | payload | The order body, before it is pushed. |
+| `aisooq_content_html` | HTML | The content shortcode output (already escaped), with the platform answer and the attributes. |
 | `aisooq_analytics_purchase_user` | email/phone/name | Customer identifiers on the server-side `Purchase` event. Return `[]` to send it without identity — the hook for a consent manager. |
 | `aisooq_analytics_event_user` | email/id | The same, for browser events from a logged-in visitor. |
 | `aisooq_should_sync_customer` | `true` | Whether a WordPress user is mirrored as a platform customer. Staff accounts are already excluded. |

@@ -578,6 +578,43 @@ class AI_Sooq_Settings_Fields {
 		return array( 'muted', __( 'Not checked yet', 'aisooq-connector' ) );
 	}
 
+	/** Settings for the content shortcodes, and how to write one. */
+	private static function content( $s ) {
+		$locked = ! current_user_can( 'manage_options' );
+		self::card_open( __( 'Content shortcodes', 'aisooq-connector' ) );
+		?>
+		<div class="aisooq-pair">
+			<div class="aisooq-field">
+				<label class="h" for="aisooq_storefront_token">
+					<?php esc_html_e( 'Storefront token', 'aisooq-connector' ); ?>
+					<?php echo self::hint( __( 'Optional. Needs the read_content scope. Required only if the store enforces storefront tokens; it also lifts the limit of 120 requests a minute per IP address. Leave blank to keep the stored one.', 'aisooq-connector' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</label>
+				<input name="aisooq[storefront_token]" id="aisooq_storefront_token" type="password" class="code" value="" placeholder="<?php echo '' !== $s['storefront_token'] ? esc_attr__( '•••••••• stored', 'aisooq-connector' ) : ''; ?>" autocomplete="new-password" <?php disabled( $locked ); ?> />
+				<?php if ( '' !== $s['storefront_token'] ) : ?>
+					<label class="aisooq-check">
+						<input type="checkbox" name="aisooq[storefront_token_remove]" value="1" <?php disabled( $locked ); ?> />
+						<?php esc_html_e( 'Remove the stored token', 'aisooq-connector' ); ?>
+					</label>
+				<?php endif; ?>
+			</div>
+			<div class="aisooq-field">
+				<label class="h" for="aisooq_content_cache_ttl">
+					<?php esc_html_e( 'Refresh content after (seconds)', 'aisooq-connector' ); ?>
+					<?php echo self::hint( __( '60 to 3600. An older copy is shown at once while a new one is fetched in the background.', 'aisooq-connector' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</label>
+				<input name="aisooq[content_cache_ttl]" id="aisooq_content_cache_ttl" type="number" min="60" max="3600" value="<?php echo esc_attr( $s['content_cache_ttl'] ); ?>" />
+			</div>
+		</div>
+		<p><?php esc_html_e( 'Put a shortcode in any page, or in a Shortcode block:', 'aisooq-connector' ); ?></p>
+		<p><code>&#91;aisooq_content type="faq" handle="shipping" fields="question,answer" locale="bn" market="12"]</code></p>
+		<p><code>&#91;aisooq_content_list type="faq" take="10" sort="position:asc" filter="topic=delivery"]</code></p>
+		<p>
+			<a class="aisooq-btn aisooq-btn--ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . AI_Sooq_Content::CLEAR_ACTION ), AI_Sooq_Content::CLEAR_ACTION ) ); ?>"><?php esc_html_e( 'Clear content cache', 'aisooq-connector' ); ?></a>
+		</p>
+		<?php
+		self::card_close();
+	}
+
 	public static function advanced( $s ) {
 		self::panel_open( 'advanced', __( 'Advanced', 'aisooq-connector' ) );
 
@@ -622,6 +659,7 @@ class AI_Sooq_Settings_Fields {
 		</div>
 		<?php
 		self::card_close();
+		self::content( $s );
 		self::panel_close();
 	}
 
