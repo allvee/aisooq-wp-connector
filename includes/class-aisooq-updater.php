@@ -338,10 +338,10 @@ class AI_Sooq_Updater {
 		$m    = $this->manifest();
 
 		$info = array(
-			'name'          => isset( $data['Name'] ) ? $data['Name'] : 'AI Sooq Connector',
+			'name'          => isset( $data['Name'] ) ? $data['Name'] : 'SellAIGo Connector',
 			'slug'          => 'aisooq-connector',
 			'version'       => $m ? $m['version'] : AISOOQ_VERSION,
-			'author'        => isset( $data['Author'] ) ? $data['Author'] : 'AI Sooq',
+			'author'        => isset( $data['Author'] ) ? $data['Author'] : 'SellAIGo',
 			'homepage'      => isset( $data['PluginURI'] ) ? $data['PluginURI'] : '',
 			'requires'      => self::REQUIRES_WP,
 			'requires_php'  => self::REQUIRES_PHP,

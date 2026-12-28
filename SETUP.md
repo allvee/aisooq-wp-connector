@@ -1,9 +1,9 @@
-# Setup — connect WooCommerce to your AI Sooq store
+# Setup — connect WooCommerce to your SellAIGo store
 
-Takes ~5 minutes. You need admin access to both the AI Sooq platform and the
+Takes ~5 minutes. You need admin access to both the SellAIGo platform and the
 WooCommerce site.
 
-## 1. Register an OAuth app (on the AI Sooq platform)
+## 1. Register an OAuth app (on the SellAIGo platform)
 
 Grant the app the scopes for every feature you plan to enable — the plugin's
 token carries exactly the app's registered scopes, so a missing scope makes
@@ -38,7 +38,7 @@ activate it. (WooCommerce must be active.)
 
 ## 3. Configure
 
-Open **AI Sooq** in the wp-admin menu and fill in:
+Open **SellAIGo** in the wp-admin menu and fill in:
 
 | Field | Value |
 | --- | --- |
@@ -68,11 +68,11 @@ OAuth app.
 If your store enforces storefront tokens (or you want to lift the limit of 120
 requests a minute per IP address), mint a token in the platform admin under
 **Storefront tokens** (`POST /storefront-tokens`) with the `read_content` scope,
-and paste it into **AI Sooq → Advanced → Storefront token**.
+and paste it into **SellAIGo → Advanced → Storefront token**.
 
 ## Where do I find my host URLs?
 
-They're the public domains your AI Sooq platform is served on:
+They're the public domains your SellAIGo platform is served on:
 - Admin API — usually `api.admin.<yourdomain>`
 - Storefront API — usually `api.<yourdomain>`
 
@@ -81,7 +81,7 @@ URL** and leave **Storefront API base URL** blank.
 
 ## Notes
 
-- One WooCommerce site connects to **one** AI Sooq store (one OAuth app = one
+- One WooCommerce site connects to **one** SellAIGo store (one OAuth app = one
   store). Use a separate app per store.
 - The access token lasts 1 hour and is refreshed automatically — you never
   handle it.

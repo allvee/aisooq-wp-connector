@@ -1,5 +1,5 @@
 /**
- * AI Sooq Connector — browser analytics. Fires PageView / ViewContent /
+ * SellAIGo Connector — browser analytics. Fires PageView / ViewContent /
  * InitiateCheckout / AddToCart through the same-site AJAX proxy
  * (admin-ajax.php?action=aisooq_track), which forwards to the platform's public
  * /pixel/events. Purchase is handled server-side, never here.

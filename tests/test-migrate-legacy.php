@@ -106,7 +106,7 @@ class Test_Migrate_Legacy extends WP_UnitTestCase {
 		$this->assertFalse( wp_next_scheduled( 'wafi_connector_abandoned_sweep' ) );
 	}
 
-	// ── The Shopify Pulse era → AI Sooq (v2.0.0) ────────────────────────────
+	// ── The Shopify Pulse era → SellAIGo (v2.0.0) ────────────────────────────
 	// Most live installs are on this one, not the original Wafi naming.
 
 	public function test_copies_shopify_pulse_settings_and_status() {

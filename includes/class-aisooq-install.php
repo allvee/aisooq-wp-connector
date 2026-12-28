@@ -17,13 +17,13 @@ class AI_Sooq_Install {
 		if ( ! isset( $schedules['aisooq_10min'] ) ) {
 			$schedules['aisooq_10min'] = array(
 				'interval' => 10 * MINUTE_IN_SECONDS,
-				'display'  => __( 'Every 10 minutes (AI Sooq)', 'aisooq-connector' ),
+				'display'  => __( 'Every 10 minutes (SellAIGo)', 'aisooq-connector' ),
 			);
 		}
 		if ( ! isset( $schedules['aisooq_15min'] ) ) {
 			$schedules['aisooq_15min'] = array(
 				'interval' => 15 * MINUTE_IN_SECONDS,
-				'display'  => __( 'Every 15 minutes (AI Sooq)', 'aisooq-connector' ),
+				'display'  => __( 'Every 15 minutes (SellAIGo)', 'aisooq-connector' ),
 			);
 		}
 		return $schedules;
@@ -267,7 +267,7 @@ class AI_Sooq_Install {
 		printf(
 			/* translators: %s: comma-separated list of database table names. */
 			esc_html__(
-				'AI Sooq Connector could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user\'s CREATE TABLE permission, then deactivate and reactivate the plugin.',
+				'SellAIGo Connector could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user\'s CREATE TABLE permission, then deactivate and reactivate the plugin.',
 				'aisooq-connector'
 			),
 			esc_html( (string) get_option( 'aisooq_table_missing' ) )

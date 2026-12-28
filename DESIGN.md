@@ -1,4 +1,4 @@
-# AI Sooq — admin design system
+# SellAIGo — admin design system
 
 An **application shell** in wp-admin's clothing: a blue accent, ring-outlined cards on white, and
 one scrolling column of settings behind a sidebar.
@@ -16,7 +16,7 @@ Both load on all four plugin screens. `design-tokens.json` and `design-preview.h
 This document explains *why* each decision is what it is, so the next person changing a colour knows
 what they are trading away.
 
-> **History.** Through 2.15 this system was "X/Twitter's language, AI Sooq's navy palette": flat,
+> **History.** Through 2.15 this system was "X/Twitter's language, SellAIGo's navy palette": flat,
 > hairline-separated, `#08294C` primary with gold as the only accent. It was replaced wholesale to
 > implement the settings redesign, and the other three screens — Blocked, Failed syncs, Abandoned
 > carts — adopted the result immediately after. The rules below are the current ones; where an old

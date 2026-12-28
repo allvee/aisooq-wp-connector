@@ -59,7 +59,7 @@ class AI_Sooq_Attribution {
 			}
 		} catch ( \Throwable $e ) {
 			// Attribution is best-effort — never let it break the order.
-			error_log( 'AI Sooq attribution snapshot error: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+			error_log( 'SellAIGo attribution snapshot error: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 		}
 	}
 

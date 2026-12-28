@@ -68,7 +68,7 @@ $skip = array( '--wp-admin-theme-color', '--wp-admin-theme-color-darker-10', '--
 
 $out = array(
 	'$schema'     => 'https://design-tokens.org/draft',
-	'name'        => 'AI Sooq — WordPress admin',
+	'name'        => 'SellAIGo — WordPress admin',
 	'description' => 'Source of truth: assets/css/aisooq-admin.css. Regenerate with bin/make-design-tokens.php — do not hand-edit.',
 );
 

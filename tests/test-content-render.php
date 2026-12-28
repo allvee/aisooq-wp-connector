@@ -168,7 +168,7 @@ class Test_Content_Render extends AI_Sooq_Content_TestCase {
 		delete_transient( $this->down_key() );
 		$this->answers( 401 );
 		$html = $this->entry();
-		$this->assertStringStartsWith( '<!-- AI Sooq content:', $html );
+		$this->assertStringStartsWith( '<!-- SellAIGo content:', $html );
 		$this->assertStringContainsString( 'storefront token', $html );
 	}
 

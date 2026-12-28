@@ -1,6 +1,6 @@
 <?php
 /**
- * "AI Sooq" column in the WooCommerce products list. Shows a green
+ * "SellAIGo" column in the WooCommerce products list. Shows a green
  * "Synced" badge once a product carries the platform id, otherwise a per-row
  * "Sync" button that force-pushes just that product. (Products are a CPT, so
  * only the classic posts list — no HPOS equivalent.)
@@ -36,7 +36,7 @@ class AI_Sooq_Products_Column {
 
 	/** Insert the column right after the SKU column (fallback: append). */
 	public function add_column( $columns ) {
-		$label = __( 'AI Sooq', 'aisooq-connector' );
+		$label = __( 'SellAIGo', 'aisooq-connector' );
 		$out   = array();
 		foreach ( $columns as $key => $value ) {
 			$out[ $key ] = $value;

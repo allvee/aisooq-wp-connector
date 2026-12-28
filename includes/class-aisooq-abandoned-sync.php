@@ -1103,7 +1103,7 @@ class AI_Sooq_Abandoned_Sync {
 		if ( $row->currency ) {
 			$order->set_currency( $row->currency );
 		}
-		$order->add_order_note( __( 'Created from an abandoned cart by AI Sooq.', 'aisooq-connector' ) );
+		$order->add_order_note( __( 'Created from an abandoned cart by SellAIGo.', 'aisooq-connector' ) );
 		$order->calculate_totals();
 		$order->set_status( 'pending', __( 'Recovered from abandoned cart.', 'aisooq-connector' ) );
 		$order->save();

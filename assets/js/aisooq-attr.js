@@ -1,5 +1,5 @@
 /**
- * AI Sooq Connector — visitor attribution tracker.
+ * SellAIGo Connector — visitor attribution tracker.
  *
  * Persists FIRST-touch and LAST-touch attribution in cookies (landing page,
  * referrer, traffic source, utm_*), a visit counter, device/language, and a

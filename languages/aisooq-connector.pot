@@ -1,11 +1,11 @@
-# Copyright (C) 2026 AI Sooq
+# Copyright (C) 2026 SellAIGo
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: AI Sooq Connector 2.17.0\n"
+"Project-Id-Version: SellAIGo Connector 2.17.0\n"
 "Report-Msgid-Bugs-To: https://github.com/allvee/aisooq-wp-connector/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: AI Sooq <https://github.com/allvee/aisooq-wp-connector>\n"
+"Language-Team: SellAIGo <https://github.com/allvee/aisooq-wp-connector>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -15,7 +15,7 @@ msgstr ""
 "X-Domain: aisooq-connector\n"
 
 #. Plugin Name of the plugin
-msgid "AI Sooq Connector"
+msgid "SellAIGo Connector"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -23,14 +23,14 @@ msgid "https://github.com/allvee/aisooq-wp-connector"
 msgstr ""
 
 #. Description of the plugin
-msgid "Mirrors WooCommerce orders, incomplete/abandoned carts and analytics into the AI Sooq platform so a store can be managed from there. Connects any WooCommerce site to one AI Sooq store via OAuth."
+msgid "Mirrors WooCommerce orders, incomplete/abandoned carts and analytics into the SellAIGo platform so a store can be managed from there. Connects any WooCommerce site to one SellAIGo store via OAuth."
 msgstr ""
 
 #. Author of the plugin
-msgid "AI Sooq"
+msgid "SellAIGo"
 msgstr ""
 
-msgid "AI Sooq Connector requires WooCommerce to be installed and active."
+msgid "SellAIGo Connector requires WooCommerce to be installed and active."
 msgstr ""
 
 msgid "Abandoned carts"
@@ -87,7 +87,7 @@ msgstr ""
 msgid "Look up this number's courier delivery history (BDCourier, via the platform)"
 msgstr ""
 
-msgid "Connection is paused — activate it in AI Sooq → Settings to check courier history"
+msgid "Connection is paused — activate it in SellAIGo → Settings to check courier history"
 msgstr ""
 
 msgid "Check ratio"
@@ -232,7 +232,7 @@ msgstr ""
 
 #. translators: %s: the delivery-success ratio just looked up, e.g. "76%"
 #, php-format
-msgid "Looked up %s, but it could not be saved — it would be lost on reload. Deactivate and reactivate AI Sooq Connector to finish the database upgrade, then try again."
+msgid "Looked up %s, but it could not be saved — it would be lost on reload. Deactivate and reactivate SellAIGo Connector to finish the database upgrade, then try again."
 msgstr ""
 
 msgid "Missing cart reference."
@@ -319,7 +319,7 @@ msgstr ""
 msgid "Could not resync — no contact captured, or the API rejected it. Check the logs."
 msgstr ""
 
-msgid "No capture table yet. Enable \"Abandoned carts\" in AI Sooq settings, then re-save to create it."
+msgid "No capture table yet. Enable \"Abandoned carts\" in SellAIGo settings, then re-save to create it."
 msgstr ""
 
 msgid "Active"
@@ -339,7 +339,7 @@ msgstr ""
 msgid "Resync all pending (%d)"
 msgstr ""
 
-msgid "Incomplete orders captured on this store and mirrored to AI Sooq. Convert to a WooCommerce order, check courier ratio, or dispose locally — cancel / fake / delete stay on this site."
+msgid "Incomplete orders captured on this store and mirrored to SellAIGo. Convert to a WooCommerce order, check courier ratio, or dispose locally — cancel / fake / delete stay on this site."
 msgstr ""
 
 msgid "Abandoned-cart sync is paused or disabled. Resync + courier check need an active connection; the rest of the worklist still works."
@@ -470,7 +470,7 @@ msgstr ""
 msgid "This cart has no items to convert."
 msgstr ""
 
-msgid "Created from an abandoned cart by AI Sooq."
+msgid "Created from an abandoned cart by SellAIGo."
 msgstr ""
 
 msgid "Recovered from abandoned cart."
@@ -529,7 +529,7 @@ msgstr ""
 msgid "Settings sections"
 msgstr ""
 
-msgid "Other AI Sooq screens"
+msgid "Other SellAIGo screens"
 msgstr ""
 
 msgid "Setup guide"
@@ -595,7 +595,7 @@ msgstr ""
 
 #. translators: %s: the plugin's version number.
 #, php-format
-msgid "AI Sooq Connector %s"
+msgid "SellAIGo Connector %s"
 msgstr ""
 
 msgid "Connector is not configured (API base, SID, client id/secret required)."
@@ -815,7 +815,7 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-msgid "Set the store SID and the API address in AI Sooq settings."
+msgid "Set the store SID and the API address in SellAIGo settings."
 msgstr ""
 
 msgid "The platform has no such public, published content."
@@ -970,10 +970,10 @@ msgstr ""
 
 #. translators: 1: fraud layer, 2: reason
 #, php-format
-msgid "AI Sooq fraud screen: flagged by layer \"%1$s\" (%2$s)."
+msgid "SellAIGo fraud screen: flagged by layer \"%1$s\" (%2$s)."
 msgstr ""
 
-msgid "AI Sooq fraud screen: hold re-applied after the payment gateway changed the status."
+msgid "SellAIGo fraud screen: hold re-applied after the payment gateway changed the status."
 msgstr ""
 
 msgid "Sorry, we are unable to accept this order. Please contact us if you think this is a mistake."
@@ -990,15 +990,15 @@ msgstr ""
 msgid "We are unable to accept this order for delivery right now (courier delivery-success rate {ratio}% over {parcels} past parcels). Please contact us to complete your purchase."
 msgstr ""
 
-msgid "Every 10 minutes (AI Sooq)"
+msgid "Every 10 minutes (SellAIGo)"
 msgstr ""
 
-msgid "Every 15 minutes (AI Sooq)"
+msgid "Every 15 minutes (SellAIGo)"
 msgstr ""
 
 #. translators: %s: comma-separated list of database table names.
 #, php-format
-msgid "AI Sooq Connector could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user's CREATE TABLE permission, then deactivate and reactivate the plugin."
+msgid "SellAIGo Connector could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user's CREATE TABLE permission, then deactivate and reactivate the plugin."
 msgstr ""
 
 msgid "Unknown courier"
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "Look up this number's courier delivery history"
 msgstr ""
 
-msgid "Connection is paused — activate it in AI Sooq → Settings"
+msgid "Connection is paused — activate it in SellAIGo → Settings"
 msgstr ""
 
 msgid "Check courier history"
@@ -1162,7 +1162,7 @@ msgstr ""
 msgid "Push this order again — use after editing the address or items"
 msgstr ""
 
-msgid "Push this order to AI Sooq now"
+msgid "Push this order to SellAIGo now"
 msgstr ""
 
 msgid "Sync"
@@ -1174,10 +1174,10 @@ msgstr ""
 msgid "Sync failed"
 msgstr ""
 
-msgid "AI Sooq Connector — abandoned carts"
+msgid "SellAIGo Connector — abandoned carts"
 msgstr ""
 
-msgid "AI Sooq Connector — refused checkouts"
+msgid "SellAIGo Connector — refused checkouts"
 msgstr ""
 
 msgid "Refused at"
@@ -1203,10 +1203,10 @@ msgstr ""
 
 #. translators: %d: number of refused-checkout records removed.
 #, php-format
-msgid "Removed %d refused-checkout record(s) held by AI Sooq Connector."
+msgid "Removed %d refused-checkout record(s) held by SellAIGo Connector."
 msgstr ""
 
-msgid "Kept this person's entry on the store block list. It is a fraud-prevention control, and removing it at their request would lift the block. Remove it under AI Sooq → Blocked if that is intended."
+msgid "Kept this person's entry on the store block list. It is a fraud-prevention control, and removing it at their request would lift the block. Remove it under SellAIGo → Blocked if that is intended."
 msgstr ""
 
 msgid "Captured at"
@@ -1226,13 +1226,13 @@ msgstr ""
 
 #. translators: %d: number of abandoned-cart records removed.
 #, php-format
-msgid "Removed %d abandoned-cart record(s) held by AI Sooq Connector."
+msgid "Removed %d abandoned-cart record(s) held by SellAIGo Connector."
 msgstr ""
 
-msgid "Carts already mirrored to the AI Sooq platform must be erased there separately."
+msgid "Carts already mirrored to the SellAIGo platform must be erased there separately."
 msgstr ""
 
-msgid "This site uses AI Sooq Connector, which sends order, customer, cart and analytics data to the AI Sooq platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms."
+msgid "This site uses SellAIGo Connector, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms."
 msgstr ""
 
 msgid "WooCommerce not available."
@@ -1722,7 +1722,7 @@ msgstr[1] ""
 msgid "Rest of the World"
 msgstr ""
 
-msgid "AI Sooq settings"
+msgid "SellAIGo settings"
 msgstr ""
 
 msgid "Save first, then use Verify / Sync now above."
@@ -1787,7 +1787,7 @@ msgstr ""
 msgid "Queueing…"
 msgstr ""
 
-msgid "Updated from AI Sooq."
+msgid "Updated from SellAIGo."
 msgstr ""
 
 msgid "Release notes are published on GitHub."

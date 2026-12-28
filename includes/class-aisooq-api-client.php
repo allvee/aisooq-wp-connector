@@ -1,6 +1,6 @@
 <?php
 /**
- * HTTP client for the AI Sooq platform. Owns the OAuth client_credentials token
+ * HTTP client for the SellAIGo platform. Owns the OAuth client_credentials token
  * lifecycle (mint, cache, refresh, single retry on 401) and attaches the
  * required X-Store-Sid tenant header to every call.
  *

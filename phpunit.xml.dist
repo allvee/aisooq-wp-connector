@@ -8,7 +8,7 @@
   convertWarningsToExceptions="true"
 >
   <testsuites>
-    <testsuite name="AI Sooq Connector">
+    <testsuite name="SellAIGo Connector">
       <directory suffix=".php">./tests</directory>
       <exclude>./tests/bootstrap.php</exclude>
     </testsuite>

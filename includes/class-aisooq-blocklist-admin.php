@@ -42,7 +42,7 @@ class AI_Sooq_Blocklist_Admin {
 	/**
 	 * @var AI_Sooq_Settings Not for reading settings — this screen has none of
 	 * its own. It is what the shared app bar reads to draw the connection pill,
-	 * which every AI Sooq screen shows.
+	 * which every SellAIGo screen shows.
 	 */
 	private $settings;
 

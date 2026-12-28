@@ -1,8 +1,8 @@
 <div align="center">
 
-# AI Sooq Connector
+# SellAIGo Connector
 
-**Connect your WooCommerce store to the AI Sooq platform — two-way sync, server-side analytics, and fraud screening in one plugin.**
+**Connect your WooCommerce store to the SellAIGo platform — two-way sync, server-side analytics, and fraud screening in one plugin.**
 
 ![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)
 ![WordPress](https://img.shields.io/badge/WordPress-5.8%2B-21759b.svg)
@@ -14,7 +14,7 @@
 
 ---
 
-AI Sooq Connector links a single WooCommerce store to the AI Sooq platform. It keeps customers and catalog in sync both ways, mirrors every order for reporting, pushes server-side conversion events, and screens checkouts through the platform's fraud engine — all from one admin screen.
+SellAIGo Connector links a single WooCommerce store to the SellAIGo platform. It keeps customers and catalog in sync both ways, mirrors every order for reporting, pushes server-side conversion events, and screens checkouts through the platform's fraud engine — all from one admin screen.
 
 > **This is the store-side plugin.** The platform-side connector API lives in a companion repository (`api.aisooq.com`, under `apps/admin-api/.../connector`; see `docs/runbooks/woocommerce-connector.md`). This README covers only what runs on your WordPress site.
 
@@ -65,7 +65,7 @@ AI Sooq Connector links a single WooCommerce store to the AI Sooq platform. It k
 
 **One-way flows:** abandoned carts, analytics events, and attribution are push-only (WC → Platform). SEO redirects and robots rules are pull-only (Platform → WC).
 
-**Content shortcodes** — Show content from your AI Sooq store (an FAQ, a size guide, store locations) on any WordPress page without copying it. See [Content shortcodes](#content-shortcodes).
+**Content shortcodes** — Show content from your SellAIGo store (an FAQ, a size guide, store locations) on any WordPress page without copying it. See [Content shortcodes](#content-shortcodes).
 
 ## How it works
 
@@ -98,7 +98,7 @@ AI Sooq Connector links a single WooCommerce store to the AI Sooq platform. It k
 | WordPress | 5.8+ | |
 | WooCommerce | 6.0+ | HPOS-compatible |
 | PHP | 7.4+ | |
-| AI Sooq store | One per site | One OAuth app = one store |
+| SellAIGo store | One per site | One OAuth app = one store |
 
 Authentication is OAuth 2.0 `client_credentials`. The plugin mints a `wat_` bearer token (1-hour TTL, auto-refreshed) via `POST {admin}/api/v1/oauth/token` and sends `Authorization` plus `X-Store-Sid` on every request. The admin host handles OAuth and `/connect/*`; the storefront host handles `/pixel/*` and `/fraud/*` (leave the storefront base blank to use the same host).
 
@@ -114,8 +114,8 @@ brands.write     categories.write     collections.write
 ## Installation
 
 1. Upload and activate the plugin (**Plugins → Add New → Upload**, or drop the folder in `wp-content/plugins/`).
-2. Register an OAuth app for your store on the AI Sooq platform, grant the scopes listed above, and copy the **client id**, **client secret**, and **store SID**.
-3. Open **AI Sooq** in the WordPress admin, enter the API base URL and credentials, and click **Verify connection**.
+2. Register an OAuth app for your store on the SellAIGo platform, grant the scopes listed above, and copy the **client id**, **client secret**, and **store SID**.
+3. Open **SellAIGo** in the WordPress admin, enter the API base URL and credentials, and click **Verify connection**.
 4. Enable the features you want, set sync directions, then flip the **Active** master switch on.
 
 For a step-by-step walkthrough, see `SETUP.md` in this repo or the **Quick setup guide** panel on the plugin's settings page.
@@ -213,7 +213,7 @@ An attribute that does not fit these rules renders nothing. So does content that
 
 ## Admin screen
 
-The **AI Sooq** settings page gives you:
+The **SellAIGo** settings page gives you:
 
 - **Status badge** — live connection state: **Connected**, **Paused**, or **Not verified**.
 - **Active master switch** — pauses every sync at once while preserving all settings.
@@ -309,7 +309,7 @@ add_filter( 'aisooq_trust_proxy_headers', '__return_true' );
 
 ## Notes
 
-- **One store per app.** A WooCommerce site connects to exactly one AI Sooq store (one OAuth app = one store).
+- **One store per app.** A WooCommerce site connects to exactly one SellAIGo store (one OAuth app = one store).
 - **Purchase is server-side.** The authoritative `Purchase` event fires from the server and is deduped by the platform on order id; browser events are supplemental.
 - **Order lines are free-text.** Mirrored order lines carry no platform inventory impact — stock stays in WooCommerce.
 - **Variant pull needs the product first.** Pulling variants requires the parent product to already exist on the WooCommerce side.

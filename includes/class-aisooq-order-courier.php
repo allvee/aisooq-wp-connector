@@ -569,7 +569,7 @@ class AI_Sooq_Order_Courier {
 		$active = $this->settings->is_active();
 		$why    = $active
 			? __( 'Look up this number\'s courier delivery history', 'aisooq-connector' )
-			: __( 'Connection is paused — activate it in AI Sooq → Settings', 'aisooq-connector' );
+			: __( 'Connection is paused — activate it in SellAIGo → Settings', 'aisooq-connector' );
 
 		ob_start();
 		?>
@@ -828,7 +828,7 @@ class AI_Sooq_Order_Courier {
 	 * seeded resolves to nothing and the colour disappears, which is precisely
 	 * the regression this whole arrangement exists to make impossible.
 	 *
-	 * Six of these are WordPress's own colours, not AI Sooq's — the icons
+	 * Six of these are WordPress's own colours, not SellAIGo's — the icons
 	 * belong to wp-admin's table. See AI_Sooq_Palette::WP.
 	 */
 	const STYLE_COLOURS = array(

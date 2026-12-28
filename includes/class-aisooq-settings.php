@@ -2,7 +2,7 @@
 /**
  * Settings store + admin screen for the connector.
  *
- * One WooCommerce site connects to exactly one AI Sooq store (an OAuth app is
+ * One WooCommerce site connects to exactly one SellAIGo store (an OAuth app is
  * bound to one sid). Credentials are entered once by the operator.
  *
  * @package AISooq
@@ -184,7 +184,7 @@ class AI_Sooq_Settings {
 	 * The connected store's profile, as the platform last reported it.
 	 *
 	 * Cached from `/connect/ping` — name, contact, currency, and the storefront
-	 * choices the owner made in AI Sooq admin (currently the Bengali typeface).
+	 * choices the owner made in SellAIGo admin (currently the Bengali typeface).
 	 * Public because a theme legitimately needs it: the alternative is a theme
 	 * reaching into this plugin's private option, which breaks the moment the
 	 * option's shape changes.
@@ -323,7 +323,7 @@ class AI_Sooq_Settings {
 		);
 
 		/*
-		 * The date-range picker. Enqueued on every AI Sooq screen rather than
+		 * The date-range picker. Enqueued on every SellAIGo screen rather than
 		 * only the one that uses it today: it costs 5KB, it initialises itself
 		 * from whatever markup is on the page, and a screen that adds a range
 		 * filter should not also have to remember to add a script.
@@ -396,8 +396,8 @@ class AI_Sooq_Settings {
 
 	public function add_menu() {
 		add_menu_page(
-			__( 'AI Sooq', 'aisooq-connector' ),
-			__( 'AI Sooq', 'aisooq-connector' ),
+			__( 'SellAIGo', 'aisooq-connector' ),
+			__( 'SellAIGo', 'aisooq-connector' ),
 			self::CAPABILITY,
 			self::PAGE_SLUG,
 			array( $this, 'render_page' ),
@@ -405,7 +405,7 @@ class AI_Sooq_Settings {
 			58
 		);
 		// Re-title the auto-created first submenu to "Settings" with an icon
-		// (same slug replaces the default "AI Sooq" entry).
+		// (same slug replaces the default "SellAIGo" entry).
 		add_submenu_page(
 			self::PAGE_SLUG,
 			__( 'Settings', 'aisooq-connector' ),
@@ -423,7 +423,7 @@ class AI_Sooq_Settings {
 	 * size, unlike a full-colour SVG referenced by URL.
 	 */
 	private static function menu_icon() {
-		// The AI Sooq mark — a speech bubble with a circuit routed inside it —
+		// The SellAIGo mark — a speech bubble with two lines joining into one arrow —
 		// flattened to filled paths at 20x20. Strokes are drawn as thin filled
 		// rects rather than `stroke`, because WordPress tints this icon by
 		// setting `fill`/`background-color` on a mask, and a stroked path would
@@ -431,13 +431,11 @@ class AI_Sooq_Settings {
 		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
 			// Bubble outline with tail (even-odd: outer shape minus inner shape).
 			. '<path fill-rule="evenodd" d="M5.2 2.2h9.6a3.2 3.2 0 0 1 3.2 3.2v5.1a3.2 3.2 0 0 1-3.2 3.2H8.4l-4 4 2-4h-1.2a3.2 3.2 0 0 1-3.2-3.2V5.4a3.2 3.2 0 0 1 3.2-3.2Zm0 1.2a2 2 0 0 0-2 2v5.1a2 2 0 0 0 2 2h3.1l-1 2 2-2h5.5a2 2 0 0 0 2-2V5.4a2 2 0 0 0-2-2Z"/>'
-			// Routed traces.
-			. '<path d="M5.3 7.9h3.1V5.2h5.5v4.6h-1V6.2H9.4v1.7h1.1v2.9h2.2v1H9.5V8.9H5.3z"/>'
-			// Nodes.
-			. '<circle cx="5.3" cy="7.9" r="1.2"/>'
-			. '<circle cx="11.6" cy="11.4" r="1.2"/>'
-			. '<circle cx="8.4" cy="5.2" r=".8"/>'
-			. '<circle cx="13.9" cy="9.8" r=".8"/>'
+			// Two lines joining into one arrow.
+			. '<path d="M6 5.4h1.5l2.1 2.1h2.6L10.9 6.2l.9-.9 2.8 2.75-2.8 2.75-.9-.9 1.3-1.3H9.6l-2.1 2.1H6V9.5h1l1.45-1.45L7 6.6H6z"/>'
+			// Where the lines start.
+			. '<circle cx="5.7" cy="6" r="1.1"/>'
+			. '<circle cx="5.7" cy="10.1" r="1.1"/>'
 			. '</svg>';
 		return 'data:image/svg+xml;base64,' . base64_encode( $svg );
 	}
@@ -988,13 +986,13 @@ class AI_Sooq_Settings {
 			 * the visible identity, so this one is for those two jobs only.
 			 */
 			?>
-			<h1 class="screen-reader-text"><?php esc_html_e( 'AI Sooq settings', 'aisooq-connector' ); ?></h1>
+			<h1 class="screen-reader-text"><?php esc_html_e( 'SellAIGo settings', 'aisooq-connector' ); ?></h1>
 			<?php settings_errors( 'aisooq_connector' ); ?>
 
 			<?php AI_Sooq_Admin_Shell::unsaved_bar(); ?>
 			<?php
 			AI_Sooq_Admin_Shell::app_bar( array(
-				'name'   => __( 'AI Sooq', 'aisooq-connector' ),
+				'name'   => __( 'SellAIGo', 'aisooq-connector' ),
 				'verify' => true,
 				'sync'   => array(
 					'orders'     => __( 'Orders', 'aisooq-connector' ),

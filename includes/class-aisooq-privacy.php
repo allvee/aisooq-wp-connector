@@ -33,7 +33,7 @@ class AI_Sooq_Privacy {
 
 	public function register_exporter( $exporters ) {
 		$exporters['aisooq-connector'] = array(
-			'exporter_friendly_name' => __( 'AI Sooq Connector — abandoned carts', 'aisooq-connector' ),
+			'exporter_friendly_name' => __( 'SellAIGo Connector — abandoned carts', 'aisooq-connector' ),
 			'callback'               => array( $this, 'export' ),
 		);
 		// The refused-checkout log holds a name, e-mail, phone and IP for every
@@ -41,7 +41,7 @@ class AI_Sooq_Privacy {
 		// data-subject request came back looking complete while silently omitting
 		// the one table that records a person being refused service.
 		$exporters['aisooq-connector-refusals'] = array(
-			'exporter_friendly_name' => __( 'AI Sooq Connector — refused checkouts', 'aisooq-connector' ),
+			'exporter_friendly_name' => __( 'SellAIGo Connector — refused checkouts', 'aisooq-connector' ),
 			'callback'               => array( $this, 'export_refusals' ),
 		);
 		return $exporters;
@@ -49,11 +49,11 @@ class AI_Sooq_Privacy {
 
 	public function register_eraser( $erasers ) {
 		$erasers['aisooq-connector'] = array(
-			'eraser_friendly_name' => __( 'AI Sooq Connector — abandoned carts', 'aisooq-connector' ),
+			'eraser_friendly_name' => __( 'SellAIGo Connector — abandoned carts', 'aisooq-connector' ),
 			'callback'             => array( $this, 'erase' ),
 		);
 		$erasers['aisooq-connector-refusals'] = array(
-			'eraser_friendly_name' => __( 'AI Sooq Connector — refused checkouts', 'aisooq-connector' ),
+			'eraser_friendly_name' => __( 'SellAIGo Connector — refused checkouts', 'aisooq-connector' ),
 			'callback'             => array( $this, 'erase_refusals' ),
 		);
 		return $erasers;
@@ -218,7 +218,7 @@ class AI_Sooq_Privacy {
 			}
 			$messages[] = sprintf(
 				/* translators: %d: number of refused-checkout records removed. */
-				__( 'Removed %d refused-checkout record(s) held by AI Sooq Connector.', 'aisooq-connector' ),
+				__( 'Removed %d refused-checkout record(s) held by SellAIGo Connector.', 'aisooq-connector' ),
 				count( $rows )
 			);
 		}
@@ -226,7 +226,7 @@ class AI_Sooq_Privacy {
 		$retained = false;
 		if ( 1 === (int) $page && $this->list_entries( $email ) ) {
 			$retained   = true;
-			$messages[] = __( 'Kept this person\'s entry on the store block list. It is a fraud-prevention control, and removing it at their request would lift the block. Remove it under AI Sooq → Blocked if that is intended.', 'aisooq-connector' );
+			$messages[] = __( 'Kept this person\'s entry on the store block list. It is a fraud-prevention control, and removing it at their request would lift the block. Remove it under SellAIGo → Blocked if that is intended.', 'aisooq-connector' );
 		}
 
 		return array(
@@ -338,11 +338,11 @@ class AI_Sooq_Privacy {
 			}
 			$messages[] = sprintf(
 				/* translators: %d: number of abandoned-cart records removed. */
-				__( 'Removed %d abandoned-cart record(s) held by AI Sooq Connector.', 'aisooq-connector' ),
+				__( 'Removed %d abandoned-cart record(s) held by SellAIGo Connector.', 'aisooq-connector' ),
 				count( $rows )
 			);
 			// The platform holds its own copy; erasing here cannot reach it.
-			$messages[] = __( 'Carts already mirrored to the AI Sooq platform must be erased there separately.', 'aisooq-connector' );
+			$messages[] = __( 'Carts already mirrored to the SellAIGo platform must be erased there separately.', 'aisooq-connector' );
 		}
 
 		return array(
@@ -359,9 +359,9 @@ class AI_Sooq_Privacy {
 			return;
 		}
 		$content = '<p>' . __(
-			'This site uses AI Sooq Connector, which sends order, customer, cart and analytics data to the AI Sooq platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms.',
+			'This site uses SellAIGo Connector, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms.',
 			'aisooq-connector'
 		) . '</p>';
-		wp_add_privacy_policy_content( __( 'AI Sooq Connector', 'aisooq-connector' ), wp_kses_post( $content ) );
+		wp_add_privacy_policy_content( __( 'SellAIGo Connector', 'aisooq-connector' ), wp_kses_post( $content ) );
 	}
 }

@@ -1,13 +1,13 @@
 <?php
 /**
- * Plugin Name:       AI Sooq Connector
+ * Plugin Name:       SellAIGo Connector
  * Plugin URI:        https://github.com/allvee/aisooq-wp-connector
  * Update URI:        https://github.com/allvee/aisooq-wp-connector
- * Description:        Mirrors WooCommerce orders, incomplete/abandoned carts and analytics into the AI Sooq platform so a store can be managed from there. Connects any WooCommerce site to one AI Sooq store via OAuth.
- * Version:           2.17.0
+ * Description:        Mirrors WooCommerce orders, incomplete/abandoned carts and analytics into the SellAIGo platform so a store can be managed from there. Connects any WooCommerce site to one SellAIGo store via OAuth.
+ * Version:           2.17.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
- * Author:            AI Sooq
+ * Author:            SellAIGo
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       aisooq-connector
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'AISOOQ_VERSION', '2.17.0' );
+define( 'AISOOQ_VERSION', '2.17.1' );
 define( 'AISOOQ_FILE', __FILE__ );
 define( 'AISOOQ_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AISOOQ_URL', plugin_dir_url( __FILE__ ) );
@@ -135,7 +135,7 @@ add_action(
 				'admin_notices',
 				function () {
 					echo '<div class="notice notice-error"><p>';
-					echo esc_html__( 'AI Sooq Connector requires WooCommerce to be installed and active.', 'aisooq-connector' );
+					echo esc_html__( 'SellAIGo Connector requires WooCommerce to be installed and active.', 'aisooq-connector' );
 					echo '</p></div>';
 				}
 			);

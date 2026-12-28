@@ -308,7 +308,7 @@ class AI_Sooq_Content {
 
 	private function failure_note( $reason ) {
 		$notes = array(
-			'not_configured' => __( 'Set the store SID and the API address in AI Sooq settings.', 'aisooq-connector' ),
+			'not_configured' => __( 'Set the store SID and the API address in SellAIGo settings.', 'aisooq-connector' ),
 			'not_found'      => __( 'The platform has no such public, published content.', 'aisooq-connector' ),
 			'bad_request'    => __( 'The platform could not read this request: check fields, sort and filter.', 'aisooq-connector' ),
 			'denied'         => __( 'The platform refused the request: check the storefront token.', 'aisooq-connector' ),
@@ -318,7 +318,7 @@ class AI_Sooq_Content {
 	}
 
 	private function editor_note( $why ) {
-		return current_user_can( 'edit_posts' ) ? '<!-- AI Sooq content: ' . esc_html( $why ) . ' -->' : '';
+		return current_user_can( 'edit_posts' ) ? '<!-- SellAIGo content: ' . esc_html( $why ) . ' -->' : '';
 	}
 
 	/* ── "Clear content cache" ──────────────────────────────────────────── */

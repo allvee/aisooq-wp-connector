@@ -1,6 +1,6 @@
 <?php
 /**
- * "Abandoned carts" admin screen: a submenu under AI Sooq that turns the
+ * "Abandoned carts" admin screen: a submenu under SellAIGo that turns the
  * local capture table ({@see AI_Sooq_Abandoned_Sync::table_name()}) into
  * a full operator worklist — headline analytics, a recovery funnel, AJAX
  * search + filters (status / product / date range), and per-row actions:
@@ -387,7 +387,7 @@ class AI_Sooq_Abandoned_Admin {
 		// operator connecting it to the notice at the top of the screen.
 		$why = $active
 			? __( 'Look up this number\'s courier delivery history (BDCourier, via the platform)', 'aisooq-connector' )
-			: __( 'Connection is paused — activate it in AI Sooq → Settings to check courier history', 'aisooq-connector' );
+			: __( 'Connection is paused — activate it in SellAIGo → Settings to check courier history', 'aisooq-connector' );
 
 		ob_start();
 		?>
@@ -713,7 +713,7 @@ class AI_Sooq_Abandoned_Admin {
 			$ratio = isset( $res['successRatio'] ) && is_numeric( $res['successRatio'] ) ? round( (float) $res['successRatio'] ) . '%' : __( 'no data', 'aisooq-connector' );
 			wp_send_json_error( array(
 				/* translators: %s: the delivery-success ratio just looked up, e.g. "76%" */
-				'message' => sprintf( __( 'Looked up %s, but it could not be saved — it would be lost on reload. Deactivate and reactivate AI Sooq Connector to finish the database upgrade, then try again.', 'aisooq-connector' ), $ratio ),
+				'message' => sprintf( __( 'Looked up %s, but it could not be saved — it would be lost on reload. Deactivate and reactivate SellAIGo Connector to finish the database upgrade, then try again.', 'aisooq-connector' ), $ratio ),
 			) );
 		}
 
@@ -997,7 +997,7 @@ class AI_Sooq_Abandoned_Admin {
 
 		if ( ! $this->table_ready() ) {
 			echo '<div class="wrap"><h1>' . esc_html__( 'Abandoned carts', 'aisooq-connector' ) . '</h1>';
-			echo '<p>' . esc_html__( 'No capture table yet. Enable "Abandoned carts" in AI Sooq settings, then re-save to create it.', 'aisooq-connector' ) . '</p></div>';
+			echo '<p>' . esc_html__( 'No capture table yet. Enable "Abandoned carts" in SellAIGo settings, then re-save to create it.', 'aisooq-connector' ) . '</p></div>';
 			return;
 		}
 
@@ -1059,7 +1059,7 @@ class AI_Sooq_Abandoned_Admin {
 				<span id="aisooq-resync-msg" class="aisooq-msg" role="status" aria-live="polite"></span>
 			</div>
 
-			<p class="description"><?php esc_html_e( 'Incomplete orders captured on this store and mirrored to AI Sooq. Convert to a WooCommerce order, check courier ratio, or dispose locally — cancel / fake / delete stay on this site.', 'aisooq-connector' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Incomplete orders captured on this store and mirrored to SellAIGo. Convert to a WooCommerce order, check courier ratio, or dispose locally — cancel / fake / delete stay on this site.', 'aisooq-connector' ); ?></p>
 
 			<?php if ( ! $active ) : ?>
 				<?php

@@ -38,5 +38,5 @@ real change from a timestamp.
 The shopper-facing checkout messages (`msg_courier`, `msg_duplicate`, and the
 rest) ship as Bangla **option defaults**, not as `__()` calls, so they are not
 in this template and cannot be translated through it. That is deliberate: they
-are operator-editable content, changed in **AI Sooq → Settings → Checkout
+are operator-editable content, changed in **SellAIGo → Settings → Checkout
 messages** on each store, not translations of a fixed English original.

@@ -1,5 +1,5 @@
 /**
- * AI Sooq — the date-range picker.
+ * SellAIGo — the date-range picker.
  *
  * A trigger button showing the current range, and a popover holding preset
  * shortcuts beside a two-month calendar. It replaced a pair of

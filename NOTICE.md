@@ -1,7 +1,7 @@
 # Notices
 
-AI Sooq Connector
-Copyright (C) 2026 AI Sooq
+SellAIGo Connector
+Copyright (C) 2026 SellAIGo
 
 This program is free software; you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software

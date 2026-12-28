@@ -1,4 +1,4 @@
-=== AI Sooq Connector ===
+=== SellAIGo Connector ===
 Contributors: aisooq
 Tags: woocommerce, orders, analytics, sync, abandoned cart
 Requires at least: 5.8
@@ -6,15 +6,15 @@ Tested up to: 6.7
 Requires PHP: 7.4
 WC requires at least: 6.0
 WC tested up to: 9.9
-Stable tag: 2.17.0
+Stable tag: 2.17.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Mirror WooCommerce orders, incomplete/abandoned carts and analytics into your AI Sooq store and manage them from the platform.
+Mirror WooCommerce orders, incomplete/abandoned carts and analytics into your SellAIGo store and manage them from the platform.
 
 == Description ==
 
-AI Sooq Connector links any WooCommerce store to a single AI Sooq
+SellAIGo Connector links any WooCommerce store to a single SellAIGo
 store using an OAuth app credential. It pushes:
 
 * **Orders** — every order (paid and unpaid/incomplete) is mirrored as a native
@@ -35,7 +35,7 @@ WooCommerce order status from the platform.
 == Installation ==
 
 1. Upload and activate the plugin (WooCommerce must be active).
-2. Open **AI Sooq** in the admin menu.
+2. Open **SellAIGo** in the admin menu.
 3. Enter the Platform API base URL (host only), Store SID, OAuth Client ID and
    Client Secret. Register the OAuth app on the platform with scopes for the
    features you enable (orders, customers, products, brands, categories,
@@ -50,12 +50,18 @@ WooCommerce order status from the platform.
 No. Order lines are pushed as free-text (title/sku/price), so no mapping is
 required and ingestion never affects platform inventory.
 
-= Can one plugin connect to multiple AI Sooq stores? =
+= Can one plugin connect to multiple SellAIGo stores? =
 
-No — one WooCommerce site connects to one AI Sooq store (one OAuth app = one
+No — one WooCommerce site connects to one SellAIGo store (one OAuth app = one
 store). Run separate sites for separate stores.
 
 == Changelog ==
+
+= 2.17.1 =
+
+* **New name: AI Sooq is now SellAIGo.** The menu, screens, logo and texts carry
+  the new name. Nothing to set up again: the settings, shortcodes and the
+  connection stay as they are.
 
 = 2.17.0 =
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * "AI Sooq" column in the WooCommerce orders list. Shows a green
+ * "SellAIGo" column in the WooCommerce orders list. Shows a green
  * "Synced" badge once an order carries the platform id, otherwise a per-order
  * "Sync" button that force-pushes just that order. Works on both the legacy
  * (posts) orders screen and the HPOS (`wc-orders`) screen.
@@ -25,7 +25,7 @@ class AI_Sooq_Orders_Column {
 	/**
 	 * The palette entries footer_js() seeds and then paints with.
 	 *
-	 * Four of the five are WordPress's own colours rather than AI Sooq's, on
+	 * Four of the five are WordPress's own colours rather than SellAIGo's, on
 	 * purpose — see the comment inside the style block and AI_Sooq_Palette::WP.
 	 * Kept as a constant so tests/test-palette-drift.php can prove that every
 	 * `var(--aisooq-*)` in that block is actually seeded by it; one that is not
@@ -63,7 +63,7 @@ class AI_Sooq_Orders_Column {
 
 	/** Insert the column right after the order Status column (fallback: append). */
 	public function add_column( $columns ) {
-		$label = __( 'AI Sooq', 'aisooq-connector' );
+		$label = __( 'SellAIGo', 'aisooq-connector' );
 		$out   = array();
 		foreach ( $columns as $key => $value ) {
 			$out[ $key ] = $value;
@@ -135,7 +135,7 @@ class AI_Sooq_Orders_Column {
 		return '<span class="aisooq-order-cell">'
 			. '<button type="button" class="button-link aisooq-sync-order aisooq-order-icon" data-order="'
 			. esc_attr( $id ) . '" title="'
-			. esc_attr__( 'Push this order to AI Sooq now', 'aisooq-connector' )
+			. esc_attr__( 'Push this order to SellAIGo now', 'aisooq-connector' )
 			. '" aria-label="' . esc_attr__( 'Sync', 'aisooq-connector' ) . '">'
 			. '<span class="dashicons dashicons-cloud-upload" aria-hidden="true"></span></button>'
 			. '</span>';
@@ -175,7 +175,7 @@ class AI_Sooq_Orders_Column {
 			   merchant's orders screen — a silent regression nobody would
 			   attribute to a colour refactor. Every name below is in
 			   STYLE_COLOURS, and the drift test proves it.
-			   The palette is also WordPress core's on purpose, not AI Sooq's:
+			   The palette is also WordPress core's on purpose, not SellAIGo's:
 			   `wp-link` / `wp-link-hover` are wp-admin's link and link-hover
 			   and `wp-muted` its grey, so these controls read as part of the
 			   orders table rather than as a plugin graft. `wp-link-wash`

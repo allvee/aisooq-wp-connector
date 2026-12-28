@@ -87,11 +87,11 @@ class AI_Sooq_Palette {
 								 // the courier block (see the note above).
 		'sunk-2'   => '#f6f8fa', // Recessed surface — the breakdown table head.
 		'card'     => '#ffffff', // Floating surface — the history modal.
-		'hl'       => '#FDC137', // AI Sooq gold — the active admin-menu glyph.
+		'hl'       => '#FDC137', // SellAIGo gold — the active admin-menu glyph.
 	);
 
 	/**
-	 * WordPress core's own palette. THESE ARE NOT AI SOOQ'S COLOURS.
+	 * WordPress core's own palette. THESE ARE NOT SellAIGo'S COLOURS.
 	 *
 	 * Every entry below is wp-admin's, chosen so that controls sitting inside
 	 * WordPress's furniture — a cell in the orders table, a glyph in the admin
@@ -122,7 +122,7 @@ class AI_Sooq_Palette {
 	);
 
 	/**
-	 * AI Sooq's, but with no counterpart in the stylesheet.
+	 * SellAIGo's, but with no counterpart in the stylesheet.
 	 *
 	 * The courier column ships colour families the shared sheet never needed:
 	 * duotone chips whose ink is muted well below `--ok` / `--err` so four

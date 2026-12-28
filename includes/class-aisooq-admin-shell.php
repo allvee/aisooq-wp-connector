@@ -1,6 +1,6 @@
 <?php
 /**
- * The chrome every AI Sooq screen wears: app bar, sidebar, footer.
+ * The chrome every SellAIGo screen wears: app bar, sidebar, footer.
  *
  * WHY THIS IS NOT IN ANY ONE SCREEN
  * ---------------------------------
@@ -35,7 +35,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AI_Sooq_Admin_Shell {
 
 	/**
-	 * Every AI Sooq screen, in menu order.
+	 * Every SellAIGo screen, in menu order.
 	 *
 	 * ONE list, because each screen has to draw links to the other three and
 	 * four hand-kept copies of that is how a renamed screen keeps its old name
@@ -158,7 +158,7 @@ class AI_Sooq_Admin_Shell {
 
 			<?php
 			self::app_bar( array(
-				'name'   => __( 'AI Sooq', 'aisooq-connector' ),
+				'name'   => __( 'SellAIGo', 'aisooq-connector' ),
 				'sync'   => isset( $args['sync'] ) ? $args['sync'] : array(),
 				'verify' => ! empty( $args['verify'] ),
 			) + self::state( $args['settings'] ) );
@@ -375,7 +375,7 @@ class AI_Sooq_Admin_Shell {
 	/** The other screens, at the foot of the sidebar. */
 	public static function screen_links( array $links ) {
 		?>
-		<nav class="aisooq-side__links" aria-label="<?php esc_attr_e( 'Other AI Sooq screens', 'aisooq-connector' ); ?>">
+		<nav class="aisooq-side__links" aria-label="<?php esc_attr_e( 'Other SellAIGo screens', 'aisooq-connector' ); ?>">
 			<?php foreach ( $links as $link ) : ?>
 				<a class="aisooq-sidelink" href="<?php echo esc_url( $link['url'] ); ?>">
 					<?php echo AI_Sooq_Icons::svg( $link['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -742,7 +742,7 @@ class AI_Sooq_Admin_Shell {
 			<span><?php
 			printf(
 				/* translators: %s: the plugin's version number. */
-				esc_html__( 'AI Sooq Connector %s', 'aisooq-connector' ),
+				esc_html__( 'SellAIGo Connector %s', 'aisooq-connector' ),
 				esc_html( $version )
 			);
 			?></span>

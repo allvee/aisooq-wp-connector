@@ -1,6 +1,6 @@
 <?php
 /**
- * The "AI Sooq" column in the orders list.
+ * The "SellAIGo" column in the orders list.
  *
  * The control is icon-only, which puts a specific burden on it: the words it
  * no longer shows have to survive somewhere a screen reader can reach, and the

@@ -30,7 +30,7 @@ ARGS=(
 	--slug=aisooq-connector
 	--exclude=dist,bin
 	--no-location
-	'--headers={"Report-Msgid-Bugs-To":"https://github.com/allvee/aisooq-wp-connector/issues","Language-Team":"AI Sooq <https://github.com/allvee/aisooq-wp-connector>","POT-Creation-Date":"","X-Generator":""}'
+	'--headers={"Report-Msgid-Bugs-To":"https://github.com/allvee/aisooq-wp-connector/issues","Language-Team":"SellAIGo <https://github.com/allvee/aisooq-wp-connector>","POT-Creation-Date":"","X-Generator":""}'
 )
 
 # POT-Creation-Date and X-Generator are blanked above rather than left to

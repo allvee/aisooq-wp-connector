@@ -742,7 +742,7 @@ class AI_Sooq_Fraud {
 
 		$note = sprintf(
 			/* translators: 1: fraud layer, 2: reason */
-			__( 'AI Sooq fraud screen: flagged by layer "%1$s" (%2$s).', 'aisooq-connector' ),
+			__( 'SellAIGo fraud screen: flagged by layer "%1$s" (%2$s).', 'aisooq-connector' ),
 			$layer,
 			$reason
 		);
@@ -807,7 +807,7 @@ class AI_Sooq_Fraud {
 			}
 			$order->update_status(
 				'on-hold',
-				__( 'AI Sooq fraud screen: hold re-applied after the payment gateway changed the status.', 'aisooq-connector' )
+				__( 'SellAIGo fraud screen: hold re-applied after the payment gateway changed the status.', 'aisooq-connector' )
 			);
 		} catch ( \Throwable $e ) {
 			$this->logger->error( 'Fraud hold re-assert failed: ' . $e->getMessage() );
