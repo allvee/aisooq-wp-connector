@@ -4,9 +4,9 @@ Every version, newest first. `readme.txt` carries only the recent ones: the
 WordPress.org directory reads that file. Entries before 3.0.0 use the names the
 plugin had then (AI Sooq, `aisooq_*`).
 
-## 3.0.1
+## 3.0.2
 
-* The new SellAIGo logo.
+* The new SellAIGo logo and colours.
 
 ## 3.0.0
 
@@ -206,7 +206,7 @@ plugin had then (AI Sooq, `aisooq_*`).
   anywhere: you could not answer "how many customers did we turn away
   yesterday, and were any of them real?"
 * Block or always-allow by **mobile number, IP address or e-mail**. IP entries
-  accept a range (`203.0.113.0/24`), because blocking one address rarely helps.
+  accept a range (`203.0.213.0/24`), because blocking one address rarely helps.
 * Numbers are matched as NUMBERS, so `01712-345678`, `+8801712345678` and
   `01712345678` are one entry rather than three.
 * **Always-allow beats every other check**, including the platform's own

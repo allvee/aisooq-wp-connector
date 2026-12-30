@@ -80,7 +80,7 @@ class SellAIGo_Palette {
 	 * honest mapping. Renaming a colour is allowed here; changing one is not.
 	 */
 	const TOKENS = array(
-		'pri-tint' => '#eef6fe', // Pale accent bed — the parcels-sent pill.
+		'info-wash' => '#eef6fe', // Pale blue bed — the parcels-sent pill.
 		'ok-wash'  => '#e8f3ec', // Pale green bed — the delivered pill.
 		'track'    => '#e6ebef', // Empty half of the ratio bar; also the
 								 // neutral pill bed and every 1px divider in
@@ -97,7 +97,7 @@ class SellAIGo_Palette {
 	 * WordPress's furniture — a cell in the orders table, a glyph in the admin
 	 * sidebar — read as part of that furniture rather than as a plugin graft.
 	 * They deliberately have no token in sellaigo-admin.css and must not be
-	 * forced onto one: `--pri` is navy, not wp-admin's link blue, and `--muted`
+	 * forced onto one: `--pri` is violet, not wp-admin's link blue, and `--muted`
 	 * is #536471, not wp-admin's grey. Pointing these at our tokens would
 	 * recolour half of WordPress's orders table the day the brand moves.
 	 *
@@ -114,7 +114,7 @@ class SellAIGo_Palette {
 		'wp-grey-40'    => '#8c8f94', // wp-admin's dimmest legible grey.
 		'wp-border'     => '#dcdcde', // wp-admin control border.
 		'wp-menu-ink'   => '#ffffff', // Resting glyph on the dark sidebar. Not
-									  // `--pri-fg` ("ink on navy") and not
+									  // `--pri-fg` ("ink on violet") and not
 									  // `--bg` ("page surface"); neither
 									  // describes wp-admin's own sidebar, and
 									  // borrowing one would tie the sidebar to
@@ -132,7 +132,7 @@ class SellAIGo_Palette {
 	 * — there is nothing to drift from until the sheet grows an equivalent.
 	 */
 	const LOCAL = array(
-		'chip-blue-ink'   => '#2c5c8f', // On `pri-tint`.
+		'chip-blue-ink'   => '#2c5c8f', // On `info-wash`.
 		'chip-green-ink'  => '#2f6b45', // On `ok-wash`.
 		'chip-red-bed'    => '#f7ece9', // Warmer than `--err-wash`, on purpose:
 		'chip-red-ink'    => '#964a3f', // a returned parcel is a fact, not an

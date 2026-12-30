@@ -24,7 +24,7 @@
    so this lands beside it, not inside it. */
 .sellaigo-pill + .sellaigo-pill::before{content:":";position:absolute;left:-6px;top:50%;
 	transform:translateY(-50%);color:var(--sellaigo-wp-grey-40);font-weight:600;line-height:1}
-.sellaigo-pill.total{background:var(--sellaigo-pri-tint);color:var(--sellaigo-chip-blue-ink)}
+.sellaigo-pill.total{background:var(--sellaigo-info-wash);color:var(--sellaigo-chip-blue-ink)}
 .sellaigo-pill.ok{background:var(--sellaigo-ok-wash);color:var(--sellaigo-chip-green-ink)}
 .sellaigo-pill.err{background:var(--sellaigo-chip-red-bed);color:var(--sellaigo-chip-red-ink)}
 /* Past orders HERE is a different kind of fact from the three courier

@@ -268,7 +268,7 @@ class SellAIGo_Admin_Shell {
 		?>
 		<header class="sellaigo-appbar">
 			<div class="sellaigo-appbar__brand">
-				<span class="sellaigo-appbar__mark"><img src="<?php echo esc_url( SELLAIGO_URL . 'assets/img/symbol.svg' ); ?>" width="34" height="34" alt="" /></span>
+				<span class="sellaigo-appbar__mark"><img src="<?php echo esc_url( SELLAIGO_URL . 'assets/img/icon.svg' ); ?>" width="34" height="34" alt="" /></span>
 				<span class="sellaigo-appbar__name"><?php echo esc_html( $name ); ?></span>
 			</div>
 

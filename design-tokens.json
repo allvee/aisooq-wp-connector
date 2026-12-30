@@ -4,15 +4,15 @@
     "description": "Source of truth: assets/css/sellaigo-admin.css. Regenerate with bin/make-design-tokens.php — do not hand-edit.",
     "color": {
         "accentRamp": {
-            "--pri-100": "#0b2a4a",
-            "--pri-200": "#103d6b",
-            "--pri-300": "#1766b3",
-            "--pri-400": "#1f74c7",
-            "--pri-500": "#2b8ae6",
-            "--pri-600": "#62a9ee",
-            "--pri-700": "#a3cdf6",
-            "--pri-800": "#d6e9fc",
-            "--pri-900": "#eef6fe"
+            "--pri-100": "#17132e",
+            "--pri-200": "#2a1d6b",
+            "--pri-300": "#4a2bcb",
+            "--pri-400": "#5534e6",
+            "--pri-500": "#6b4df0",
+            "--pri-600": "#947df6",
+            "--pri-700": "#c3b4ff",
+            "--pri-800": "#e2dbff",
+            "--pri-900": "#f4f1ff"
         },
         "neutralRamp": {
             "--n-100": "#14171c",
@@ -26,13 +26,13 @@
             "--n-900": "#f6f8fa"
         },
         "brand": {
-            "--pri": "#2b8ae6",
-            "--pri-d": "#1f74c7",
-            "--pri-dd": "#1766b3",
-            "--pri-solid": "#1f74c7",
+            "--pri": "#6b4df0",
+            "--pri-d": "#5534e6",
+            "--pri-dd": "#4a2bcb",
+            "--pri-solid": "#5534e6",
             "--pri-fg": "#ffffff",
-            "--pri-wash": "rgba(43, 138, 230, .1)",
-            "--pri-tint": "#eef6fe",
+            "--pri-wash": "rgba(107, 77, 240, .1)",
+            "--pri-tint": "#f4f1ff",
             "--hl": "#FDC137",
             "--hl-d": "#E0A81F",
             "--hl-fg": "#3d2c00"

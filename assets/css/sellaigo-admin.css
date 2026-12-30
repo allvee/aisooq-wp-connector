@@ -19,7 +19,7 @@
  *              X's own sidebar modules.
  *   DENSE.     15px/20px base — X's exact metrics. Tighter than wp-admin's
  *              default, which is what makes a long settings form readable.
- *   ONE VOICE. Navy carries the role X gives its blue: every primary action,
+ *   ONE VOICE. Violet carries the role X gives its blue: every primary action,
  *              every active state, every focus ring. Gold is the single
  *              accent, used the way X uses nothing else — to say "you are
  *              here" and to mark unsaved work.
@@ -38,39 +38,33 @@
 .wrap.sellaigo,
 .wrap.sellaigo-ab,
 .wrap.sellaigo-bl {
-	/* BRAND. Blue carries the role X gives its own: every primary action,
+	/* BRAND. Violet carries the role X gives its own: every primary action,
 	   every active state, every focus ring. The ramp is ordered dark→light so
 	   `-100` is the deepest ink and `-900` the palest wash, which is the
 	   opposite of a Tailwind scale and the same as the design doc this
 	   implements. Read it as "how much surface", not "how much ink". */
-	--pri-100: #0b2a4a;
-	--pri-200: #103d6b;
-	--pri-300: #1766b3;      /* accent ink on white — 4.9:1, the link colour */
-	--pri-400: #1f74c7;
-	--pri-500: #2b8ae6;      /* the accent itself */
-	--pri-600: #62a9ee;
-	--pri-700: #a3cdf6;
-	--pri-800: #d6e9fc;
-	--pri-900: #eef6fe;
+	--pri-100: #17132e;
+	--pri-200: #2a1d6b;
+	--pri-300: #4a2bcb;      /* accent ink on white — 8:1, the link colour */
+	--pri-400: #5534e6;
+	--pri-500: #6b4df0;      /* the accent itself */
+	--pri-600: #947df6;
+	--pri-700: #c3b4ff;
+	--pri-800: #e2dbff;
+	--pri-900: #f4f1ff;
 
-	--pri: #2b8ae6;
-	--pri-d: #1f74c7;        /* hover */
-	--pri-dd: #1766b3;       /* active / pressed */
+	--pri: #6b4df0;
+	--pri-d: #5534e6;        /* hover */
+	--pri-dd: #4a2bcb;       /* active / pressed */
 	--pri-fg: #ffffff;
 
-	/* THE ACCENT WHEN IT HAS TO CARRY WHITE TEXT, AND THE REASON IT EXISTS.
-	   White on `--pri` is 3.57:1. That clears the 3:1 a graphical object needs
-	   — a dot, a glyph, a progress fill — and FAILS the 4.5:1 body text needs.
-	   The primary button's label is 15px bold, which is not "large text" under
-	   WCAG (that starts at 18.66px bold), so a Save button filled with `--pri`
-	   ships a label below AA. This is one step down the same ramp, at 4.79:1,
-	   so nothing new is invented: it is the design's own hover colour promoted
-	   to the resting state for the two components that print on it. */
-	--pri-solid: #1f74c7;
-	--pri-wash: rgba(43, 138, 230, .1);
-	--pri-tint: #eef6fe;     /* opaque counterpart to --pri-wash, for pills */
+	/* The accent under white text: the logo's own violet, one step down the
+	   ramp, so a button label clears AA with room. */
+	--pri-solid: #5534e6;
+	--pri-wash: rgba(107, 77, 240, .1);
+	--pri-tint: #f4f1ff;     /* opaque counterpart to --pri-wash, for pills */
 
-	/* Gold survives the blue palette for exactly one job: the admin-menu glyph
+	/* Gold, the star of the logo, has exactly one job: the admin-menu glyph
 	   in wp-admin's sidebar, which is chrome this design does not cover and
 	   which has to stay distinguishable from WordPress's own blue hover. It is
 	   no longer used anywhere inside the plugin's own screens. */

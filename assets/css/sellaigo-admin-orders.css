@@ -17,7 +17,7 @@
    orders table rather than as a plugin graft. `wp-link-wash`
    happens to equal --info-wash and `num-ok` the base of --ok-edge,
    but that is two palettes coinciding, not a mapping — wp-admin's
-   blues have no token equivalent (--pri is navy, --muted is
+   blues have no token equivalent (--pri is violet, --muted is
    #536471), so the set stays under SellAIGo_Palette::WP where its
    ownership is written down.
    Keep these rules in lockstep with the identical icon rules in

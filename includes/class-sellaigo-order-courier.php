@@ -823,7 +823,7 @@ class SellAIGo_Order_Courier {
 	 */
 	const STYLE_COLOURS = array(
 		// Chips.
-		'pri-tint',
+		'info-wash',
 		'chip-blue-ink',
 		'ok-wash',
 		'chip-green-ink',

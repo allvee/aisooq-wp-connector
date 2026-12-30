@@ -1,6 +1,6 @@
 # SellAIGo — admin design system
 
-An **application shell** in wp-admin's clothing: a blue accent, ring-outlined cards on white, and
+An **application shell** in wp-admin's clothing: a violet accent, ring-outlined cards on white, and
 one scrolling column of settings behind a sidebar.
 
 Two stylesheets, and the split is by *what*, not by *where*:
@@ -37,7 +37,7 @@ genuinely float above the page — the search popover, the unsaved bar, the toas
 6px (`--radius-sm`). The 6px is the one deliberate exception to the roundness: a fully-rounded text
 field reads as a search box, and most of these are not.
 
-**ONE VOICE.** Blue carries every primary action, active state and focus ring. There is no second
+**ONE VOICE.** Violet carries every primary action, active state and focus ring. There is no second
 accent inside the plugin's own screens — gold survives for exactly one job, the admin-menu glyph in
 wp-admin's sidebar, which this design does not cover and which has to stay distinguishable from
 WordPress's own blue hover.
@@ -90,34 +90,29 @@ the number as "how much surface", not "how much ink".
 
 | Token | Value | | Token | Value |
 |---|---|---|---|---|
-| `--pri-100` | `#0b2a4a` | | `--pri-600` | `#62a9ee` |
-| `--pri-200` | `#103d6b` | | `--pri-700` | `#a3cdf6` |
-| `--pri-300` | `#1766b3` | | `--pri-800` | `#d6e9fc` |
-| `--pri-400` | `#1f74c7` | | `--pri-900` | `#eef6fe` |
-| `--pri-500` | `#2b8ae6` | | | |
+| `--pri-100` | `#17132e` | | `--pri-600` | `#947df6` |
+| `--pri-200` | `#2a1d6b` | | `--pri-700` | `#c3b4ff` |
+| `--pri-300` | `#4a2bcb` | | `--pri-800` | `#e2dbff` |
+| `--pri-400` | `#5534e6` | | `--pri-900` | `#f4f1ff` |
+| `--pri-500` | `#6b4df0` | | | |
 
 ### Brand aliases
 
 | Token | Value | Role |
 |---|---|---|
-| `--pri` | `#2b8ae6` | the accent — dots, glyphs, rings, fills nothing prints on |
-| `--pri-solid` | `#1f74c7` | **the accent when it carries white text** — see below |
-| `--pri-d` | `#1f74c7` | hover |
-| `--pri-dd` | `#1766b3` | active / pressed |
+| `--pri` | `#6b4df0` | the accent — dots, glyphs, rings, fills nothing prints on |
+| `--pri-solid` | `#5534e6` | **the accent when it carries white text** — see below |
+| `--pri-d` | `#5534e6` | hover |
+| `--pri-dd` | `#4a2bcb` | active / pressed |
 | `--pri-fg` | `#ffffff` | ink on the accent |
-| `--pri-wash` | `rgba(43,138,230,.1)` | ghost-button hover |
-| `--pri-tint` | `#eef6fe` | opaque counterpart, for pills |
+| `--pri-wash` | `rgba(107,77,240,.1)` | ghost-button hover |
+| `--pri-tint` | `#f4f1ff` | opaque counterpart, for pills |
 | `--hl` | `#FDC137` | gold — admin-menu glyph only |
 | `--hl-d` | `#E0A81F` | gold, pressed |
 | `--hl-fg` | `#3d2c00` | ink on gold |
 
-**`--pri` and `--pri-solid` are not interchangeable, and the difference is an accessibility bug
-waiting to happen.** White on `--pri` is **3.57:1**. That clears the **3:1** a graphical object
-needs — a status dot, an icon, a progress fill — and *fails* the **4.5:1** body text needs. The
-primary button's label is 15px bold, which is **not** "large text" under WCAG (that starts at
-18.66px bold / 24px regular), so a Save button filled with `--pri` ships a label below AA. Anything
-that prints text on the accent uses `--pri-solid` (**4.79:1**) instead. Nothing new was invented for
-this: it is the design's own hover shade promoted to the resting state for those two components.
+**Text on the accent uses `--pri-solid`.** White on it is **6.95:1**; on `--pri` it is 5.32:1, which
+is meant for dots, icons and progress fills. `--pri-solid` is the violet of the logo.
 
 **Gold is a surface, never ink.** `#FDC137` is **1.63:1** on white and fails as text at any size. It
 is only ever a background, and it only ever carries `--hl-fg`, which is **8.25:1** on it.
@@ -144,9 +139,9 @@ text and **3:1** for UI components and graphical objects.
 | `--n-200` `#2f3439` — field labels | **12.57** | Pass |
 | `--muted` `#56626e` | **6.24** | Pass |
 | `--n-400` `#6c7884` — stat captions, meta | **4.51** | Pass, with no margin |
-| `--pri-300` `#1766b3` — link / ghost-button ink | **5.85** | Pass |
-| `--pri-fg` on `--pri-solid` | **4.79** | Pass |
-| `--pri-fg` on `--pri` | 3.57 | **Graphical objects only — never text** |
+| `--pri-300` `#4a2bcb` — link / ghost-button ink | **8.40** | Pass |
+| `--pri-fg` on `--pri-solid` | **6.95** | Pass |
+| `--pri-fg` on `--pri` | 5.32 | Pass; text uses `--pri-solid` |
 | `--pri-200` on `--pri-800` — tags | **8.90** | Pass |
 | `--pri-300` on `--pri-900` — connection pill | **5.36** | Pass |
 | `--n-900` on `--n-100` — unsaved bar | **16.87** | Pass |
@@ -328,12 +323,12 @@ no-op, and without the flash the jump looks like nothing happened.
 
 ## Focus
 
-`:focus-visible` gets a **2px navy outline at 1px offset** — 14.67:1, unmissable.
+`:focus-visible` gets a **2px violet outline at 1px offset** — 14.67:1, unmissable.
 
 Three places set `outline: 0`, and all three are legitimate:
 
 - the search input, because its *wrapper* takes the focus ring via `:focus-within` (background to
-  white, border to navy) — X's own pattern;
+  white, border to violet) — X's own pattern;
 - the tab panel, which receives focus programmatically rather than by keyboard traversal.
 
 If you add a fourth, it needs a compensating indicator or it is simply a bug.
