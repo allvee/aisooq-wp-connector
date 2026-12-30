@@ -4,7 +4,7 @@
  * platform ingest depends on (COD pending rule, fee/discount handling,
  * authoritative totals). Skipped when WooCommerce isn't installed.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Order_Mapper extends WP_UnitTestCase {
@@ -46,10 +46,10 @@ class Test_Order_Mapper extends WP_UnitTestCase {
 	 */
 	public function test_platform_order_id_is_echoed_back_when_known() {
 		$order = $this->make_cod_order( 'processing' );
-		$order->update_meta_data( AISOOQ_META_ID, '10241' );
+		$order->update_meta_data( SELLAIGO_META_ID, '10241' );
 		$order->save();
 
-		$payload = AI_Sooq_Order_Mapper::map( wc_get_order( $order->get_id() ), false );
+		$payload = SellAIGo_Order_Mapper::map( wc_get_order( $order->get_id() ), false );
 
 		$this->assertSame( 10241, $payload['platformOrderId'] );
 		// externalId stays the numeric WC id: the status poller round-trips it
@@ -59,7 +59,7 @@ class Test_Order_Mapper extends WP_UnitTestCase {
 
 	public function test_platform_order_id_is_null_before_the_first_sync() {
 		$order   = $this->make_cod_order( 'processing' );
-		$payload = AI_Sooq_Order_Mapper::map( $order, false );
+		$payload = SellAIGo_Order_Mapper::map( $order, false );
 
 		// Null, not 0 or '': the platform ignores an unresolvable hint, but
 		// sending a falsy id every time would be noise on the normal path.
@@ -68,14 +68,14 @@ class Test_Order_Mapper extends WP_UnitTestCase {
 
 	public function test_cod_processing_maps_to_pending_on_live_push() {
 		$order   = $this->make_cod_order( 'processing' );
-		$payload = AI_Sooq_Order_Mapper::map( $order, false );
+		$payload = SellAIGo_Order_Mapper::map( $order, false );
 		$this->assertSame( 'pending', $payload['financialStatus'] );
 		$this->assertSame( 'cod', $payload['paymentGateway'] );
 	}
 
 	public function test_cod_processing_keeps_source_status_on_backfill() {
 		$order   = $this->make_cod_order( 'processing' );
-		$payload = AI_Sooq_Order_Mapper::map( $order, true );
+		$payload = SellAIGo_Order_Mapper::map( $order, true );
 		// is_paid() is true for processing → mirrored verbatim (paid) on backfill.
 		$this->assertSame( 'paid', $payload['financialStatus'] );
 	}
@@ -90,7 +90,7 @@ class Test_Order_Mapper extends WP_UnitTestCase {
 		$order->set_date_created( '2026-07-02T14:31:05+06:00' ); // Dhaka wall clock
 		$order->save();
 
-		$payload = AI_Sooq_Order_Mapper::map( wc_get_order( $order->get_id() ), true );
+		$payload = SellAIGo_Order_Mapper::map( wc_get_order( $order->get_id() ), true );
 
 		$this->assertArrayHasKey( 'placedAt', $payload );
 		// Converted, not relabelled: 14:31 +06:00 is 08:31Z.
@@ -102,7 +102,7 @@ class Test_Order_Mapper extends WP_UnitTestCase {
 		$order->set_date_created( '2026-07-02T14:31:05+06:00' );
 		$order->save();
 
-		$payload = AI_Sooq_Order_Mapper::map( wc_get_order( $order->get_id() ), true );
+		$payload = SellAIGo_Order_Mapper::map( wc_get_order( $order->get_id() ), true );
 		$back    = new DateTime( $payload['placedAt'] );
 		$back->setTimezone( new DateTimeZone( 'Asia/Dhaka' ) );
 
@@ -111,7 +111,7 @@ class Test_Order_Mapper extends WP_UnitTestCase {
 
 	public function test_authoritative_total_and_line_reconstruction() {
 		$order   = $this->make_cod_order( 'processing', 2, 500 ); // subtotal 1000
-		$payload = AI_Sooq_Order_Mapper::map( $order, false );
+		$payload = SellAIGo_Order_Mapper::map( $order, false );
 
 		$this->assertEqualsWithDelta( (float) $order->get_total(), $payload['orderTotal'], 0.01 );
 
@@ -136,7 +136,7 @@ class Test_Order_Mapper extends WP_UnitTestCase {
 		$order->calculate_totals();
 		$order->save();
 
-		$payload = AI_Sooq_Order_Mapper::map( wc_get_order( $order->get_id() ), false );
+		$payload = SellAIGo_Order_Mapper::map( wc_get_order( $order->get_id() ), false );
 
 		$titles = wp_list_pluck( $payload['lineItems'], 'title' );
 		$this->assertContains( 'COD fee', $titles );
@@ -150,7 +150,7 @@ class Test_Order_Mapper extends WP_UnitTestCase {
 			'amount'   => (float) $order->get_total(),
 		) );
 
-		$payload = AI_Sooq_Order_Mapper::map( wc_get_order( $order->get_id() ), false );
+		$payload = SellAIGo_Order_Mapper::map( wc_get_order( $order->get_id() ), false );
 		$this->assertArrayHasKey( 'refundedAmount', $payload );
 		$this->assertGreaterThan( 0, $payload['refundedAmount'] );
 	}

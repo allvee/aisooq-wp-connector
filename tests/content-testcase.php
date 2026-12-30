@@ -3,10 +3,10 @@
  * Shared fixture for the content shortcode tests: a configured store and a
  * fake platform behind `pre_http_request`. Nothing leaves the machine.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
-abstract class AI_Sooq_Content_TestCase extends WP_UnitTestCase {
+abstract class SellAIGo_Content_TestCase extends WP_UnitTestCase {
 
 	/** @var array Requests the plugin made: array( url, args ). */
 	protected $sent = array();
@@ -21,12 +21,12 @@ abstract class AI_Sooq_Content_TestCase extends WP_UnitTestCase {
 		$this->answers( 200, array( 'fields' => array( 'title' => 'Hello' ) ), 'W/"v1"' );
 		add_filter( 'pre_http_request', array( $this, 'platform' ), 10, 3 );
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
-			as_unschedule_all_actions( AI_Sooq_Content_Cache::ACTION );
+			as_unschedule_all_actions( SellAIGo_Content_Cache::ACTION );
 		}
 	}
 
 	public function tear_down() {
-		delete_option( AISOOQ_OPTION );
+		delete_option( SELLAIGO_OPTION );
 		parent::tear_down();
 	}
 
@@ -37,7 +37,7 @@ abstract class AI_Sooq_Content_TestCase extends WP_UnitTestCase {
 
 	protected function configure( array $extra = array() ) {
 		update_option(
-			AISOOQ_OPTION,
+			SELLAIGO_OPTION,
 			$extra + array(
 				'api_base'        => 'https://admin.example.test',
 				'storefront_base' => 'https://shop-api.example.test',
@@ -60,12 +60,12 @@ abstract class AI_Sooq_Content_TestCase extends WP_UnitTestCase {
 	}
 
 	protected function cache() {
-		$settings = new AI_Sooq_Settings();
-		return new AI_Sooq_Content_Cache( $settings, new AI_Sooq_Api_Client( $settings, new AI_Sooq_Logger( $settings ) ) );
+		$settings = new SellAIGo_Settings();
+		return new SellAIGo_Content_Cache( $settings, new SellAIGo_Api_Client( $settings, new SellAIGo_Logger( $settings ) ) );
 	}
 
 	protected function content() {
-		$content = new AI_Sooq_Content( $this->cache() );
+		$content = new SellAIGo_Content( $this->cache() );
 		$content->register();
 		return $content;
 	}

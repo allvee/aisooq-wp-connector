@@ -2,12 +2,12 @@
 /**
  * Transient cache: revalidation, stale-while-down, back-off, clearing.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 require_once __DIR__ . '/content-testcase.php';
 
-class Test_Content_Cache extends AI_Sooq_Content_TestCase {
+class Test_Content_Cache extends SellAIGo_Content_TestCase {
 
 	const PATH = '/content/faq/shipping';
 
@@ -26,7 +26,7 @@ class Test_Content_Cache extends AI_Sooq_Content_TestCase {
 	}
 
 	private function queued() {
-		return count( as_get_scheduled_actions( array( 'hook' => AI_Sooq_Content_Cache::ACTION, 'status' => 'pending', 'per_page' => 20 ), 'ids' ) );
+		return count( as_get_scheduled_actions( array( 'hook' => SellAIGo_Content_Cache::ACTION, 'status' => 'pending', 'per_page' => 20 ), 'ids' ) );
 	}
 
 	private function refresh() {
@@ -55,12 +55,12 @@ class Test_Content_Cache extends AI_Sooq_Content_TestCase {
 
 	public function test_the_queued_action_refreshes_the_copy() {
 		// The booted plugin has its own listener; count only one.
-		remove_all_actions( AI_Sooq_Content_Cache::ACTION );
+		remove_all_actions( SellAIGo_Content_Cache::ACTION );
 		$this->content();
 		$this->read();
 		$this->age();
 		$this->answers( 200, array( 'fields' => array( 'title' => 'New' ) ), 'W/"v2"' );
-		do_action( AI_Sooq_Content_Cache::ACTION, self::PATH, array( 'locale' => 'en' ) );
+		do_action( SellAIGo_Content_Cache::ACTION, self::PATH, array( 'locale' => 'en' ) );
 
 		$this->assertSame( 'New', $this->read()['body']['fields']['title'] );
 		$this->assertCount( 2, $this->sent );
@@ -150,11 +150,11 @@ class Test_Content_Cache extends AI_Sooq_Content_TestCase {
 			$content->handle_clear();
 			$this->fail( 'a subscriber must be refused' );
 		} catch ( WPDieException $e ) {
-			$this->assertFalse( get_option( AI_Sooq_Content_Cache::GEN_OPTION ) );
+			$this->assertFalse( get_option( SellAIGo_Content_Cache::GEN_OPTION ) );
 		}
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$_REQUEST['_wpnonce'] = wp_create_nonce( AI_Sooq_Content::CLEAR_ACTION );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( SellAIGo_Content::CLEAR_ACTION );
 		add_filter( 'wp_redirect', function ( $to ) {
 			throw new RuntimeException( $to );
 		} );
@@ -162,30 +162,30 @@ class Test_Content_Cache extends AI_Sooq_Content_TestCase {
 			$content->handle_clear();
 			$this->fail( 'expected a redirect' );
 		} catch ( RuntimeException $e ) {
-			$this->assertStringContainsString( 'aisooq_content_cleared=1', $e->getMessage() );
+			$this->assertStringContainsString( 'sellaigo_content_cleared=1', $e->getMessage() );
 		}
 		unset( $_REQUEST['_wpnonce'] );
-		$this->assertSame( 1, (int) get_option( AI_Sooq_Content_Cache::GEN_OPTION ) );
+		$this->assertSame( 1, (int) get_option( SellAIGo_Content_Cache::GEN_OPTION ) );
 	}
 
 	public function test_uninstall_removes_the_cache() {
 		global $wpdb;
 		$count = function () use ( $wpdb ) {
-			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '%aisooq\\_c\\_%'" );
+			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '%sellaigo\\_c\\_%'" );
 		};
 		$this->read();
 		$this->cache()->flush();
-		wp_schedule_single_event( time() + 60, AI_Sooq_Content_Cache::ACTION, array( self::PATH, array() ) );
+		wp_schedule_single_event( time() + 60, SellAIGo_Content_Cache::ACTION, array( self::PATH, array() ) );
 		$this->assertGreaterThan( 0, $count() );
 
 		defined( 'WP_UNINSTALL_PLUGIN' ) || define( 'WP_UNINSTALL_PLUGIN', true );
-		require_once AISOOQ_DIR . 'uninstall.php';
-		if ( function_exists( 'aisooq_uninstall_site' ) ) {
-			aisooq_uninstall_site();
+		require_once SELLAIGO_DIR . 'uninstall.php';
+		if ( function_exists( 'sellaigo_uninstall_site' ) ) {
+			sellaigo_uninstall_site();
 		}
 
 		$this->assertSame( 0, $count() );
-		$this->assertFalse( get_option( AI_Sooq_Content_Cache::GEN_OPTION ) );
-		$this->assertFalse( wp_next_scheduled( AI_Sooq_Content_Cache::ACTION, array( self::PATH, array() ) ) );
+		$this->assertFalse( get_option( SellAIGo_Content_Cache::GEN_OPTION ) );
+		$this->assertFalse( wp_next_scheduled( SellAIGo_Content_Cache::ACTION, array( self::PATH, array() ) ) );
 	}
 }

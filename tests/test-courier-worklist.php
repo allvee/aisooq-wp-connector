@@ -8,16 +8,16 @@
  * looked up, so the result vanished on any re-render. These tests assert on the
  * HTML, because the HTML is where that bug lived.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 
-	/** @var AI_Sooq_Abandoned_Sync */
+	/** @var SellAIGo_Abandoned_Sync */
 	private $sync;
-	/** @var AI_Sooq_Abandoned_Admin */
+	/** @var SellAIGo_Abandoned_Admin */
 	private $admin;
-	/** @var AI_Sooq_Settings */
+	/** @var SellAIGo_Settings */
 	private $settings;
 
 	/** Platform response for a phone with real history. */
@@ -37,10 +37,10 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		AI_Sooq_Install::create_table();
+		SellAIGo_Install::create_table();
 
 		// A configured, active connection with abandoned sync on.
-		update_option( AISOOQ_OPTION, array(
+		update_option( SELLAIGO_OPTION, array(
 			'active'           => 1,
 			'api_base'         => 'https://api.example.test',
 			'sid'              => 'store1',
@@ -48,23 +48,23 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 			'client_secret'    => 'csecret',
 			'enable_abandoned' => 1,
 		) );
-		$this->settings = new AI_Sooq_Settings();
-		$logger         = new AI_Sooq_Logger( $this->settings );
-		$this->sync     = new AI_Sooq_Abandoned_Sync( $this->settings, new AI_Sooq_Api_Client( $this->settings, $logger ), $logger );
-		$this->admin    = new AI_Sooq_Abandoned_Admin( $this->settings, $this->sync, $logger );
+		$this->settings = new SellAIGo_Settings();
+		$logger         = new SellAIGo_Logger( $this->settings );
+		$this->sync     = new SellAIGo_Abandoned_Sync( $this->settings, new SellAIGo_Api_Client( $this->settings, $logger ), $logger );
+		$this->admin    = new SellAIGo_Abandoned_Admin( $this->settings, $this->sync, $logger );
 
 		// The plugin booted on `plugins_loaded`, before this fixture wrote its
-		// options, and AI_Sooq_Settings memoises `all()` for the request. Its
+		// options, and SellAIGo_Settings memoises `all()` for the request. Its
 		// registered wp_ajax_* handlers — and the shared API client they reach
 		// through — would otherwise answer "Missing Store SID" forever.
 		// Production invalidates this in Settings::save(); the fixture writes
 		// the option directly, so it has to invalidate by hand.
-		$cache = new ReflectionProperty( 'AI_Sooq_Settings', 'cache' );
+		$cache = new ReflectionProperty( 'SellAIGo_Settings', 'cache' );
 		$cache->setAccessible( true );
-		$cache->setValue( AI_Sooq_Plugin::instance()->settings(), null );
+		$cache->setValue( SellAIGo_Plugin::instance()->settings(), null );
 
 		// Skip the OAuth mint — the token endpoint isn't what's under test.
-		set_transient( AISOOQ_TOKEN_TRANSIENT, 'test-token', HOUR_IN_SECONDS );
+		set_transient( SELLAIGO_TOKEN_TRANSIENT, 'test-token', HOUR_IN_SECONDS );
 
 		$this->_setRole( 'administrator' );
 		$_POST = array();
@@ -82,7 +82,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		global $wpdb;
 		$key = 'sess_' . wp_generate_password( 12, false );
 		$wpdb->insert( // phpcs:ignore WordPress.DB
-			AI_Sooq_Abandoned_Sync::table_name(),
+			SellAIGo_Abandoned_Sync::table_name(),
 			array(
 				'session_key'   => $key,
 				'customer_name' => 'Karim Rahman',
@@ -100,9 +100,9 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 
 	/** Render the worklist <tbody> exactly as the screen (and AJAX search) does. */
 	private function render( $active = true ) {
-		$m = new ReflectionMethod( 'AI_Sooq_Abandoned_Admin', 'render_rows' );
+		$m = new ReflectionMethod( 'SellAIGo_Abandoned_Admin', 'render_rows' );
 		$m->setAccessible( true );
-		$rows = new ReflectionMethod( 'AI_Sooq_Abandoned_Admin', 'rows' );
+		$rows = new ReflectionMethod( 'SellAIGo_Abandoned_Admin', 'rows' );
 		$rows->setAccessible( true );
 		return $m->invoke( $this->admin, $rows->invoke( $this->admin, array( 'status' => 'active' ) ), 'BDT', $active );
 	}
@@ -156,9 +156,9 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 	private function post_check( $key ) {
 		$_POST = array(
 			'session_key' => $key,
-			'nonce'       => wp_create_nonce( 'aisooq_abandoned' ),
+			'nonce'       => wp_create_nonce( 'sellaigo_abandoned' ),
 		);
-		return $this->call_ajax( 'aisooq_abandoned_courier' );
+		return $this->call_ajax( 'sellaigo_abandoned_courier' );
 	}
 
 	// ── The reported bug ────────────────────────────────────────────────────
@@ -166,9 +166,9 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 	public function test_an_unchecked_cart_offers_the_check_button() {
 		$this->make_cart();
 		$html = $this->render();
-		$this->assertStringContainsString( 'aisooq-check-courier', $html );
+		$this->assertStringContainsString( 'sellaigo-check-courier', $html );
 		$this->assertStringContainsString( 'Check ratio', $html );
-		$this->assertStringNotContainsString( 'aisooq-ratio', $html );
+		$this->assertStringNotContainsString( 'sellaigo-ratio', $html );
 	}
 
 	public function test_a_checked_cart_renders_the_ratio_not_the_check_button() {
@@ -179,7 +179,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		// A completely fresh render — the page reload the operator does next.
 		$html = $this->render();
 
-		$this->assertStringContainsString( 'aisooq-ratio', $html, 'The saved ratio must render after a reload.' );
+		$this->assertStringContainsString( 'sellaigo-ratio', $html, 'The saved ratio must render after a reload.' );
 		$this->assertStringContainsString( '76%', $html );
 		$this->assertStringContainsString( '25', $html );
 		$this->assertStringNotContainsString( 'Check ratio', $html, 'A checked cart must not re-offer a paid lookup.' );
@@ -208,11 +208,11 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 
 		// Typing in the search box: this is the re-render that used to wipe it.
 		$_POST = array(
-			'nonce'  => wp_create_nonce( 'aisooq_abandoned' ),
+			'nonce'  => wp_create_nonce( 'sellaigo_abandoned' ),
 			'status' => 'active',
 			'search' => 'Karim',
 		);
-		$res = $this->call_ajax( 'aisooq_abandoned_query' );
+		$res = $this->call_ajax( 'sellaigo_abandoned_query' );
 
 		$this->assertTrue( $res['success'] );
 		$this->assertStringContainsString( '76%', $res['data']['html'] );
@@ -302,7 +302,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 			'A disabled Check ratio button must say why, or it just reads as broken.' );
 		$this->assertStringContainsString( 'Connection is paused', $html,
 			'The button itself should carry the explanation as a title.' );
-		$this->assertMatchesRegularExpression( '/aisooq-check-courier[^>]*disabled/', $html );
+		$this->assertMatchesRegularExpression( '/sellaigo-check-courier[^>]*disabled/', $html );
 	}
 
 	public function test_a_live_connection_offers_the_lookup_without_a_warning() {
@@ -318,7 +318,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 	public function test_a_cart_with_no_phone_has_no_courier_control() {
 		$this->make_cart( '' );
 		$html = $this->render();
-		$this->assertStringNotContainsString( 'aisooq-check-courier', $html );
+		$this->assertStringNotContainsString( 'sellaigo-check-courier', $html );
 	}
 
 	public function test_an_upstream_error_is_reported_and_nothing_is_saved() {
@@ -358,9 +358,9 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		$_POST = array(
 			'session_key' => $key,
 			'phone'       => '+8809999999999', // A stale/forged DOM value.
-			'nonce'       => wp_create_nonce( 'aisooq_abandoned' ),
+			'nonce'       => wp_create_nonce( 'sellaigo_abandoned' ),
 		);
-		$this->call_ajax( 'aisooq_abandoned_courier' );
+		$this->call_ajax( 'sellaigo_abandoned_courier' );
 
 		// The stored number is the one looked up, never the posted one.
 		$this->assertStringContainsString( '+8801712345678', $seen_body );
@@ -400,7 +400,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		libxml_use_internal_errors( false );
 
 		$xp    = new DOMXPath( $doc );
-		$cells = $xp->query( "//table[contains(@class,'aisooq-courier-tbl')]/tbody/tr" );
+		$cells = $xp->query( "//table[contains(@class,'sellaigo-courier-tbl')]/tbody/tr" );
 		$this->assertSame( 2, $cells->length, 'One row per courier — the table must actually parse.' );
 
 		// Row 1: Pathao — 20 sent, 18 delivered, 2 returned, 90%.
@@ -412,7 +412,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		$this->assertSame( '90%', trim( $first->item( 4 )->textContent ) );
 
 		// Footer reconciles with the platform's own summary.
-		$foot = $xp->query( "//table[contains(@class,'aisooq-courier-tbl')]/tfoot/tr/td" );
+		$foot = $xp->query( "//table[contains(@class,'sellaigo-courier-tbl')]/tfoot/tr/td" );
 		$this->assertSame( '25', trim( $foot->item( 1 )->textContent ) );
 		$this->assertSame( '19', trim( $foot->item( 2 )->textContent ) );
 		$this->assertSame( '6', trim( $foot->item( 3 )->textContent ) );
@@ -430,12 +430,12 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		libxml_use_internal_errors( false );
 
 		$xp    = new DOMXPath( $doc );
-		$panel = $xp->query( "//div[contains(@class,'aisooq-courier-detail')]" )->item( 0 );
+		$panel = $xp->query( "//div[contains(@class,'sellaigo-courier-detail')]" )->item( 0 );
 		$this->assertNotNull( $panel );
 		$this->assertTrue( $panel->hasAttribute( 'hidden' ), 'The breakdown is opt-in — a dense list must not explode by default.' );
 		$this->assertSame(
 			'false',
-			$xp->query( "//button[contains(@class,'aisooq-courier-toggle')]" )->item( 0 )->getAttribute( 'aria-expanded' )
+			$xp->query( "//button[contains(@class,'sellaigo-courier-toggle')]" )->item( 0 )->getAttribute( 'aria-expanded' )
 		);
 	}
 
@@ -452,8 +452,8 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		}, 10, 3 );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
-		$_POST = array( 'session_key' => $key, 'nonce' => wp_create_nonce( 'aisooq_abandoned' ) );
-		$res   = $this->call_ajax( 'aisooq_abandoned_courier' );
+		$_POST = array( 'session_key' => $key, 'nonce' => wp_create_nonce( 'sellaigo_abandoned' ) );
+		$res   = $this->call_ajax( 'sellaigo_abandoned_courier' );
 
 		$this->assertFalse( $res['success'] );
 		$this->assertSame( 0, $calls, 'Only shop managers may spend a BDCourier lookup.' );
@@ -470,7 +470,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		}, 10, 3 );
 
 		$_POST = array( 'session_key' => $key, 'nonce' => 'forged' );
-		$this->call_ajax( 'aisooq_abandoned_courier' );
+		$this->call_ajax( 'sellaigo_abandoned_courier' );
 
 		$this->assertSame( 0, $calls, 'A cross-site request must not be able to bill the merchant.' );
 		$this->assertNull( $this->sync->courier_snapshot( $this->sync->get_row( $key ) ) );
@@ -511,7 +511,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 
 		// The shopper finishes typing and the beacon updates the row.
 		$wpdb->update( // phpcs:ignore WordPress.DB
-			AI_Sooq_Abandoned_Sync::table_name(),
+			SellAIGo_Abandoned_Sync::table_name(),
 			array( 'phone' => '+8801712345678' ),
 			array( 'session_key' => $key )
 		);
@@ -526,7 +526,7 @@ class Test_Courier_Worklist extends WP_Ajax_UnitTestCase {
 		global $wpdb;
 		$newer = $this->make_cart( '+8801811111111' );
 		$wpdb->update( // phpcs:ignore WordPress.DB
-			AI_Sooq_Abandoned_Sync::table_name(),
+			SellAIGo_Abandoned_Sync::table_name(),
 			array( 'updated_at' => '2026-08-05 09:00:00' ),
 			array( 'session_key' => $newer )
 		);

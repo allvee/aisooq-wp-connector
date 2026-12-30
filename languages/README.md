@@ -1,8 +1,8 @@
 # Translations
 
-`aisooq-connector.pot` is the template translators work from. Drop compiled
-`aisooq-connector-<locale>.mo` files here (with their `.po` sources);
-`load_plugin_textdomain()` in `aisooq-connector.php` reads this directory.
+`sellaigo-for-woocommerce.pot` is the template translators work from. Drop compiled
+`sellaigo-for-woocommerce-<locale>.mo` files here (with their `.po` sources);
+`load_plugin_textdomain()` in `sellaigo-for-woocommerce.php` reads this directory.
 
 ## Regenerating the template
 

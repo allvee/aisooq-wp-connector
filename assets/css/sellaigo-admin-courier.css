@@ -1,0 +1,178 @@
+/* Courier history on the orders list and the order page. The colours are set by SellAIGo_Palette. */
+.sellaigo-ordc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* ── The tally row ──────────────────────────────────────────────
+   sent | delivered | returned | past orders here, then the eye.
+   Tabular figures so the columns of numbers line up down the list
+   instead of jittering row to row. */
+/* Three stacked rows: the figures, the bar they describe, then the
+   controls. Reading order matches decision order — what happened,
+   how it looks as a quantity, what you can do about it — and the
+   bar gets the column's full width instead of competing with
+   buttons for it. */
+.sellaigo-ordc-row{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
+/* The figures stay on ONE line. Wrapping them mid-set turns four
+   related numbers into two unrelated pairs. */
+.sellaigo-ordc-counts{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+.sellaigo-pill{flex:0 0 auto}
+.sellaigo-ordc-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sellaigo-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;
+	min-width:18px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:600;
+	line-height:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* A hairline between the figures. Without it three adjacent numbers
+   read as one, and "16 16 0" is genuinely ambiguous at a glance.
+   Drawn in the gap to the pill's left — the pill is position:relative
+   so this lands beside it, not inside it. */
+.sellaigo-pill + .sellaigo-pill::before{content:":";position:absolute;left:-6px;top:50%;
+	transform:translateY(-50%);color:var(--sellaigo-wp-grey-40);font-weight:600;line-height:1}
+.sellaigo-pill.total{background:var(--sellaigo-pri-tint);color:var(--sellaigo-chip-blue-ink)}
+.sellaigo-pill.ok{background:var(--sellaigo-ok-wash);color:var(--sellaigo-chip-green-ink)}
+.sellaigo-pill.err{background:var(--sellaigo-chip-red-bed);color:var(--sellaigo-chip-red-ink)}
+/* Past orders HERE is a different kind of fact from the three courier
+   figures beside it, so it gets its own hue rather than reusing one. */
+.sellaigo-pill.mine{background:var(--sellaigo-chip-violet-bed);color:var(--sellaigo-chip-violet-ink)}
+.sellaigo-pill.first{background:var(--sellaigo-track);color:var(--sellaigo-wp-muted);font-weight:500}
+/* ── Courier brand mark ────────────────────────────────────────── */
+.sellaigo-cmark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+	width:34px;height:20px;border-radius:4px;font-size:10px;font-weight:700;overflow:hidden}
+.sellaigo-cmark img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.sellaigo-ordc-courier{display:flex;align-items:center;gap:6px}
+.sellaigo-ordc-cname{overflow:hidden;text-overflow:ellipsis}
+/* The ratio bar. min-width keeps it readable in the orders-list
+   column; flex:1 lets it use the width of a metabox. */
+.sellaigo-ratio{display:flex;align-items:center;gap:6px;width:100%;min-width:56px;max-width:168px}
+.sellaigo-ratio-track{position:relative;flex:1 1 auto;height:16px;border-radius:999px;background:var(--sellaigo-track);
+	border:1px solid var(--sellaigo-wp-border);overflow:hidden;min-width:56px}
+/* Custom easing rather than a stock `ease`: the fill settles instead
+   of arriving, which reads as a value being measured. */
+.sellaigo-ratio-fill{position:absolute;top:0;bottom:0;left:0;
+	transition:width .35s cubic-bezier(.32,.72,0,1)}
+/* Delivered from the left, returned continuing straight on from it,
+   the track showing through for anything still in transit. */
+.sellaigo-ratio-fill.is-ok{background:var(--sellaigo-bar-ok);border-radius:999px 0 0 999px}
+.sellaigo-ratio-fill.is-err{background:var(--sellaigo-bar-err)}
+/* Nothing still moving: the segments reach the end, so round it off.
+   Set from PHP rather than :last-of-type, which would round the red
+   even when parcels are still in transit and the bar is unfinished. */
+.sellaigo-ratio-fill.is-full{border-radius:999px}
+.sellaigo-ratio-fill.is-err.is-full{border-radius:0 999px 999px 0}
+@media (prefers-reduced-motion:reduce){
+	.sellaigo-ratio-fill{transition:none}
+}
+.sellaigo-ratio-val{position:absolute;top:0;line-height:16px;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
+/* Wide enough to sit on the fill: white on the colour. Too narrow:
+   outside it, dark on the track, so a low ratio stays legible.
+   The white only clears 4.5:1 because the fill is pinned to
+   RATIO_FILL_LIGHT in PHP — this rule cannot be read for contrast
+   on its own, and lightening that constant breaks this line. */
+.sellaigo-ratio.inside .sellaigo-ratio-val{right:auto;left:0;width:100%;text-align:center;color:var(--sellaigo-bar-ink);
+	text-shadow:0 1px 1px rgba(0,0,0,.28)}
+.sellaigo-ratio.outside .sellaigo-ratio-val{right:6px;color:var(--sellaigo-wp-fg)}
+.sellaigo-ratio-meta{font-size:11px;color:var(--sellaigo-wp-muted);white-space:nowrap}
+.sellaigo-ordc-why{font-size:11px;color:var(--sellaigo-note-warn);font-style:italic}
+/* Amber, not red: the number is real and usable, it is just drawn
+   from a narrower source than usual. */
+.sellaigo-ordc-src{display:flex;align-items:center;gap:4px;margin-top:3px;
+	font-size:11px;color:var(--sellaigo-note-warn);line-height:1.35}
+.sellaigo-ordc-src .dashicons{width:14px;height:14px;font-size:14px;line-height:14px;flex:0 0 auto}
+.sellaigo-ordc-when{font-size:11px;margin-top:3px;color:var(--sellaigo-wp-muted)}
+/* The per-courier breakdown can exceed a narrow metabox, so it
+   scrolls on its own rather than stretching the whole panel. */
+.sellaigo-ordc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+.sellaigo-ordc-tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:260px}
+.sellaigo-ordc-tbl th,.sellaigo-ordc-tbl td{padding:4px 6px;border-bottom:1px solid var(--sellaigo-track);text-align:left;white-space:nowrap}
+.sellaigo-ordc-tbl th{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--sellaigo-wp-muted);background:var(--sellaigo-sunk-2)}
+.sellaigo-ordc-tbl td:not(:first-child),.sellaigo-ordc-tbl th:not(:first-child){text-align:right}
+/* Delivered vs returned, told by colour as well as position — the
+   two columns are adjacent integers and the eye needs a cue about
+   which way is good. */
+.sellaigo-ordc-tbl td.sellaigo-num-ok{color:var(--sellaigo-num-ok);font-weight:600}
+.sellaigo-ordc-tbl td.sellaigo-num-err{color:var(--sellaigo-num-err);font-weight:600}
+/* Recheck + eye share one icon-button shape so the pair reads as a
+   set. touch-action kills the 300ms double-tap delay on the phones
+   this list is mostly read on. */
+/* Two class names deep on purpose: WP's `.wp-core-ui .button-link`
+   underlines its link-buttons, and a single-class rule loses to it —
+   which drew a stray underline under the icon. */
+.sellaigo-ordc .sellaigo-ordc-icon{display:inline-flex;align-items:center;justify-content:center;
+	width:24px;min-width:24px;height:24px;padding:0;border-radius:4px;flex:0 0 auto;
+	color:var(--sellaigo-wp-link);text-decoration:none;cursor:pointer;touch-action:manipulation;
+	transition:background-color .18s cubic-bezier(.32,.72,0,1),color .18s cubic-bezier(.32,.72,0,1)}
+.sellaigo-ordc .sellaigo-ordc-icon:hover:not([disabled]){background:var(--sellaigo-wp-link-wash);color:var(--sellaigo-wp-link-hover)}
+.sellaigo-ordc .sellaigo-ordc-icon:focus-visible{outline:2px solid var(--sellaigo-wp-link);outline-offset:1px}
+.sellaigo-ordc .sellaigo-ordc-icon .dashicons{width:16px;height:16px;font-size:16px;line-height:16px}
+.sellaigo-ordc-check[disabled]{opacity:.45;cursor:not-allowed;color:var(--sellaigo-wp-muted)}
+@media (prefers-reduced-motion:reduce){
+	.sellaigo-ordc .sellaigo-ordc-icon{transition:none}
+}
+/* Eye: icon-only, so it needs an explicit box rather than WP's
+   text-button padding, or the glyph sits off-centre. It sits on the
+   tally row now and reads as an affordance beside the figures, not
+   as a second grey button competing with Recheck — hence button-link
+   rather than .button. */
+.sellaigo-ordc-hist{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-top:8px;
+	padding-top:8px;border-top:1px solid var(--sellaigo-track);font-size:12px}
+/* Popup. A plain overlay rather than <dialog>, which Safari only got
+   in 15.4 — a merchant on an older iPad would get no popup at all. */
+.sellaigo-modal{position:fixed;inset:0;z-index:100050;display:flex;align-items:center;
+	justify-content:center;padding:16px;background:rgba(0,0,0,.5)}
+.sellaigo-modal-box{background:var(--sellaigo-card);border-radius:8px;max-width:520px;width:100%;
+	max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.sellaigo-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+	padding:12px 16px;border-bottom:1px solid var(--sellaigo-wp-border);position:sticky;top:0;background:var(--sellaigo-card)}
+.sellaigo-modal-head h2{margin:0;font-size:14px;line-height:1.4}
+.sellaigo-modal-x{background:none;border:0;cursor:pointer;font-size:20px;line-height:1;
+	padding:4px 8px;color:var(--sellaigo-wp-muted);min-height:32px;min-width:32px}
+.sellaigo-modal-body{padding:16px}
+/* On a phone it becomes a bottom sheet — a centred dialog with a
+   scrolling table is unusable one-handed. */
+@media (max-width:600px){
+	.sellaigo-modal{align-items:flex-end;padding:0}
+	.sellaigo-modal-box{max-width:none;border-radius:12px 12px 0 0;max-height:92vh}
+	.sellaigo-modal-x{min-height:40px;min-width:40px;font-size:24px}
+}
+.sellaigo-dim{color:var(--sellaigo-wp-muted)}
+/* Touch + narrow screens. WP admin drops to a single column at 782px
+   and the orders table becomes stacked cards, so the bar has to own
+   the row width and the button needs a real tap target (WCAG 2.5.5
+   asks 44px; WP's own small button is 26px high). */
+@media (max-width:782px){
+	.sellaigo-ratio{max-width:200px}
+	.sellaigo-ratio-track{height:20px;min-width:44px}
+	.sellaigo-ratio-val{line-height:22px;font-size:12px}
+	.sellaigo-ordc-head{gap:10px}
+	.sellaigo-ordc-tbl th,.sellaigo-ordc-tbl td{padding:8px 6px}
+	/* The tally is the part a phone user reads first, so it gets
+	   bigger figures — and both icons get a real tap target: 26px
+	   is well under the 44px WCAG 2.5.5 asks for on touch. */
+	.sellaigo-ordc-row{gap:6px}
+	/* Tighter than desktop, not looser: four figures, two icons and
+	   a bar have to share a phone's width, and the gap between
+	   pills was costing more room than the pills themselves. */
+	.sellaigo-ordc-counts{gap:9px}
+	.sellaigo-pill{font-size:13px;line-height:22px;padding:1px 7px;min-width:24px}
+	.sellaigo-pill + .sellaigo-pill::before{left:-5px;height:14px}
+	.sellaigo-ordc .sellaigo-ordc-icon{width:40px;min-width:40px;height:40px}
+	.sellaigo-ordc .sellaigo-ordc-icon .dashicons{width:20px;height:20px;font-size:20px;line-height:20px}
+}
+/* WP stacks the orders table into cards below 782px and hands each
+   cell the full row width. Without this the tally wraps mid-figure
+   and the column label collides with the pills. */
+@media (max-width:600px){
+	.sellaigo-ordc{width:100%}
+	/* Still capped on a phone: a bar only has to be long enough
+	   to compare at a glance, and past that it is width taken from
+	   the rest of the card. */
+	.sellaigo-ratio{max-width:200px}
+	.sellaigo-cmark{width:38px;height:22px}
+}
+/* Smallest phones: let the figures wrap onto a second line rather
+   than shrink below readable, and keep the eye reachable. */
+@media (max-width:400px){
+	.sellaigo-ordc-counts{gap:10px}
+	.sellaigo-pill{font-size:12px;padding:1px 7px}
+	.sellaigo-ordc-check.button{width:100%;text-align:center}
+}
+@media (pointer:coarse){
+	.sellaigo-ordc-check.button{min-height:36px}
+	.sellaigo-ordc .sellaigo-ordc-icon{width:40px;min-width:40px;height:40px}
+}

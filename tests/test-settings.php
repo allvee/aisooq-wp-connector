@@ -3,19 +3,19 @@
  * Settings store: defaults, and the one-time forward migration that splits the
  * old single "catalog" switch into independent category/brand/product controls.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Settings extends WP_UnitTestCase {
 
 	public function tear_down() {
-		delete_option( AISOOQ_OPTION );
+		delete_option( SELLAIGO_OPTION );
 		parent::tear_down();
 	}
 
 	public function test_defaults_are_present() {
-		delete_option( AISOOQ_OPTION );
-		$s = new AI_Sooq_Settings();
+		delete_option( SELLAIGO_OPTION );
+		$s = new SellAIGo_Settings();
 		$this->assertSame( 1, $s->get( 'active' ) );
 		$this->assertSame( 0, $s->get( 'enable_category_sync' ) );
 		$this->assertSame( 'both', $s->get( 'product_sync_dir' ) );
@@ -23,12 +23,12 @@ class Test_Settings extends WP_UnitTestCase {
 	}
 
 	public function test_legacy_catalog_switch_migrates_to_granular() {
-		update_option( AISOOQ_OPTION, array(
+		update_option( SELLAIGO_OPTION, array(
 			'enable_catalog_sync' => 1,
 			'catalog_sync_dir'    => 'pull',
 		) );
 
-		$s = new AI_Sooq_Settings();
+		$s = new SellAIGo_Settings();
 
 		foreach ( array( 'category', 'brand', 'product' ) as $e ) {
 			$this->assertSame( 1, $s->get( "enable_{$e}_sync" ), "$e enabled from legacy catalog switch" );
@@ -37,37 +37,37 @@ class Test_Settings extends WP_UnitTestCase {
 	}
 
 	public function test_fresh_install_does_not_enable_granular() {
-		update_option( AISOOQ_OPTION, array( 'active' => 1, 'sid' => 'x' ) );
-		$s = new AI_Sooq_Settings();
+		update_option( SELLAIGO_OPTION, array( 'active' => 1, 'sid' => 'x' ) );
+		$s = new SellAIGo_Settings();
 		$this->assertSame( 0, $s->get( 'enable_category_sync' ) );
 		$this->assertSame( 0, $s->get( 'enable_brand_sync' ) );
 	}
 
 	public function test_get_api_base_and_configured() {
-		update_option( AISOOQ_OPTION, array(
+		update_option( SELLAIGO_OPTION, array(
 			'api_base'      => 'https://api.admin.example.com/',
 			'sid'           => 'store1',
 			'client_id'     => 'wapp_1',
 			'client_secret' => 'secret',
 		) );
-		$s = new AI_Sooq_Settings();
+		$s = new SellAIGo_Settings();
 		$this->assertSame( 'https://api.admin.example.com', $s->get_api_base() );
 		$this->assertTrue( $s->is_configured() );
 	}
 
 	private function save( array $raw, $role = 'administrator' ) {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-		get_role( $role )->add_cap( AI_Sooq_Settings::CAPABILITY );
-		$_POST                = array( 'aisooq_save' => '1', 'aisooq' => $raw );
-		$_REQUEST['_wpnonce'] = wp_create_nonce( AI_Sooq_Settings::NONCE );
+		get_role( $role )->add_cap( SellAIGo_Settings::CAPABILITY );
+		$_POST                = array( 'sellaigo_save' => '1', 'sellaigo' => $raw );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( SellAIGo_Settings::NONCE );
 		add_filter( 'pre_http_request', function () {
 			return new WP_Error( 'offline', 'no network in tests' );
 		} );
-		$s = new AI_Sooq_Settings();
+		$s = new SellAIGo_Settings();
 		$s->maybe_save();
 		$_POST = array();
 		unset( $_REQUEST['_wpnonce'] );
-		return get_option( AISOOQ_OPTION );
+		return get_option( SELLAIGO_OPTION );
 	}
 
 	public function test_the_storefront_token_is_write_only_and_removable() {
@@ -84,12 +84,12 @@ class Test_Settings extends WP_UnitTestCase {
 	}
 
 	public function test_the_token_is_never_echoed_into_the_settings_page() {
-		$s = array( 'storefront_token' => 'wst_supersecret' ) + ( new AI_Sooq_Settings() )->defaults();
+		$s = array( 'storefront_token' => 'wst_supersecret' ) + ( new SellAIGo_Settings() )->defaults();
 		ob_start();
-		AI_Sooq_Settings_Fields::advanced( $s );
+		SellAIGo_Settings_Fields::advanced( $s );
 		$html = ob_get_clean();
 		$this->assertStringNotContainsString( 'wst_supersecret', $html );
-		$this->assertStringContainsString( 'name="aisooq[storefront_token]"', $html );
-		$this->assertStringContainsString( 'action=aisooq_clear_content', $html );
+		$this->assertStringContainsString( 'name="sellaigo[storefront_token]"', $html );
+		$this->assertStringContainsString( 'action=sellaigo_clear_content', $html );
 	}
 }

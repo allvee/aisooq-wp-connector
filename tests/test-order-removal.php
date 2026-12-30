@@ -8,12 +8,12 @@
  * ingest contract already cancels a platform order when `wcStatus` is
  * `cancelled`, so removal is expressed as exactly that.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Order_Removal extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Order_Sync */
+	/** @var SellAIGo_Order_Sync */
 	private $sync;
 
 	/** @var array[] Every POST to /connect/orders, decoded. */
@@ -28,7 +28,7 @@ class Test_Order_Removal extends WP_UnitTestCase {
 			$this->markTestSkipped( 'WooCommerce not loaded.' );
 		}
 		update_option(
-			AISOOQ_OPTION,
+			SELLAIGO_OPTION,
 			array(
 				'active'         => 1,
 				'api_base'       => 'https://api.example.test',
@@ -39,11 +39,11 @@ class Test_Order_Removal extends WP_UnitTestCase {
 				'order_statuses' => array( 'processing', 'completed' ),
 			)
 		);
-		set_transient( AISOOQ_TOKEN_TRANSIENT, 'test-token', HOUR_IN_SECONDS );
+		set_transient( SELLAIGO_TOKEN_TRANSIENT, 'test-token', HOUR_IN_SECONDS );
 
-		$settings   = new AI_Sooq_Settings();
-		$logger     = new AI_Sooq_Logger( $settings );
-		$this->sync = new AI_Sooq_Order_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$settings   = new SellAIGo_Settings();
+		$logger     = new SellAIGo_Logger( $settings );
+		$this->sync = new SellAIGo_Order_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 		$this->sync->register();
 		$this->detach_other_sync_instances();
 
@@ -51,7 +51,7 @@ class Test_Order_Removal extends WP_UnitTestCase {
 		// static property does not reset. Without this an earlier test that deleted
 		// order N leaves N marked as already-cancelled, and the next test to create
 		// an order N sees its delete silently skipped. In production ids never repeat.
-		$guard = new ReflectionProperty( 'AI_Sooq_Order_Sync', 'cancelled_on_delete' );
+		$guard = new ReflectionProperty( 'SellAIGo_Order_Sync', 'cancelled_on_delete' );
 		$guard->setAccessible( true );
 		$guard->setValue( null, array() );
 
@@ -76,7 +76,7 @@ class Test_Order_Removal extends WP_UnitTestCase {
 			}
 			foreach ( $wp_filter[ $hook ]->callbacks as $priority => $callbacks ) {
 				foreach ( $callbacks as $cb ) {
-					if ( is_array( $cb['function'] ) && $cb['function'][0] instanceof AI_Sooq_Order_Sync && $cb['function'][0] !== $this->sync ) {
+					if ( is_array( $cb['function'] ) && $cb['function'][0] instanceof SellAIGo_Order_Sync && $cb['function'][0] !== $this->sync ) {
 						remove_action( $hook, $cb['function'], $priority );
 					}
 				}
@@ -111,8 +111,8 @@ class Test_Order_Removal extends WP_UnitTestCase {
 		$order->set_payment_method( 'cod' );
 		$order->set_status( 'processing' );
 		if ( $synced ) {
-			$order->update_meta_data( AISOOQ_META_HASH, 'previously-accepted' );
-			$order->update_meta_data( AISOOQ_META_ID, '9001' );
+			$order->update_meta_data( SELLAIGO_META_HASH, 'previously-accepted' );
+			$order->update_meta_data( SELLAIGO_META_ID, '9001' );
 		}
 		$order->save();
 		$this->clear_queue( $order->get_id() );
@@ -122,7 +122,7 @@ class Test_Order_Removal extends WP_UnitTestCase {
 	private function clear_queue( $order_id ) {
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
 			foreach ( array( 0, 1 ) as $backfill ) {
-				as_unschedule_all_actions( AISOOQ_SYNC_ACTION, array( $order_id, $backfill ), AISOOQ_AS_GROUP );
+				as_unschedule_all_actions( SELLAIGO_SYNC_ACTION, array( $order_id, $backfill ), SELLAIGO_AS_GROUP );
 			}
 		}
 	}
@@ -131,7 +131,7 @@ class Test_Order_Removal extends WP_UnitTestCase {
 		if ( ! function_exists( 'as_has_scheduled_action' ) ) {
 			$this->markTestSkipped( 'Action Scheduler not available.' );
 		}
-		return (bool) as_has_scheduled_action( AISOOQ_SYNC_ACTION, array( $order_id, 0 ), AISOOQ_AS_GROUP );
+		return (bool) as_has_scheduled_action( SELLAIGO_SYNC_ACTION, array( $order_id, 0 ), SELLAIGO_AS_GROUP );
 	}
 
 	// ── Trash ───────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ class Test_Order_Removal extends WP_UnitTestCase {
 		$id    = $order->get_id();
 		$order->delete( false );
 
-		$payload = AI_Sooq_Order_Mapper::map( wc_get_order( $id ), false );
+		$payload = SellAIGo_Order_Mapper::map( wc_get_order( $id ), false );
 		$this->assertSame( 'cancelled', $payload['wcStatus'] );
 	}
 
@@ -189,7 +189,7 @@ class Test_Order_Removal extends WP_UnitTestCase {
 		$restored = wc_get_order( $id );
 		$this->assertNotSame( 'trash', $restored->get_status(), 'precondition: the order came back' );
 		$this->assertTrue( $this->is_queued( $id ), 'A restored order must push again, or the platform keeps it cancelled with nothing saying why.' );
-		$this->assertNotSame( 'cancelled', AI_Sooq_Order_Mapper::map( $restored, false )['wcStatus'] );
+		$this->assertNotSame( 'cancelled', SellAIGo_Order_Mapper::map( $restored, false )['wcStatus'] );
 	}
 
 	// ── Permanent delete ────────────────────────────────────────────────────
@@ -246,9 +246,9 @@ class Test_Order_Removal extends WP_UnitTestCase {
 
 	/** A paused connection sends nothing at all, including cancellations. */
 	public function test_a_paused_connection_does_not_cancel_on_delete() {
-		$settings           = get_option( AISOOQ_OPTION );
+		$settings           = get_option( SELLAIGO_OPTION );
 		$settings['active'] = 0;
-		update_option( AISOOQ_OPTION, $settings );
+		update_option( SELLAIGO_OPTION, $settings );
 
 		$order = $this->make_order( true );
 		$order->delete( true );

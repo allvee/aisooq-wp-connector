@@ -16,7 +16,7 @@
 
 SellAIGo Connector links a single WooCommerce store to the SellAIGo platform. It keeps customers and catalog in sync both ways, mirrors every order for reporting, pushes server-side conversion events, and screens checkouts through the platform's fraud engine — all from one admin screen.
 
-> **This is the store-side plugin.** The platform-side connector API lives in a companion repository (`api.aisooq.com`, under `apps/admin-api/.../connector`; see `docs/runbooks/woocommerce-connector.md`). This README covers only what runs on your WordPress site.
+> **This is the store-side plugin.** The platform-side connector API lives in a companion repository (`api.sellaigo.com`, under `apps/admin-api/.../connector`; see `docs/runbooks/woocommerce-connector.md`). This README covers only what runs on your WordPress site.
 
 ## Table of contents
 
@@ -129,10 +129,10 @@ current version for upload:
 bin/build-zip.sh          # or: composer build
 ```
 
-It reads the version from the plugin header in `aisooq-connector.php`
-and writes `dist/aisooq-connector-<version>.zip` with the single
+It reads the version from the plugin header in `sellaigo-for-woocommerce.php`
+and writes `dist/sellaigo-for-woocommerce-<version>.zip` with the single
 top-level folder WordPress expects. **Bump the `Version:` header (and
-`AISOOQ_VERSION`) — that's the only per-release edit;** the script always
+`SELLAIGO_VERSION`) — that's the only per-release edit;** the script always
 packages the latest.
 
 **Automated releases:** pushing a version tag builds the zip and attaches it to
@@ -144,7 +144,7 @@ git tag v1.2.5 && git push origin v1.2.5
 
 ## Configuration
 
-All settings live in the `aisooq_connector_settings` option.
+All settings live in the `sellaigo_connector_settings` option.
 
 **Connection**
 
@@ -187,8 +187,8 @@ All settings live in the `aisooq_connector_settings` option.
 Put these in a page or post (in the block editor, use the Shortcode block).
 
 ```
-[aisooq_content type="faq" handle="shipping" fields="question,answer" locale="bn" market="12"]
-[aisooq_content_list type="faq" take="10" sort="position:asc" filter="topic=delivery"]
+[sellaigo_content type="faq" handle="shipping" fields="question,answer" locale="bn" market="12"]
+[sellaigo_content_list type="faq" take="10" sort="position:asc" filter="topic=delivery"]
 ```
 
 | Attribute | Used by | Meaning |
@@ -204,11 +204,11 @@ Put these in a page or post (in the block editor, use the Shortcode block).
 
 An attribute that does not fit these rules renders nothing. So does content that is missing, not public or refused; a user who can edit posts finds the reason in an HTML comment in the page source.
 
-**What is shown.** Text, numbers, yes/no, links, rich text (filtered with `wp_kses_post`), https pictures, and lists of these. Markdown is shown as plain text. References, JSON objects, components, blocks, videos and files are skipped. No field names are printed; style with the classes `aisooq-content`, `aisooq-item` and `aisooq-field-<key>`.
+**What is shown.** Text, numbers, yes/no, links, rich text (filtered with `wp_kses_post`), https pictures, and lists of these. Markdown is shown as plain text. References, JSON objects, components, blocks, videos and files are skipped. No field names are printed; style with the classes `sellaigo-content`, `sellaigo-item` and `sellaigo-field-<key>`.
 
 **Caching.** Each call is cached. After `content_cache_ttl` the old copy is shown at once and refreshed in the background; if the platform is down, the old copy stays for up to a day. **Clear content cache** is under Settings, Advanced. A page cache plugin keeps whole pages by its own rules.
 
-**Theming.** A theme can provide `aisooq/content-entry.php` or `aisooq/content-list.php`. It receives `$args['entry']` or `$args['list']` (the decoded platform answer) and `$args['atts']`, and **must escape its own output**: the values are not sanitised for it. Without a template, the plugin's HTML passes through the `aisooq_content_html` filter.
+**Theming.** A theme can provide `sellaigo/content-entry.php` or `sellaigo/content-list.php`. It receives `$args['entry']` or `$args['list']` (the decoded platform answer) and `$args['atts']`, and **must escape its own output**: the values are not sanitised for it. Without a template, the plugin's HTML passes through the `sellaigo_content_html` filter.
 
 
 ## Admin screen
@@ -228,30 +228,30 @@ The **SellAIGo** settings page gives you:
 
 ```
 includes/
-├── class-aisooq-plugin.php          Singleton orchestrator / bootstrap
-├── class-aisooq-settings.php        Admin screen + Verify / Sync / status badge
-├── class-aisooq-api-client.php      OAuth token + signed HTTP (admin + storefront hosts)
-├── class-aisooq-logger.php          WC_Logger wrapper
-├── class-aisooq-content.php         Content shortcodes: attribute rules + escaping
-├── class-aisooq-content-cache.php   Transient cache with ETag revalidation
-├── class-aisooq-order-mapper.php    WC_Order → payload
-├── class-aisooq-order-sync.php      Order hooks → Action Scheduler → /connect/orders
-├── class-aisooq-status-poller.php   Poll → reconcile WC status (forward-only)
-├── class-aisooq-abandoned-sync.php  Capture table + idle-cart sweep
-├── class-aisooq-order-courier.php   Auto courier lookup on new orders + orders column
-├── class-aisooq-attribution.php     Visitor tracker → order metafield
-├── class-aisooq-analytics.php       Server Purchase + browser event proxy
-├── class-aisooq-fraud.php           Checkout screen → block / hold / flag
-├── class-aisooq-customer-sync.php   Customers push + pull
-├── class-aisooq-catalog-sync.php    Categories + brands push + pull
-├── class-aisooq-product-sync.php    Products + variations push + pull
-├── class-aisooq-seo-sync.php        Redirects (301/302) + robots rules
-├── class-aisooq-seo.php             Yoast / Rank Math / AIOSEO read + write bridge
-└── class-aisooq-install.php         Capture-table dbDelta + cron schedules
+├── class-sellaigo-plugin.php          Singleton orchestrator / bootstrap
+├── class-sellaigo-settings.php        Admin screen + Verify / Sync / status badge
+├── class-sellaigo-api-client.php      OAuth token + signed HTTP (admin + storefront hosts)
+├── class-sellaigo-logger.php          WC_Logger wrapper
+├── class-sellaigo-content.php         Content shortcodes: attribute rules + escaping
+├── class-sellaigo-content-cache.php   Transient cache with ETag revalidation
+├── class-sellaigo-order-mapper.php    WC_Order → payload
+├── class-sellaigo-order-sync.php      Order hooks → Action Scheduler → /connect/orders
+├── class-sellaigo-status-poller.php   Poll → reconcile WC status (forward-only)
+├── class-sellaigo-abandoned-sync.php  Capture table + idle-cart sweep
+├── class-sellaigo-order-courier.php   Auto courier lookup on new orders + orders column
+├── class-sellaigo-attribution.php     Visitor tracker → order metafield
+├── class-sellaigo-analytics.php       Server Purchase + browser event proxy
+├── class-sellaigo-fraud.php           Checkout screen → block / hold / flag
+├── class-sellaigo-customer-sync.php   Customers push + pull
+├── class-sellaigo-catalog-sync.php    Categories + brands push + pull
+├── class-sellaigo-product-sync.php    Products + variations push + pull
+├── class-sellaigo-seo-sync.php        Redirects (301/302) + robots rules
+├── class-sellaigo-seo.php             Yoast / Rank Math / AIOSEO read + write bridge
+└── class-sellaigo-install.php         Capture-table dbDelta + cron schedules
 
 assets/
-├── js/aisooq-attr.js                Attribution tracker
-└── js/aisooq-pixel.js               Browser analytics events
+├── js/sellaigo-attr.js                Attribution tracker
+└── js/sellaigo-pixel.js               Browser analytics events
 
 uninstall.php                      Cleans options, token, cron, and the capture table
 ```
@@ -275,10 +275,10 @@ uninstall.php                      Cleans options, token, cron, and the capture 
 
 ## Extending
 
-Use the `aisooq_order_payload` filter to mutate the order payload before it is pushed.
+Use the `sellaigo_order_payload` filter to mutate the order payload before it is pushed.
 
 ```php
-add_filter( 'aisooq_order_payload', function ( array $payload, WC_Order $order ) {
+add_filter( 'sellaigo_order_payload', function ( array $payload, WC_Order $order ) {
     // Attach a custom field to every mirrored order.
     $payload['metafields']['app:woocommerce/gift_note'] = $order->get_customer_note();
 
@@ -293,18 +293,18 @@ deprecated aliases, so a filter written against an older release keeps working.
 
 | Filter | Default | What it decides |
 | --- | --- | --- |
-| `aisooq_order_payload` | payload | The order body, before it is pushed. |
-| `aisooq_content_html` | HTML | The content shortcode output (already escaped), with the platform answer and the attributes. |
-| `aisooq_analytics_purchase_user` | email/phone/name | Customer identifiers on the server-side `Purchase` event. Return `[]` to send it without identity — the hook for a consent manager. |
-| `aisooq_analytics_event_user` | email/id | The same, for browser events from a logged-in visitor. |
-| `aisooq_should_sync_customer` | `true` | Whether a WordPress user is mirrored as a platform customer. Staff accounts are already excluded. |
-| `aisooq_duplicate_countable_statuses` | 7 statuses | Which order statuses count as "this shopper already ordered". `pending` is included, which is right for cash on delivery and wrong behind a redirect gateway. |
-| `aisooq_offline_payment_methods` | `cod, bacs, cheque, other` | Gateways with nothing to come back from, so a `pending` order on one is a real order rather than an abandoned payment attempt. |
-| `aisooq_trust_proxy_headers` | `false` | Whether to believe `X-Forwarded-For` / `CF-Connecting-IP` for the IP-velocity gate. Enable **only** if every request reaches PHP through a proxy that overwrites them — otherwise the gate becomes spoofable. |
+| `sellaigo_order_payload` | payload | The order body, before it is pushed. |
+| `sellaigo_content_html` | HTML | The content shortcode output (already escaped), with the platform answer and the attributes. |
+| `sellaigo_analytics_purchase_user` | email/phone/name | Customer identifiers on the server-side `Purchase` event. Return `[]` to send it without identity — the hook for a consent manager. |
+| `sellaigo_analytics_event_user` | email/id | The same, for browser events from a logged-in visitor. |
+| `sellaigo_should_sync_customer` | `true` | Whether a WordPress user is mirrored as a platform customer. Staff accounts are already excluded. |
+| `sellaigo_duplicate_countable_statuses` | 7 statuses | Which order statuses count as "this shopper already ordered". `pending` is included, which is right for cash on delivery and wrong behind a redirect gateway. |
+| `sellaigo_offline_payment_methods` | `cod, bacs, cheque, other` | Gateways with nothing to come back from, so a `pending` order on one is a real order rather than an abandoned payment attempt. |
+| `sellaigo_trust_proxy_headers` | `false` | Whether to believe `X-Forwarded-For` / `CF-Connecting-IP` for the IP-velocity gate. Enable **only** if every request reaches PHP through a proxy that overwrites them — otherwise the gate becomes spoofable. |
 
 ```php
 // Example: a store behind Cloudflare, where the real client IP is in a header.
-add_filter( 'aisooq_trust_proxy_headers', '__return_true' );
+add_filter( 'sellaigo_trust_proxy_headers', '__return_true' );
 ```
 
 ## Notes

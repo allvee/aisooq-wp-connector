@@ -2,8 +2,8 @@
 /**
  * The PHP palette and the stylesheet must not drift apart.
  *
- * AI_Sooq_Palette exists because three screens print inline <style> and cannot
- * reach assets/css/aisooq-admin.css — see that class's header. The price of
+ * SellAIGo_Palette exists because three screens print inline <style> and cannot
+ * reach assets/css/sellaigo-admin.css — see that class's header. The price of
  * that is real: a handful of colours are now written down twice, once as a CSS
  * custom property and once as a PHP constant, and two copies of one decision
  * rot. Without this file the refactor that introduced the palette would only
@@ -13,7 +13,7 @@
  *
  *   1. every mirrored value still equals the stylesheet's;
  *   2. no inline block carries a hardcoded colour any more;
- *   3. every `var(--aisooq-*)` an inline block uses is seeded by that same
+ *   3. every `var(--sellaigo-*)` an inline block uses is seeded by that same
  *      block — the one failure mode that is WORSE than a hardcoded hex,
  *      because an unseeded custom property is invalid at computed-value time
  *      and the colour silently disappears on a live merchant's screen;
@@ -28,7 +28,7 @@
  * has to fake a screen is a test that quietly stops asserting the day the
  * screen id changes.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Palette_Drift extends WP_UnitTestCase {
@@ -45,23 +45,25 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	private static function blocks() {
 		return array(
 			'courier column'    => array(
-				'file'  => AISOOQ_DIR . 'includes/class-aisooq-order-courier.php',
-				'seeds' => AI_Sooq_Order_Courier::STYLE_COLOURS,
+				'file'  => SELLAIGO_DIR . 'includes/class-sellaigo-order-courier.php',
+				'css'   => SELLAIGO_DIR . 'assets/css/sellaigo-admin-courier.css',
+				'seeds' => SellAIGo_Order_Courier::STYLE_COLOURS,
 			),
 			'sync column'       => array(
-				'file'  => AISOOQ_DIR . 'includes/class-aisooq-orders-column.php',
-				'seeds' => AI_Sooq_Orders_Column::STYLE_COLOURS,
+				'file'  => SELLAIGO_DIR . 'includes/class-sellaigo-orders-column.php',
+				'css'   => SELLAIGO_DIR . 'assets/css/sellaigo-admin-orders.css',
+				'seeds' => SellAIGo_Orders_Column::STYLE_COLOURS,
 			),
 			'admin menu glyph'  => array(
-				'file'  => AISOOQ_DIR . 'includes/class-aisooq-settings.php',
-				'seeds' => AI_Sooq_Settings::MENU_COLOURS,
+				'file'  => SELLAIGO_DIR . 'includes/class-sellaigo-settings.php',
+				'seeds' => SellAIGo_Settings::MENU_COLOURS,
 			),
 		);
 	}
 
 	/** `--name => value` for every custom property in the stylesheet's token block. */
 	private static function stylesheet_tokens() {
-		$css   = (string) file_get_contents( AISOOQ_DIR . 'assets/css/aisooq-admin.css' );
+		$css   = (string) file_get_contents( SELLAIGO_DIR . 'assets/css/sellaigo-admin.css' );
 		$start = strpos( $css, self::TOKEN_BLOCK_MARKER );
 		if ( false === $start ) {
 			return array();
@@ -80,31 +82,21 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The CSS of one inline block, with comments removed.
-	 *
-	 * Comments are stripped because a hex or a var() inside one paints nothing,
-	 * and several of these blocks explain their colour choices in prose that
-	 * names the values it is arguing about.
+	 * What one block paints with, comments removed: its stylesheet and the call
+	 * that seeds its colours. The menu glyph has no file; its rules are built in
+	 * menu_icon_css().
 	 */
-	/**
-	 * EVERY `<style>` in the file, not just the first.
-	 *
-	 * This was a strpos pair, which reads from the first `<style` to the first
-	 * `</style>` and silently ignores anything after it. A second inline block
-	 * added to one of these files would then be exempt from every check below —
-	 * no hardcoded-hex check, no seeded-use check — which is precisely the state
-	 * this file exists to make impossible.
-	 */
-	private static function style_block( $file ) {
-		$src = (string) file_get_contents( $file );
-		if ( ! preg_match_all( '#<style.*?</style>#s', $src, $m ) ) {
-			return '';
+	private static function style_block( array $block ) {
+		$src = (string) file_get_contents( $block['file'] );
+		if ( isset( $block['css'] ) ) {
+			preg_match( '/SellAIGo_Palette::vars\([^;]+;/', $src, $seed );
+			$css = (string) file_get_contents( $block['css'] ) . "\n" . ( isset( $seed[0] ) ? $seed[0] : '' );
+		} else {
+			$start = strpos( $src, 'public function menu_icon_css()' );
+			$css   = substr( $src, $start, strpos( $src, 'wp_add_inline_style', $start ) - $start );
 		}
-		$block = implode( "\n", $m[0] );
-		// Block comments, in both CSS and the PHP that prints the seed.
-		$block = preg_replace( '#/\*.*?\*/#s', ' ', $block );
-		// Whole-line PHP `//` comments (the phpcs annotations).
-		return (string) preg_replace( '#^\s*//.*$#m', '', (string) $block );
+		$css = preg_replace( '#/\*.*?\*/#s', ' ', $css );
+		return (string) preg_replace( '#^\s*//.*$#m', '', (string) $css );
 	}
 
 	/** #abc and #AABBCC compare equal; nothing else is normalised. */
@@ -119,20 +111,20 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	/* ── 1. The mirrored values ─────────────────────────────────────────── */
 
 	/**
-	 * The whole reason this file exists: AI_Sooq_Palette::TOKENS is a copy of
+	 * The whole reason this file exists: SellAIGo_Palette::TOKENS is a copy of
 	 * part of the stylesheet's token block, and a copy that nobody checks is a
 	 * copy that is already wrong.
 	 */
 	public function test_every_mirrored_token_still_matches_the_stylesheet() {
 		$css = self::stylesheet_tokens();
-		$this->assertNotEmpty( $css, 'could not parse the token block out of assets/css/aisooq-admin.css' );
+		$this->assertNotEmpty( $css, 'could not parse the token block out of assets/css/sellaigo-admin.css' );
 
-		foreach ( AI_Sooq_Palette::TOKENS as $name => $value ) {
+		foreach ( SellAIGo_Palette::TOKENS as $name => $value ) {
 			$this->assertArrayHasKey(
 				'--' . $name,
 				$css,
 				sprintf(
-					'AI_Sooq_Palette::TOKENS["%s"] claims to mirror --%s, but the stylesheet has no such token. Either the token was renamed there, or this entry belongs in ::WP or ::LOCAL.',
+					'SellAIGo_Palette::TOKENS["%s"] claims to mirror --%s, but the stylesheet has no such token. Either the token was renamed there, or this entry belongs in ::WP or ::LOCAL.',
 					$name,
 					$name
 				)
@@ -141,7 +133,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 				self::normalise( $css[ '--' . $name ] ),
 				self::normalise( $value ),
 				sprintf(
-					'--%s has drifted: assets/css/aisooq-admin.css says %s, AI_Sooq_Palette says %s. These are two copies of one decision; change both or neither.',
+					'--%s has drifted: assets/css/sellaigo-admin.css says %s, SellAIGo_Palette says %s. These are two copies of one decision; change both or neither.',
 					$name,
 					$css[ '--' . $name ],
 					$value
@@ -161,13 +153,13 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	public function test_untested_palette_groups_have_nothing_in_the_stylesheet_to_drift_from() {
 		$css = self::stylesheet_tokens();
 
-		foreach ( array( 'WP' => AI_Sooq_Palette::WP, 'LOCAL' => AI_Sooq_Palette::LOCAL ) as $group => $entries ) {
+		foreach ( array( 'WP' => SellAIGo_Palette::WP, 'LOCAL' => SellAIGo_Palette::LOCAL ) as $group => $entries ) {
 			foreach ( array_keys( $entries ) as $name ) {
 				$this->assertArrayNotHasKey(
 					'--' . $name,
 					$css,
 					sprintf(
-						'The stylesheet now declares --%s, so AI_Sooq_Palette::%s["%s"] is a second copy of it that nothing checks. Move it to ::TOKENS.',
+						'The stylesheet now declares --%s, so SellAIGo_Palette::%s["%s"] is a second copy of it that nothing checks. Move it to ::TOKENS.',
 						$name,
 						$group,
 						$name
@@ -180,7 +172,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	/** One name, one meaning, one group. */
 	public function test_palette_names_are_unique_across_the_three_groups() {
 		$seen = array();
-		foreach ( array( 'TOKENS' => AI_Sooq_Palette::TOKENS, 'WP' => AI_Sooq_Palette::WP, 'LOCAL' => AI_Sooq_Palette::LOCAL ) as $group => $entries ) {
+		foreach ( array( 'TOKENS' => SellAIGo_Palette::TOKENS, 'WP' => SellAIGo_Palette::WP, 'LOCAL' => SellAIGo_Palette::LOCAL ) as $group => $entries ) {
 			foreach ( array_keys( $entries ) as $name ) {
 				$this->assertArrayNotHasKey(
 					$name,
@@ -190,16 +182,16 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 				$seen[ $name ] = $group;
 			}
 		}
-		$this->assertSame( array_keys( $seen ), AI_Sooq_Palette::names() );
+		$this->assertSame( array_keys( $seen ), SellAIGo_Palette::names() );
 	}
 
 	/** Nothing but a literal hex colour may reach a <style> body. */
 	public function test_every_palette_value_is_a_hex_colour() {
-		foreach ( AI_Sooq_Palette::names() as $name ) {
+		foreach ( SellAIGo_Palette::names() as $name ) {
 			$this->assertMatchesRegularExpression(
 				'/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/',
-				AI_Sooq_Palette::value( $name ),
-				sprintf( '"%s" is not a hex colour, so AI_Sooq_Palette::vars() will drop it and whatever uses it will lose its colour.', $name )
+				SellAIGo_Palette::value( $name ),
+				sprintf( '"%s" is not a hex colour, so SellAIGo_Palette::vars() will drop it and whatever uses it will lose its colour.', $name )
 			);
 		}
 	}
@@ -212,7 +204,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	 */
 	public function test_no_inline_style_block_hardcodes_a_colour() {
 		foreach ( self::blocks() as $label => $block ) {
-			$css = self::style_block( $block['file'] );
+			$css = self::style_block( $block );
 			$this->assertNotSame( '', trim( $css ), sprintf( 'could not find the <style> block for the %s', $label ) );
 
 			preg_match_all( '/#[0-9a-fA-F]{3,8}\b/', $css, $m );
@@ -220,7 +212,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 				array(),
 				$m[0],
 				sprintf(
-					'The %s block hardcodes %s. Every colour belongs in AI_Sooq_Palette and reaches the block as var(--aisooq-*).',
+					'The %s block hardcodes %s. Every colour belongs in SellAIGo_Palette and reaches the block as var(--sellaigo-*).',
 					$label,
 					implode( ', ', array_unique( $m[0] ) )
 				)
@@ -231,8 +223,8 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	/**
 	 * THE IMPORTANT ONE.
 	 *
-	 * These blocks print on screens where assets/css/aisooq-admin.css is not
-	 * enqueued, and its tokens are scoped to `.wrap.aisooq*` even where it is.
+	 * These blocks print on screens where assets/css/sellaigo-admin.css is not
+	 * enqueued, and its tokens are scoped to `.wrap.sellaigo*` even where it is.
 	 * A custom property a block has not seeded itself is therefore invalid at
 	 * computed-value time: the declaration is dropped and the colour vanishes
 	 * rather than falling back to anything. That is a silent, screen-only
@@ -241,8 +233,8 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	 */
 	public function test_every_inline_block_seeds_every_colour_it_paints_with() {
 		foreach ( self::blocks() as $label => $block ) {
-			$css = self::style_block( $block['file'] );
-			preg_match_all( '/var\(\s*' . preg_quote( AI_Sooq_Palette::PREFIX, '/' ) . '([a-z0-9-]+)\s*[,)]/', $css, $m );
+			$css = self::style_block( $block );
+			preg_match_all( '/var\(\s*' . preg_quote( SellAIGo_Palette::PREFIX, '/' ) . '([a-z0-9-]+)\s*[,)]/', $css, $m );
 			$used = array_unique( $m[1] );
 			$this->assertNotEmpty( $used, sprintf( 'the %s block paints with no palette colour at all — did the seed or the rules get lost?', $label ) );
 
@@ -265,7 +257,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	 *
 	 * Custom properties inherit down the tree and nowhere else, so a block can
 	 * name every colour it uses and still paint nothing: seed them on
-	 * `.aisooq-ordc` instead of `body` and the courier history modal — which its
+	 * `.sellaigo-ordc` instead of `body` and the courier history modal — which its
 	 * own script appends to `document.body`, sharing no other ancestor with the
 	 * table cells — loses its background and borders. Every name-membership
 	 * assertion in this file still passes while a live orders screen renders a
@@ -286,23 +278,23 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 		);
 
 		foreach ( self::blocks() as $label => $block ) {
-			$css = self::style_block( $block['file'] );
+			$css = self::style_block( $block );
 			$this->assertNotSame( '', $css, sprintf( 'no <style> found for the %s block', $label ) );
 
-			// The seed is emitted at runtime by AI_Sooq_Palette::vars(), so the
+			// The seed is emitted at runtime by SellAIGo_Palette::vars(), so the
 			// source holds the CALL, not a literal CSS rule — read the selector
 			// argument. `$sel` in the menu block is the page slug built one line
 			// above; resolve it rather than matching the variable name.
 			$found = preg_match(
-				'/AI_Sooq_Palette::vars\(\s*[^,]+,\s*(\$[a-z_]+|\'[^\']*\')\s*\)/',
+				'/SellAIGo_Palette::vars\(\s*[^,]+,\s*(\$[a-z_]+|\'[^\']*\')\s*\)/',
 				$css,
 				$m
 			);
-			$this->assertSame( 1, $found, sprintf( 'the %s block never calls AI_Sooq_Palette::vars() — nothing seeds its colours', $label ) );
+			$this->assertSame( 1, $found, sprintf( 'the %s block never calls SellAIGo_Palette::vars() — nothing seeds its colours', $label ) );
 
 			$selector = trim( $m[1], "'" );
 			if ( '$sel' === $selector ) {
-				$selector = '#toplevel_page_' . AI_Sooq_Settings::PAGE_SLUG;
+				$selector = '#toplevel_page_' . SellAIGo_Settings::PAGE_SLUG;
 			}
 			$this->assertStringContainsString(
 				$expected[ $label ],
@@ -322,8 +314,8 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	/** A seeded colour nobody paints with is a list going stale. */
 	public function test_no_inline_block_seeds_a_colour_it_never_uses() {
 		foreach ( self::blocks() as $label => $block ) {
-			$css = self::style_block( $block['file'] );
-			preg_match_all( '/var\(\s*' . preg_quote( AI_Sooq_Palette::PREFIX, '/' ) . '([a-z0-9-]+)\s*[,)]/', $css, $m );
+			$css = self::style_block( $block );
+			preg_match_all( '/var\(\s*' . preg_quote( SellAIGo_Palette::PREFIX, '/' ) . '([a-z0-9-]+)\s*[,)]/', $css, $m );
 
 			$unused = array_diff( $block['seeds'], array_unique( $m[1] ) );
 			$this->assertSame(
@@ -340,8 +332,8 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 			foreach ( $block['seeds'] as $name ) {
 				$this->assertNotSame(
 					'',
-					AI_Sooq_Palette::value( $name ),
-					sprintf( 'the %s block seeds "%s", which is not in AI_Sooq_Palette', $label, $name )
+					SellAIGo_Palette::value( $name ),
+					sprintf( 'the %s block seeds "%s", which is not in SellAIGo_Palette', $label, $name )
 				);
 			}
 		}
@@ -350,17 +342,17 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	/* ── The emitter ────────────────────────────────────────────────────── */
 
 	public function test_vars_declares_each_requested_colour_on_the_given_selector() {
-		$css = AI_Sooq_Palette::vars( array( 'track', 'wp-link' ), 'body' );
+		$css = SellAIGo_Palette::vars( array( 'track', 'wp-link' ), 'body' );
 
 		$this->assertSame(
-			'body{--aisooq-track:' . AI_Sooq_Palette::value( 'track' ) . ';--aisooq-wp-link:' . AI_Sooq_Palette::value( 'wp-link' ) . ';}',
+			'body{--sellaigo-track:' . SellAIGo_Palette::value( 'track' ) . ';--sellaigo-wp-link:' . SellAIGo_Palette::value( 'wp-link' ) . ';}',
 			$css
 		);
 	}
 
 	public function test_vars_returns_nothing_when_there_is_nothing_to_declare() {
-		$this->assertSame( '', AI_Sooq_Palette::vars( array(), 'body' ) );
-		$this->assertSame( '', AI_Sooq_Palette::vars( array( 'track' ), '  ' ) );
+		$this->assertSame( '', SellAIGo_Palette::vars( array(), 'body' ) );
+		$this->assertSame( '', SellAIGo_Palette::vars( array( 'track' ), '  ' ) );
 	}
 
 	/**
@@ -368,9 +360,9 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	 * for it is about to render a rule with no colour in it.
 	 */
 	public function test_vars_complains_about_a_colour_that_is_not_in_the_palette() {
-		$this->setExpectedIncorrectUsage( 'AI_Sooq_Palette::vars' );
+		$this->setExpectedIncorrectUsage( 'SellAIGo_Palette::vars' );
 
-		$this->assertSame( '', AI_Sooq_Palette::vars( array( 'no-such-colour' ), 'body' ) );
+		$this->assertSame( '', SellAIGo_Palette::vars( array( 'no-such-colour' ), 'body' ) );
 	}
 
 	/**
@@ -379,7 +371,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	 * of its own. The emitter allow-lists instead, and this is that promise.
 	 */
 	public function test_vars_emits_nothing_that_is_not_a_hex_colour() {
-		$css = AI_Sooq_Palette::vars( AI_Sooq_Palette::names(), 'body' );
+		$css = SellAIGo_Palette::vars( SellAIGo_Palette::names(), 'body' );
 
 		preg_match_all( '/:([^;]+);/', $css, $m );
 		foreach ( $m[1] as $value ) {
@@ -397,7 +389,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	 */
 	public function test_the_exported_design_tokens_still_match_the_stylesheet() {
 		$css  = self::stylesheet_tokens();
-		$json = json_decode( (string) file_get_contents( AISOOQ_DIR . 'design-tokens.json' ), true );
+		$json = json_decode( (string) file_get_contents( SELLAIGO_DIR . 'design-tokens.json' ), true );
 		$this->assertIsArray( $json, 'design-tokens.json is not valid JSON' );
 
 		foreach ( self::flatten_tokens( $json ) as $name => $value ) {
@@ -405,7 +397,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 			$this->assertSame(
 				self::normalise( $css[ $name ] ),
 				self::normalise( $value ),
-				sprintf( '%s has drifted between assets/css/aisooq-admin.css and design-tokens.json.', $name )
+				sprintf( '%s has drifted between assets/css/sellaigo-admin.css and design-tokens.json.', $name )
 			);
 		}
 	}
@@ -423,7 +415,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 	 */
 	public function test_the_preview_page_still_matches_the_stylesheet() {
 		$css  = self::stylesheet_tokens();
-		$html = (string) file_get_contents( AISOOQ_DIR . 'design-preview.html' );
+		$html = (string) file_get_contents( SELLAIGO_DIR . 'design-preview.html' );
 
 		$start = strpos( $html, '/* @generated:tokens' );
 		$this->assertNotFalse( $start, 'design-preview.html has lost its generated token marker.' );
@@ -442,7 +434,7 @@ class Test_Palette_Drift extends WP_UnitTestCase {
 		$this->assertSame(
 			$css,
 			$found,
-			'design-preview.html has drifted from assets/css/aisooq-admin.css. Run: php bin/make-design-tokens.php'
+			'design-preview.html has drifted from assets/css/sellaigo-admin.css. Run: php bin/make-design-tokens.php'
 		);
 	}
 

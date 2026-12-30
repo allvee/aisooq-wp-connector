@@ -11,7 +11,7 @@
  * Activation is the easy path and the one everybody tests. This is the path
  * almost every real store actually takes.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 class Test_Upgrade_Path extends WP_UnitTestCase {
 	public function test_an_existing_install_gains_the_new_tables_on_upgrade() {
@@ -22,30 +22,30 @@ class Test_Upgrade_Path extends WP_UnitTestCase {
 		remove_filter( 'query', array( $this, '_create_temporary_tables' ) );
 		remove_filter( 'query', array( $this, '_drop_temporary_tables' ) );
 
-		$block = AI_Sooq_Blocklist::table_name();
-		$log   = AI_Sooq_Blocklist::log_table_name();
+		$block = SellAIGo_Blocklist::table_name();
+		$log   = SellAIGo_Blocklist::log_table_name();
 		$wpdb->query( "DROP TABLE IF EXISTS `$block`" );
 		$wpdb->query( "DROP TABLE IF EXISTS `$log`" );
 		$wpdb->query( 'COMMIT' );
 
 		// An install sitting on the previous release.
-		update_option( 'aisooq_version', '2.9.1' );
-		delete_option( 'aisooq_table_missing' );
+		update_option( 'sellaigo_version', '2.9.1' );
+		delete_option( 'sellaigo_table_missing' );
 
 		$this->assertNull( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $block ) ), 'precondition: table absent' );
 
-		AI_Sooq_Install::maybe_upgrade();
+		SellAIGo_Install::maybe_upgrade();
 
 		$this->assertSame( $block, $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $block ) ), 'blocklist table must be created' );
 		$this->assertSame( $log, $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $log ) ), 'block log table must be created' );
-		$this->assertSame( AISOOQ_VERSION, get_option( 'aisooq_version' ), 'version must be stamped' );
-		$this->assertFalse( get_option( 'aisooq_table_missing' ), 'no table should be reported missing' );
+		$this->assertSame( SELLAIGO_VERSION, get_option( 'sellaigo_version' ), 'version must be stamped' );
+		$this->assertFalse( get_option( 'sellaigo_table_missing' ), 'no table should be reported missing' );
 
 		// And the feature actually works immediately after the upgrade.
-		AI_Sooq_Blocklist::flush_caches();
-		$this->assertTrue( AI_Sooq_Blocklist::add( 'phone', '01712345678', 'block', 'post-upgrade' ) );
-		AI_Sooq_Blocklist::flush_caches();
-		$this->assertSame( 'block', AI_Sooq_Blocklist::decide( '01712345678', '', '' )['decision'] );
+		SellAIGo_Blocklist::flush_caches();
+		$this->assertTrue( SellAIGo_Blocklist::add( 'phone', '01712345678', 'block', 'post-upgrade' ) );
+		SellAIGo_Blocklist::flush_caches();
+		$this->assertSame( 'block', SellAIGo_Blocklist::decide( '01712345678', '', '' )['decision'] );
 
 		$wpdb->query( "DROP TABLE IF EXISTS `$block`" );
 		$wpdb->query( "DROP TABLE IF EXISTS `$log`" );
@@ -63,15 +63,15 @@ class Test_Upgrade_Path extends WP_UnitTestCase {
 		if ( ! function_exists( 'as_schedule_single_action' ) ) {
 			$this->markTestSkipped( 'Action Scheduler not available.' );
 		}
-		foreach ( AI_Sooq_Install::QUEUED_ACTIONS as $hook ) {
-			as_schedule_single_action( time() + HOUR_IN_SECONDS, $hook, array( 4242 ), AISOOQ_AS_GROUP );
-			$this->assertNotFalse( as_next_scheduled_action( $hook, null, AISOOQ_AS_GROUP ), "precondition: {$hook} is queued" );
+		foreach ( SellAIGo_Install::QUEUED_ACTIONS as $hook ) {
+			as_schedule_single_action( time() + HOUR_IN_SECONDS, $hook, array( 4242 ), SELLAIGO_AS_GROUP );
+			$this->assertNotFalse( as_next_scheduled_action( $hook, null, SELLAIGO_AS_GROUP ), "precondition: {$hook} is queued" );
 		}
 
-		AI_Sooq_Install::deactivate();
+		SellAIGo_Install::deactivate();
 
-		foreach ( AI_Sooq_Install::QUEUED_ACTIONS as $hook ) {
-			$this->assertFalse( as_next_scheduled_action( $hook, null, AISOOQ_AS_GROUP ), "{$hook} must not survive deactivation" );
+		foreach ( SellAIGo_Install::QUEUED_ACTIONS as $hook ) {
+			$this->assertFalse( as_next_scheduled_action( $hook, null, SELLAIGO_AS_GROUP ), "{$hook} must not survive deactivation" );
 		}
 	}
 
@@ -82,7 +82,7 @@ class Test_Upgrade_Path extends WP_UnitTestCase {
 	 * on uninstall, or on deactivation.
 	 */
 	public function test_uninstall_and_deactivate_clear_the_same_queued_hooks() {
-		$src = (string) file_get_contents( AISOOQ_DIR . 'uninstall.php' );
+		$src = (string) file_get_contents( SELLAIGO_DIR . 'uninstall.php' );
 		$this->assertSame(
 			1,
 			preg_match( '/foreach\s*\(\s*array\(([^)]*)\)\s+as\s+\$action/s', $src, $m ),
@@ -91,7 +91,7 @@ class Test_Upgrade_Path extends WP_UnitTestCase {
 		preg_match_all( "/'([a-z_]+)'/", $m[1], $names );
 
 		$uninstall  = $names[1];
-		$deactivate = array_values( AI_Sooq_Install::QUEUED_ACTIONS );
+		$deactivate = array_values( SellAIGo_Install::QUEUED_ACTIONS );
 		sort( $uninstall );
 		sort( $deactivate );
 

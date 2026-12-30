@@ -5,7 +5,7 @@
  * Each test names the thing that was actually broken, so a future change that
  * reintroduces it fails here rather than in a merchant's store.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Audit_Regressions extends WP_UnitTestCase {
@@ -19,7 +19,7 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 
 	private function settings( array $overrides = array() ) {
 		update_option(
-			AISOOQ_OPTION,
+			SELLAIGO_OPTION,
 			array_merge(
 				array(
 					'active'        => 1,
@@ -31,18 +31,18 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 				$overrides
 			)
 		);
-		return new AI_Sooq_Settings();
+		return new SellAIGo_Settings();
 	}
 
 	// ── Product pull inverted the price model ───────────────────────────────
 
-	/** Invoke the private AI_Sooq_Product_Sync::apply_prices(). */
+	/** Invoke the private SellAIGo_Product_Sync::apply_prices(). */
 	private function apply_prices( $product, array $variant ) {
 		$settings = $this->settings();
-		$logger   = new AI_Sooq_Logger( $settings );
-		$sync     = new AI_Sooq_Product_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$logger   = new SellAIGo_Logger( $settings );
+		$sync     = new SellAIGo_Product_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 
-		$m = new ReflectionMethod( 'AI_Sooq_Product_Sync', 'apply_prices' );
+		$m = new ReflectionMethod( 'SellAIGo_Product_Sync', 'apply_prices' );
 		$m->setAccessible( true );
 		$m->invoke( $sync, $product, $variant );
 	}
@@ -87,7 +87,7 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	// ── Customer pull could rewrite a privileged account ────────────────────
 
 	private function is_writable_customer( $user ) {
-		$m = new ReflectionMethod( 'AI_Sooq_Customer_Sync', 'is_writable_customer' );
+		$m = new ReflectionMethod( 'SellAIGo_Customer_Sync', 'is_writable_customer' );
 		$m->setAccessible( true );
 		return $m->invoke( null, $user );
 	}
@@ -122,10 +122,10 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	 * dash. Every written form of one number must resolve to the same set.
 	 */
 	public function test_phone_variants_span_the_written_forms_of_one_number() {
-		$expected = AI_Sooq_Order_Courier::phone_variants( '01712345678' );
+		$expected = SellAIGo_Order_Courier::phone_variants( '01712345678' );
 
 		foreach ( array( '01712-345678', '+8801712345678', '8801712345678', ' 01712 345678 ' ) as $written ) {
-			$got = AI_Sooq_Order_Courier::phone_variants( $written );
+			$got = SellAIGo_Order_Courier::phone_variants( $written );
 			$this->assertNotEmpty(
 				array_intersect( $expected, $got ),
 				"'{$written}' should match the same number as '01712345678'."
@@ -135,14 +135,14 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	}
 
 	public function test_phone_variants_are_empty_for_junk() {
-		$this->assertSame( array(), AI_Sooq_Order_Courier::phone_variants( '' ) );
-		$this->assertSame( array(), AI_Sooq_Order_Courier::phone_variants( 'not a phone' ) );
+		$this->assertSame( array(), SellAIGo_Order_Courier::phone_variants( '' ) );
+		$this->assertSame( array(), SellAIGo_Order_Courier::phone_variants( 'not a phone' ) );
 	}
 
 	// ── Endpoint could be repointed by a shop manager ───────────────────────
 
 	private function clean_endpoint( $value, $fallback ) {
-		$m = new ReflectionMethod( 'AI_Sooq_Settings', 'clean_endpoint' );
+		$m = new ReflectionMethod( 'SellAIGo_Settings', 'clean_endpoint' );
 		$m->setAccessible( true );
 		return $m->invoke( null, $value, $fallback );
 	}
@@ -171,13 +171,13 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	// ── Attribution was constructed but never registered ────────────────────
 
 	/**
-	 * AI_Sooq_Attribution was instantiated in the orchestrator and its
+	 * SellAIGo_Attribution was instantiated in the orchestrator and its
 	 * register() was never called, so its enqueue and checkout-snapshot hooks
 	 * never bound and every order synced with empty attribution.
 	 */
 	public function test_attribution_hooks_are_actually_bound() {
 		$settings    = $this->settings();
-		$attribution = new AI_Sooq_Attribution( $settings );
+		$attribution = new SellAIGo_Attribution( $settings, new SellAIGo_Logger( $settings ) );
 		$attribution->register();
 
 		$this->assertNotFalse( has_action( 'wp_enqueue_scripts', array( $attribution, 'enqueue' ) ) );
@@ -200,7 +200,7 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	 * limit on payloads identical to the ones already stored.
 	 */
 	public function test_the_content_hash_ignores_the_volatile_timestamp() {
-		foreach ( array( 'AI_Sooq_Product_Sync', 'AI_Sooq_Catalog_Sync', 'AI_Sooq_Customer_Sync' ) as $class ) {
+		foreach ( array( 'SellAIGo_Product_Sync', 'SellAIGo_Catalog_Sync', 'SellAIGo_Customer_Sync' ) as $class ) {
 			$a = $this->content_hash( $class, array( 'externalId' => '7', 'title' => 'Same', 'sourceUpdatedAt' => '2026-01-01T00:00:00+00:00' ) );
 			$b = $this->content_hash( $class, array( 'externalId' => '7', 'title' => 'Same', 'sourceUpdatedAt' => '2026-09-06T12:34:56+00:00' ) );
 			$this->assertSame( $a, $b, "{$class}: identical content must hash identically." );
@@ -208,8 +208,8 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	}
 
 	public function test_the_content_hash_still_notices_real_changes() {
-		$a = $this->content_hash( 'AI_Sooq_Product_Sync', array( 'title' => 'Before', 'sourceUpdatedAt' => 'x' ) );
-		$b = $this->content_hash( 'AI_Sooq_Product_Sync', array( 'title' => 'After', 'sourceUpdatedAt' => 'x' ) );
+		$a = $this->content_hash( 'SellAIGo_Product_Sync', array( 'title' => 'Before', 'sourceUpdatedAt' => 'x' ) );
+		$b = $this->content_hash( 'SellAIGo_Product_Sync', array( 'title' => 'After', 'sourceUpdatedAt' => 'x' ) );
 		$this->assertNotSame( $a, $b );
 	}
 
@@ -218,9 +218,9 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	/** Two spellings of one number must share a cache key, or each pays again. */
 	public function test_phone_normalisation_collapses_the_written_forms() {
 		foreach ( array( '01712-345678', '+8801712345678', '8801712345678', ' 01712 345678 ' ) as $written ) {
-			$this->assertSame( '01712345678', AI_Sooq_Order_Courier::normalize_phone( $written ), $written );
+			$this->assertSame( '01712345678', SellAIGo_Order_Courier::normalize_phone( $written ), $written );
 		}
-		$this->assertSame( '', AI_Sooq_Order_Courier::normalize_phone( 'nope' ) );
+		$this->assertSame( '', SellAIGo_Order_Courier::normalize_phone( 'nope' ) );
 	}
 
 	// ── A shopper who buys twice ────────────────────────────────────────────
@@ -232,12 +232,12 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	 */
 	public function test_a_converted_row_reopens_when_the_shopper_starts_a_new_cart() {
 		global $wpdb;
-		AI_Sooq_Install::create_table();
-		$table = AI_Sooq_Abandoned_Sync::table_name();
+		SellAIGo_Install::create_table();
+		$table = SellAIGo_Abandoned_Sync::table_name();
 
 		$settings = $this->settings( array( 'enable_abandoned' => 1 ) );
-		$logger   = new AI_Sooq_Logger( $settings );
-		$sync     = new AI_Sooq_Abandoned_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$logger   = new SellAIGo_Logger( $settings );
+		$sync     = new SellAIGo_Abandoned_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 
 		$wpdb->insert(
 			$table,
@@ -252,7 +252,7 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 			)
 		);
 
-		$m = new ReflectionMethod( 'AI_Sooq_Abandoned_Sync', 'row_status' );
+		$m = new ReflectionMethod( 'SellAIGo_Abandoned_Sync', 'row_status' );
 		$m->setAccessible( true );
 		$this->assertSame( 'converted', $m->invoke( $sync, 'sess-repeat' ) );
 
@@ -273,14 +273,14 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	 */
 	public function test_a_beacon_row_is_keyed_by_the_session_not_the_request() {
 		global $wpdb;
-		AI_Sooq_Install::create_table();
-		$table = AI_Sooq_Abandoned_Sync::table_name();
+		SellAIGo_Install::create_table();
+		$table = SellAIGo_Abandoned_Sync::table_name();
 
 		$settings = $this->settings( array( 'enable_abandoned' => 1 ) );
-		$logger   = new AI_Sooq_Logger( $settings );
-		$sync     = new AI_Sooq_Abandoned_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$logger   = new SellAIGo_Logger( $settings );
+		$sync     = new SellAIGo_Abandoned_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 
-		$m = new ReflectionMethod( 'AI_Sooq_Abandoned_Sync', 'beacon_key' );
+		$m = new ReflectionMethod( 'SellAIGo_Abandoned_Sync', 'beacon_key' );
 		$m->setAccessible( true );
 		$own = $m->invoke( null );
 		$this->assertStringStartsWith( 'blk_', $own );
@@ -318,8 +318,8 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	 */
 	public function test_converting_a_beacon_row_uses_the_catalogue_price() {
 		global $wpdb;
-		AI_Sooq_Install::create_table();
-		$table = AI_Sooq_Abandoned_Sync::table_name();
+		SellAIGo_Install::create_table();
+		$table = SellAIGo_Abandoned_Sync::table_name();
 
 		$product = new WC_Product_Simple();
 		$product->set_regular_price( '1000' );
@@ -327,8 +327,8 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 		$product->save();
 
 		$settings = $this->settings( array( 'enable_abandoned' => 1 ) );
-		$logger   = new AI_Sooq_Logger( $settings );
-		$sync     = new AI_Sooq_Abandoned_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$logger   = new SellAIGo_Logger( $settings );
+		$sync     = new SellAIGo_Abandoned_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 
 		$wpdb->insert(
 			$table,
@@ -364,10 +364,10 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 
 	private function is_real_order( $orders ) {
 		$settings = $this->settings();
-		$logger   = new AI_Sooq_Logger( $settings );
-		$fraud    = new AI_Sooq_Fraud( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$logger   = new SellAIGo_Logger( $settings );
+		$fraud    = new SellAIGo_Fraud( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 
-		$m = new ReflectionMethod( 'AI_Sooq_Fraud', 'any_is_a_real_order' );
+		$m = new ReflectionMethod( 'SellAIGo_Fraud', 'any_is_a_real_order' );
 		$m->setAccessible( true );
 		return $m->invoke( $fraud, $orders );
 	}
@@ -415,12 +415,12 @@ class Test_Audit_Regressions extends WP_UnitTestCase {
 	 */
 	public function test_a_beacon_row_is_closed_when_the_shopper_orders() {
 		global $wpdb;
-		AI_Sooq_Install::create_table();
-		$table = AI_Sooq_Abandoned_Sync::table_name();
+		SellAIGo_Install::create_table();
+		$table = SellAIGo_Abandoned_Sync::table_name();
 
 		$settings = $this->settings( array( 'enable_abandoned' => 1 ) );
-		$logger   = new AI_Sooq_Logger( $settings );
-		$sync     = new AI_Sooq_Abandoned_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$logger   = new SellAIGo_Logger( $settings );
+		$sync     = new SellAIGo_Abandoned_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 
 		$wpdb->insert(
 			$table,

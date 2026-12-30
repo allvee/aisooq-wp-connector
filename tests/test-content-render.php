@@ -2,12 +2,12 @@
 /**
  * What the shortcodes print, and that nothing hostile survives.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 require_once __DIR__ . '/content-testcase.php';
 
-class Test_Content_Render extends AI_Sooq_Content_TestCase {
+class Test_Content_Render extends SellAIGo_Content_TestCase {
 
 	private function fields( array $fields ) {
 		$this->answers( 200, array( 'fields' => $fields ) );
@@ -17,10 +17,10 @@ class Test_Content_Render extends AI_Sooq_Content_TestCase {
 	public function test_an_entry_renders_through_the_shortcode() {
 		$this->content();
 		$this->answers( 200, array( 'fields' => array( 'question' => 'ডেলিভারি কবে?', 'answer' => "Two days.\nReally." ) ) );
-		$html = do_shortcode( '[aisooq_content type="faq" handle="shipping"]' );
+		$html = do_shortcode( '[sellaigo_content type="faq" handle="shipping"]' );
 
-		$this->assertStringContainsString( 'aisooq-content-entry aisooq-type-faq', $html );
-		$this->assertStringContainsString( 'aisooq-field-question">ডেলিভারি কবে?', $html );
+		$this->assertStringContainsString( 'sellaigo-content-entry sellaigo-type-faq', $html );
+		$this->assertStringContainsString( 'sellaigo-field-question">ডেলিভারি কবে?', $html );
 		$this->assertStringContainsString( '<p>Two days.<br />', $html );
 	}
 
@@ -35,11 +35,11 @@ class Test_Content_Render extends AI_Sooq_Content_TestCase {
 				),
 			)
 		);
-		$html = do_shortcode( '[aisooq_content_list type="faq"]' );
-		$this->assertSame( 2, substr_count( $html, 'class="aisooq-item"' ) );
+		$html = do_shortcode( '[sellaigo_content_list type="faq"]' );
+		$this->assertSame( 2, substr_count( $html, 'class="sellaigo-item"' ) );
 
 		$this->answers( 200, array( 'items' => array() ) );
-		$this->assertSame( '', do_shortcode( '[aisooq_content_list type="faq" take="3"]' ) );
+		$this->assertSame( '', do_shortcode( '[sellaigo_content_list type="faq" take="3"]' ) );
 	}
 
 	public function test_fields_picks_and_orders() {
@@ -109,14 +109,14 @@ class Test_Content_Render extends AI_Sooq_Content_TestCase {
 				'link'   => 'https://example.test/?a=1&b="2"',
 			)
 		);
-		$this->assertStringNotContainsString( 'aisooq-field-author', $html );
-		$this->assertStringNotContainsString( 'aisooq-field-video', $html );
+		$this->assertStringNotContainsString( 'sellaigo-field-author', $html );
+		$this->assertStringNotContainsString( 'sellaigo-field-video', $html );
 		$this->assertStringNotContainsString( 'hidden-value', $html );
 		$this->assertStringNotContainsString( 'nested-value', $html );
 		$this->assertStringNotContainsString( 'too-deep', $html );
 		$this->assertStringContainsString( '<li>red</li><li>&lt;i&gt;blue&lt;/i&gt;</li>', $html );
-		$this->assertStringContainsString( 'aisooq-field-stock">No<', $html );
-		$this->assertStringContainsString( 'aisooq-field-count">4<', $html );
+		$this->assertStringContainsString( 'sellaigo-field-stock">No<', $html );
+		$this->assertStringContainsString( 'sellaigo-field-count">4<', $html );
 		$this->assertStringContainsString( '<a href="https://example.test/?a=1&#038;b=2">', $html );
 	}
 
@@ -126,17 +126,17 @@ class Test_Content_Render extends AI_Sooq_Content_TestCase {
 	}
 
 	public function test_the_filter_sees_the_sanitised_output() {
-		add_filter( 'aisooq_content_html', function ( $html, $entry, $atts ) {
+		add_filter( 'sellaigo_content_html', function ( $html, $entry, $atts ) {
 			return $atts['type'] . ':' . strlen( $html ) . ':' . $entry['fields']['title'];
 		}, 10, 3 );
 		$this->assertStringStartsWith( 'faq:', $this->entry() );
 	}
 
 	public function test_a_theme_template_takes_over() {
-		$dir = get_temp_dir() . 'aisooq-theme-' . wp_generate_password( 8, false );
-		wp_mkdir_p( $dir . '/aisooq' );
-		file_put_contents( $dir . '/aisooq/content-entry.php', '<?php echo "THEME:" . esc_html( $args["entry"]["fields"]["title"] );' );
-		file_put_contents( $dir . '/aisooq/content-list.php', '<?php echo "LIST:" . count( $args["list"]["items"] );' );
+		$dir = get_temp_dir() . 'sellaigo-theme-' . wp_generate_password( 8, false );
+		wp_mkdir_p( $dir . '/sellaigo' );
+		file_put_contents( $dir . '/sellaigo/content-entry.php', '<?php echo "THEME:" . esc_html( $args["entry"]["fields"]["title"] );' );
+		file_put_contents( $dir . '/sellaigo/content-list.php', '<?php echo "LIST:" . count( $args["list"]["items"] );' );
 		$swap = function () use ( $dir ) {
 			return $dir;
 		};
@@ -173,7 +173,7 @@ class Test_Content_Render extends AI_Sooq_Content_TestCase {
 	}
 
 	private function down_key() {
-		$m = new ReflectionMethod( 'AI_Sooq_Content_Cache', 'down_key' );
+		$m = new ReflectionMethod( 'SellAIGo_Content_Cache', 'down_key' );
 		$m->setAccessible( true );
 		return $m->invoke( $this->cache() );
 	}

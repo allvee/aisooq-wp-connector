@@ -7,8 +7,8 @@ Two stylesheets, and the split is by *what*, not by *where*:
 
 | File | Holds |
 |---|---|
-| `assets/css/aisooq-admin.css` | the token block, the control base layer, and what is left of the pre-redesign component rules |
-| `assets/css/aisooq-app.css` | the application shell and its components — app bar, sidebar, cards, tables, toolbars |
+| `assets/css/sellaigo-admin.css` | the token block, the control base layer, and what is left of the pre-redesign component rules |
+| `assets/css/sellaigo-app.css` | the application shell and its components — app bar, sidebar, cards, tables, toolbars |
 
 Both load on all four plugin screens. `design-tokens.json` and `design-preview.html` are
 **generated** by `bin/make-design-tokens.php` from the token block; neither is hand-edited.
@@ -50,7 +50,7 @@ bar, and it is dark *because* it is the exception.
 
 ## The shell
 
-All four screens are the same frame, printed by `AI_Sooq_Admin_Shell`:
+All four screens are the same frame, printed by `SellAIGo_Admin_Shell`:
 
 ```
 app bar          identity + connection pill  (+ Verify and sync, settings only)
@@ -72,9 +72,9 @@ exists to deliver. On Abandoned carts it is the status filter. Under all of them
 other three screens, and **never to itself**: a link that appears to do nothing reads as a broken
 page.
 
-**Legacy classes are kept on purpose.** The abandoned-carts wrapper still carries `aisooq-ab`
-alongside `aisooq aisooq-app`, because its cart modal, row action menu and courier cell are still
-drawn by rules scoped to the old class. The shell's own rules are `.wrap.aisooq.aisooq-app .x` and
+**Legacy classes are kept on purpose.** The abandoned-carts wrapper still carries `sellaigo-ab`
+alongside `sellaigo sellaigo-app`, because its cart modal, row action menu and courier cell are still
+drawn by rules scoped to the old class. The shell's own rules are `.wrap.sellaigo.sellaigo-app .x` and
 outrank them wherever they overlap. Drop a legacy class only once its components have been ported —
 not before.
 
@@ -130,7 +130,7 @@ is only ever a background, and it only ever carries `--hl-fg`, which is **8.25:1
 
 `--fg`, `--muted`, `--line` and `--edge` are aliases into this ramp (`n-100`, `n-300`, `n-800`,
 `n-700`). They are spelled as literals in the token block rather than as `var()` references, because
-`design-tokens.json` and `AI_Sooq_Palette` both mirror that block and a design tool cannot resolve
+`design-tokens.json` and `SellAIGo_Palette` both mirror that block and a design tool cannot resolve
 an indirection.
 
 ### Measured contrast
@@ -183,7 +183,7 @@ white figure on that fill whenever the bar was long enough to hold the label. Ev
 range failed AA — **2.88:1** at hue 60. No amount of reading the stylesheet would have caught it:
 the colour does not exist until PHP computes it. It was found by rendering real orders.
 
-**Both halves are fixed, and both live in `AI_Sooq_Order_Courier`:**
+**Both halves are fixed, and both live in `SellAIGo_Order_Courier`:**
 
 | Constant | Value | Guarantees |
 |---|---|---|
@@ -229,7 +229,7 @@ Ordered on purpose: `--sunk` reads as "behind", `--sunk-2` as "behind that", `--
 half of a progress bar. Three steps is the whole ladder; a fourth would be invisible.
 
 `--pri-tint`, `--ok-wash`, `--track`, `--sunk-2`, `--card` and `--hl` are **mirrored in
-`AI_Sooq_Palette`** for the three screens that print inline `<style>` and cannot reach this sheet.
+`SellAIGo_Palette`** for the three screens that print inline `<style>` and cannot reach this sheet.
 `tests/test-palette-drift.php` fails the build if the two copies disagree. Change both or neither.
 
 ---
@@ -320,7 +320,7 @@ screens visible.
 
 Restrained by design. If a change needs to be *noticed*, colour does that job better than movement.
 
-The settings shell adds exactly one keyframe animation, `aisooq-found`, which flashes the field that
+The settings shell adds exactly one keyframe animation, `sellaigo-found`, which flashes the field that
 search just jumped to. It earns its place: a panel can be short enough that scrolling to a field is a
 no-op, and without the flash the jump looks like nothing happened.
 
@@ -357,7 +357,7 @@ throughout, restyled rather than replaced, on the principle that inheriting the 
 brings its keyboard behaviour, ARIA and future core changes along for free. That principle still
 holds and is still the default.
 
-The redesign added exactly one exception, `.aisooq-btn`, in three variants. It exists because the
+The redesign added exactly one exception, `.sellaigo-btn`, in three variants. It exists because the
 design's buttons are pill-shaped, carry a leading glyph and come in a ghost weight WordPress has no
 equivalent for, and because `.button` had accumulated enough overrides to be a reimplementation
 wearing WordPress's class name. It is a plain `<button>` with a class — no JavaScript, no ARIA of
@@ -371,11 +371,11 @@ their value is computed per render. Those are the acceptable kind. The rest bypa
 entirely and will not respond to any token change made here.
 
 The attributes are the smaller half. **Three PHP files carry entire inline `<style>` blocks with
-their own palette** — `class-aisooq-order-courier.php`, `class-aisooq-orders-column.php` and
-`class-aisooq-settings.php`. That is not carelessness. `enqueue_admin_assets()` loads the
-stylesheets only when the admin hook contains `aisooq`, and the courier meta box and the orders-list
+their own palette** — `class-sellaigo-order-courier.php`, `class-sellaigo-orders-column.php` and
+`class-sellaigo-settings.php`. That is not carelessness. `enqueue_admin_assets()` loads the
+stylesheets only when the admin hook contains `sellaigo`, and the courier meta box and the orders-list
 column render on **WooCommerce's** screens — so those two never receive them, and their colour has
-nowhere else to live. `AI_Sooq_Palette` is the answer to that: the values live once in PHP and each
+nowhere else to live. `SellAIGo_Palette` is the answer to that: the values live once in PHP and each
 block emits the subset it needs, with `tests/test-palette-drift.php` holding the two copies
 together.
 
@@ -390,15 +390,15 @@ enqueue the sheet first. Either way it is the highest-value remaining cleanup.
 ## Dead rules
 
 Largely settled. When the three list screens adopted the shell they stopped emitting the markup
-behind roughly 250 lines of `.wrap.aisooq-ab` / `.wrap.aisooq-bl` rules — the old heroes, KPI
+behind roughly 250 lines of `.wrap.sellaigo-ab` / `.wrap.sellaigo-bl` rules — the old heroes, KPI
 strips, filter bars and bulk bars — and those were deleted with the screens visible, which is the
 only safe way to do it.
 
 What remains is a handful of selectors that name a dead class *inside a rule whose other selectors
-are live* (`.wrap.aisooq-ab .aisooq-filters a` sitting in a focus-ring list, for instance). Those
+are live* (`.wrap.sellaigo-ab .sellaigo-filters a` sitting in a focus-ring list, for instance). Those
 are harmless and were left rather than risk splitting a rule that four screens depend on.
 
-The method, for next time: grep the PHP for each `.aisooq-*` class in a `class=` attribute, delete
+The method, for next time: grep the PHP for each `.sellaigo-*` class in a `class=` attribute, delete
 only rules where **every** selector is dead, then look at all four screens before committing.
 Nothing here is harmful on its own — the cost is that someone reading the sheet to learn what the
 plugin looks like will infer screens that are not there.
@@ -416,7 +416,7 @@ plugin looks like will infer screens that are not there.
    `php bin/make-design-tokens.php` (or `--check` to see whether it is stale).
    Until 2.16 this step named a file nobody could actually regenerate — it was hand-maintained, and
    `tests/test-palette-drift.php` failed the moment the sheet moved without it.
-5. If you changed a mirrored token, change `AI_Sooq_Palette::TOKENS` in the same commit.
+5. If you changed a mirrored token, change `SellAIGo_Palette::TOKENS` in the same commit.
 6. Open `design-preview.html` to see every token and component at once.
 7. If you changed a colour that carries text, **compute the pair** and update the contrast table.
    `--pri` vs `--pri-solid` exists because that step was skipped once.

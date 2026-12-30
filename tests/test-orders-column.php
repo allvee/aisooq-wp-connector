@@ -7,26 +7,26 @@
  * class the click handler binds to has to stay attached to the button even
  * though the class that styles it changed.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Orders_Column extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Orders_Column */
+	/** @var SellAIGo_Orders_Column */
 	private $column;
 
 	public function set_up() {
 		parent::set_up();
 		update_option(
-			AISOOQ_OPTION,
+			SELLAIGO_OPTION,
 			array( 'active' => 1, 'api_base' => 'https://api.example.test', 'sid' => 'store1' )
 		);
-		$settings     = new AI_Sooq_Settings();
-		$this->column = new AI_Sooq_Orders_Column( $settings, new AI_Sooq_Logger( $settings ) );
+		$settings     = new SellAIGo_Settings();
+		$this->column = new SellAIGo_Orders_Column( $settings, new SellAIGo_Logger( $settings ) );
 	}
 
 	private function render( WC_Order $order ) {
-		$m = new ReflectionMethod( AI_Sooq_Orders_Column::class, 'cell' );
+		$m = new ReflectionMethod( SellAIGo_Orders_Column::class, 'cell' );
 		$m->setAccessible( true );
 		return $m->invoke( $this->column, $order );
 	}
@@ -40,8 +40,8 @@ class Test_Orders_Column extends WP_UnitTestCase {
 
 	private function synced_order() {
 		$o = $this->unsynced_order();
-		$o->update_meta_data( AISOOQ_META_ID, '9001' );
-		$o->update_meta_data( AISOOQ_META_SYNCED_AT, '2026-08-18 06:00' );
+		$o->update_meta_data( SELLAIGO_META_ID, '9001' );
+		$o->update_meta_data( SELLAIGO_META_SYNCED_AT, '2026-08-18 06:00' );
 		$o->save();
 		return wc_get_order( $o->get_id() );
 	}
@@ -52,8 +52,8 @@ class Test_Orders_Column extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'dashicons-cloud-upload', $html );
 		// The word is gone from the surface but must not be gone from the page.
 		$this->assertStringContainsString( 'aria-label="Sync"', $html );
-		$this->assertStringContainsString( 'aisooq-sync-order', $html, 'the click handler binds to this class' );
-		$this->assertStringContainsString( 'aisooq-order-icon', $html, 'and this one sizes it' );
+		$this->assertStringContainsString( 'sellaigo-sync-order', $html, 'the click handler binds to this class' );
+		$this->assertStringContainsString( 'sellaigo-order-icon', $html, 'and this one sizes it' );
 	}
 
 	public function test_a_synced_order_shows_the_state_and_still_offers_resync() {
@@ -71,7 +71,7 @@ class Test_Orders_Column extends WP_UnitTestCase {
 	public function test_the_state_mark_is_announced_not_just_drawn() {
 		// A bare <span aria-label> is skipped by screen readers without a role.
 		$this->assertMatchesRegularExpression(
-			'/class="aisooq-order-synced"[^>]*role="img"/',
+			'/class="sellaigo-order-synced"[^>]*role="img"/',
 			$this->render( $this->synced_order() )
 		);
 	}
@@ -97,7 +97,7 @@ class Test_Orders_Column extends WP_UnitTestCase {
 	}
 
 	public function test_a_non_order_renders_nothing_rather_than_a_broken_control() {
-		$m = new ReflectionMethod( AI_Sooq_Orders_Column::class, 'cell' );
+		$m = new ReflectionMethod( SellAIGo_Orders_Column::class, 'cell' );
 		$m->setAccessible( true );
 		$this->assertSame( '', $m->invoke( $this->column, null ) );
 	}

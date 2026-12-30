@@ -3,7 +3,7 @@
  * Regenerate design-tokens.json from the stylesheet's token block.
  *
  * design-tokens.json is a THIRD copy of the palette — after the stylesheet and
- * AI_Sooq_Palette — and tests/test-palette-drift.php fails the build when it
+ * SellAIGo_Palette — and tests/test-palette-drift.php fails the build when it
  * disagrees with the sheet. Until now it was hand-maintained, which meant the
  * instruction in DESIGN.md ("regenerate design-tokens.json after touching the
  * token block") named a step nobody could actually perform; the only way to do
@@ -19,17 +19,17 @@
  * knows. Anything not listed is exported under `other`, which is the signal to
  * come and place it.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 $root = dirname( __DIR__ );
-$css  = (string) file_get_contents( $root . '/assets/css/aisooq-admin.css' );
+$css  = (string) file_get_contents( $root . '/assets/css/sellaigo-admin.css' );
 
 /* The same block the drift test reads: from the marker to the first `}` that
    starts a line. Parsed identically so the two cannot disagree about scope. */
 $start = strpos( $css, '/* ── Design tokens' );
 if ( false === $start ) {
-	fwrite( STDERR, "Could not find the token block in assets/css/aisooq-admin.css\n" );
+	fwrite( STDERR, "Could not find the token block in assets/css/sellaigo-admin.css\n" );
 	exit( 1 );
 }
 $end   = strpos( $css, "\n}", $start );
@@ -69,7 +69,7 @@ $skip = array( '--wp-admin-theme-color', '--wp-admin-theme-color-darker-10', '--
 $out = array(
 	'$schema'     => 'https://design-tokens.org/draft',
 	'name'        => 'SellAIGo — WordPress admin',
-	'description' => 'Source of truth: assets/css/aisooq-admin.css. Regenerate with bin/make-design-tokens.php — do not hand-edit.',
+	'description' => 'Source of truth: assets/css/sellaigo-admin.css. Regenerate with bin/make-design-tokens.php — do not hand-edit.',
 );
 
 $placed = array();
@@ -128,7 +128,7 @@ $dest = $root . '/design-tokens.json';
  */
 
 /** Relative luminance, per WCAG 2.x. */
-function aisooq_luminance( $hex ) {
+function sellaigo_luminance( $hex ) {
 	$hex = ltrim( $hex, '#' );
 	if ( 3 === strlen( $hex ) ) {
 		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
@@ -143,17 +143,17 @@ function aisooq_luminance( $hex ) {
 }
 
 /** Contrast ratio between two hex colours. */
-function aisooq_contrast( $a, $b ) {
-	$la = aisooq_luminance( $a );
-	$lb = aisooq_luminance( $b );
+function sellaigo_contrast( $a, $b ) {
+	$la = sellaigo_luminance( $a );
+	$lb = sellaigo_luminance( $b );
 	return ( max( $la, $lb ) + 0.05 ) / ( min( $la, $lb ) + 0.05 );
 }
 
 /** One swatch figure, with its ratio against white computed rather than typed. */
-function aisooq_swatch( $name, $value ) {
+function sellaigo_swatch( $name, $value ) {
 	$note = '';
 	if ( preg_match( '/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $value ) ) {
-		$r     = aisooq_contrast( $value, '#ffffff' );
+		$r     = sellaigo_contrast( $value, '#ffffff' );
 		$cls   = $r >= 4.5 ? 'ok' : ( $r >= 3 ? 'mid' : 'no' );
 		$label = $r >= 4.5 ? 'AA text' : ( $r >= 3 ? 'UI / large only' : 'background only' );
 		$note  = sprintf( '<span class="r %s">%.2f:1 %s</span>', $cls, $r, $label );
@@ -191,7 +191,7 @@ foreach ( $groups_for_preview as $heading => $path ) {
 	$figures = array();
 	foreach ( $groups[ $path ] as $name ) {
 		if ( isset( $tokens[ $name ] ) ) {
-			$figures[] = aisooq_swatch( $name, $tokens[ $name ] );
+			$figures[] = sellaigo_swatch( $name, $tokens[ $name ] );
 		}
 	}
 	if ( $figures ) {

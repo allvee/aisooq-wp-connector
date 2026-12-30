@@ -2,12 +2,12 @@
 /**
  * Attribute rules, the request they turn into, and the headers sent with it.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 require_once __DIR__ . '/content-testcase.php';
 
-class Test_Content_Attributes extends AI_Sooq_Content_TestCase {
+class Test_Content_Attributes extends SellAIGo_Content_TestCase {
 
 	/** @dataProvider refused_entry */
 	public function test_a_bad_entry_attribute_renders_nothing_and_sends_nothing( $atts ) {
@@ -59,7 +59,7 @@ class Test_Content_Attributes extends AI_Sooq_Content_TestCase {
 		$this->assertSame( 'store1', $this->last_headers()['X-Store-Sid'] );
 		$this->assertArrayNotHasKey( 'Authorization', $this->last_headers() );
 		$this->assertSame( 0, $this->sent[0]['args']['redirection'] );
-		$this->assertSame( AI_Sooq_Api_Client::TIMEOUT_INTERACTIVE, $this->sent[0]['args']['timeout'] );
+		$this->assertSame( SellAIGo_Api_Client::TIMEOUT_INTERACTIVE, $this->sent[0]['args']['timeout'] );
 	}
 
 	public function test_the_token_header_is_sent_only_when_a_token_is_set() {
@@ -72,13 +72,13 @@ class Test_Content_Attributes extends AI_Sooq_Content_TestCase {
 	}
 
 	public function test_the_admin_host_is_used_when_there_is_no_storefront_host() {
-		update_option( AISOOQ_OPTION, array( 'api_base' => 'https://admin.example.test', 'sid' => 'store1' ) );
+		update_option( SELLAIGO_OPTION, array( 'api_base' => 'https://admin.example.test', 'storefront_base' => '', 'sid' => 'store1' ) );
 		$this->entry();
 		$this->assertStringStartsWith( 'https://admin.example.test/api/v1/content/', $this->last_url() );
 	}
 
 	public function test_an_unconfigured_site_sends_nothing() {
-		update_option( AISOOQ_OPTION, array() );
+		update_option( SELLAIGO_OPTION, array() );
 		$this->assertSame( '', $this->entry() );
 		$this->assertSame( array(), $this->sent );
 	}

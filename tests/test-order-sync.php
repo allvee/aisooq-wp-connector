@@ -7,15 +7,15 @@
  * the opposite of what the settings screen says, and how the rate-limit
  * deferral came to have no ceiling.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Order_Sync extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Order_Sync */
+	/** @var SellAIGo_Order_Sync */
 	private $sync;
 
-	/** @var AI_Sooq_Settings */
+	/** @var SellAIGo_Settings */
 	private $settings;
 
 	public function set_up() {
@@ -24,14 +24,14 @@ class Test_Order_Sync extends WP_UnitTestCase {
 			$this->markTestSkipped( 'WooCommerce not loaded.' );
 		}
 		$this->settings = $this->settings_with( array() );
-		$logger         = new AI_Sooq_Logger( $this->settings );
-		$this->sync     = new AI_Sooq_Order_Sync( $this->settings, new AI_Sooq_Api_Client( $this->settings, $logger ), $logger );
+		$logger         = new SellAIGo_Logger( $this->settings );
+		$this->sync     = new SellAIGo_Order_Sync( $this->settings, new SellAIGo_Api_Client( $this->settings, $logger ), $logger );
 	}
 
 	/** A settings object reading a freshly written option. */
 	private function settings_with( array $overrides ) {
 		update_option(
-			AISOOQ_OPTION,
+			SELLAIGO_OPTION,
 			array_merge(
 				array(
 					'active'         => 1,
@@ -45,7 +45,7 @@ class Test_Order_Sync extends WP_UnitTestCase {
 				$overrides
 			)
 		);
-		return new AI_Sooq_Settings();
+		return new SellAIGo_Settings();
 	}
 
 	private function make_order( $status = 'processing' ) {
@@ -65,7 +65,7 @@ class Test_Order_Sync extends WP_UnitTestCase {
 		// this id, or a previous test's action reads as this one's.
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
 			foreach ( array( 0, 1 ) as $backfill ) {
-				as_unschedule_all_actions( AISOOQ_SYNC_ACTION, array( $order->get_id(), $backfill ), AISOOQ_AS_GROUP );
+				as_unschedule_all_actions( SELLAIGO_SYNC_ACTION, array( $order->get_id(), $backfill ), SELLAIGO_AS_GROUP );
 			}
 		}
 		return wc_get_order( $order->get_id() );
@@ -75,7 +75,7 @@ class Test_Order_Sync extends WP_UnitTestCase {
 		if ( ! function_exists( 'as_has_scheduled_action' ) ) {
 			$this->markTestSkipped( 'Action Scheduler not available.' );
 		}
-		return as_has_scheduled_action( AISOOQ_SYNC_ACTION, array( $order_id, 0 ), AISOOQ_AS_GROUP );
+		return as_has_scheduled_action( SELLAIGO_SYNC_ACTION, array( $order_id, 0 ), SELLAIGO_AS_GROUP );
 	}
 
 	// ── Which orders are eligible ───────────────────────────────────────────
@@ -102,8 +102,8 @@ class Test_Order_Sync extends WP_UnitTestCase {
 	 */
 	public function test_no_statuses_selected_pushes_nothing() {
 		$settings = $this->settings_with( array( 'order_statuses' => array() ) );
-		$logger   = new AI_Sooq_Logger( $settings );
-		$sync     = new AI_Sooq_Order_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$logger   = new SellAIGo_Logger( $settings );
+		$sync     = new SellAIGo_Order_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 
 		$order = $this->make_order( 'processing' );
 		$sync->enqueue( $order->get_id() );
@@ -113,8 +113,8 @@ class Test_Order_Sync extends WP_UnitTestCase {
 
 	public function test_backfill_queues_nothing_when_no_statuses_selected() {
 		$settings = $this->settings_with( array( 'order_statuses' => array() ) );
-		$logger   = new AI_Sooq_Logger( $settings );
-		$sync     = new AI_Sooq_Order_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$logger   = new SellAIGo_Logger( $settings );
+		$sync     = new SellAIGo_Order_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 
 		$this->make_order( 'processing' );
 
@@ -125,14 +125,14 @@ class Test_Order_Sync extends WP_UnitTestCase {
 
 	/** Invoke the private handle_failure(). */
 	private function run_failure( WC_Order $order, WP_Error $err ) {
-		$m = new ReflectionMethod( 'AI_Sooq_Order_Sync', 'handle_failure' );
+		$m = new ReflectionMethod( 'SellAIGo_Order_Sync', 'handle_failure' );
 		$m->setAccessible( true );
 		$m->invoke( $this->sync, $order, $err, false );
 	}
 
 	private function rate_limit_error( $after = 60 ) {
 		return new WP_Error(
-			'aisooq_rate_limited',
+			'sellaigo_rate_limited',
 			'Too many requests',
 			array( 'status' => 429, 'retry_after' => $after )
 		);
@@ -147,8 +147,8 @@ class Test_Order_Sync extends WP_UnitTestCase {
 		$this->run_failure( $order, $this->rate_limit_error() );
 
 		$fresh = wc_get_order( $order->get_id() );
-		$this->assertSame( '', (string) $fresh->get_meta( AISOOQ_META_ATTEMPTS ) );
-		$this->assertSame( 1, (int) $fresh->get_meta( AISOOQ_META_RATE_DEFERRALS ) );
+		$this->assertSame( '', (string) $fresh->get_meta( SELLAIGO_META_ATTEMPTS ) );
+		$this->assertSame( 1, (int) $fresh->get_meta( SELLAIGO_META_RATE_DEFERRALS ) );
 	}
 
 	/**
@@ -158,7 +158,7 @@ class Test_Order_Sync extends WP_UnitTestCase {
 	 */
 	public function test_rate_limit_deferrals_are_bounded() {
 		$order = $this->make_order();
-		$order->update_meta_data( AISOOQ_META_RATE_DEFERRALS, AI_Sooq_Order_Sync::MAX_RATE_DEFERRALS );
+		$order->update_meta_data( SELLAIGO_META_RATE_DEFERRALS, SellAIGo_Order_Sync::MAX_RATE_DEFERRALS );
 		$order->save();
 
 		$this->run_failure( wc_get_order( $order->get_id() ), $this->rate_limit_error() );
@@ -166,16 +166,16 @@ class Test_Order_Sync extends WP_UnitTestCase {
 		// Past the ceiling it falls through to the ordinary failure path, so the
 		// order starts spending attempts and can eventually surface as failed.
 		$fresh = wc_get_order( $order->get_id() );
-		$this->assertSame( 1, (int) $fresh->get_meta( AISOOQ_META_ATTEMPTS ) );
+		$this->assertSame( 1, (int) $fresh->get_meta( SELLAIGO_META_ATTEMPTS ) );
 	}
 
 	/** An ordinary failure still spends an attempt. */
 	public function test_a_real_failure_spends_an_attempt() {
 		$order = $this->make_order();
-		$this->run_failure( $order, new WP_Error( 'aisooq_http_500', 'Server error', array( 'status' => 500 ) ) );
+		$this->run_failure( $order, new WP_Error( 'sellaigo_http_500', 'Server error', array( 'status' => 500 ) ) );
 
 		$fresh = wc_get_order( $order->get_id() );
-		$this->assertSame( 1, (int) $fresh->get_meta( AISOOQ_META_ATTEMPTS ) );
-		$this->assertSame( '', (string) $fresh->get_meta( AISOOQ_META_RATE_DEFERRALS ) );
+		$this->assertSame( 1, (int) $fresh->get_meta( SELLAIGO_META_ATTEMPTS ) );
+		$this->assertSame( '', (string) $fresh->get_meta( SELLAIGO_META_RATE_DEFERRALS ) );
 	}
 }

@@ -1,0 +1,65 @@
+/* Orders list: push one order to SellAIGo. The colours are set by SellAIGo_Palette. */
+/* NO BARE var(--pri) IN THIS BLOCK, EVER — read the seed above.
+   assets/css/sellaigo-admin.css is enqueued only on hooks containing
+   "sellaigo" (SellAIGo_Settings::enqueue_admin_assets), and this style
+   prints on edit-shop_order / woocommerce_page_wc-orders — so the
+   sheet is not on the page at all; and even if it were, its tokens
+   are declared on `.wrap.sellaigo*`, which this markup does not sit
+   inside. A token this block has not seeded itself would be invalid
+   at computed-value time, `color` would fall back to inherit and
+   the sync icons would go the table's near-black on a live
+   merchant's orders screen — a silent regression nobody would
+   attribute to a colour refactor. Every name below is in
+   STYLE_COLOURS, and the drift test proves it.
+   The palette is also WordPress core's on purpose, not SellAIGo's:
+   `wp-link` / `wp-link-hover` are wp-admin's link and link-hover
+   and `wp-muted` its grey, so these controls read as part of the
+   orders table rather than as a plugin graft. `wp-link-wash`
+   happens to equal --info-wash and `num-ok` the base of --ok-edge,
+   but that is two palettes coinciding, not a mapping — wp-admin's
+   blues have no token equivalent (--pri is navy, --muted is
+   #536471), so the set stays under SellAIGo_Palette::WP where its
+   ownership is written down.
+   Keep these rules in lockstep with the identical icon rules in
+   class-sellaigo-order-courier.php: the two columns are meant to read
+   as one row of controls, and drifting one recolours half a row. */
+.sellaigo-order-cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* Same box as the courier column's icons, so the two columns read as
+   one row of controls rather than two unrelated ones. Two classes
+   deep because `.wp-core-ui .button-link` underlines its
+   link-buttons and outranks a single-class rule. */
+.sellaigo-order-cell .sellaigo-order-icon{display:inline-flex;align-items:center;justify-content:center;
+	width:24px;min-width:24px;height:24px;padding:0;border-radius:4px;flex:0 0 auto;
+	color:var(--sellaigo-wp-link);text-decoration:none;cursor:pointer;touch-action:manipulation;
+	transition:background-color .18s cubic-bezier(.32,.72,0,1),color .18s cubic-bezier(.32,.72,0,1)}
+.sellaigo-order-cell .sellaigo-order-icon:hover:not([disabled]){background:var(--sellaigo-wp-link-wash);color:var(--sellaigo-wp-link-hover)}
+.sellaigo-order-cell .sellaigo-order-icon:focus-visible{outline:2px solid var(--sellaigo-wp-link);outline-offset:1px}
+.sellaigo-order-cell .sellaigo-order-icon .dashicons{width:16px;height:16px;font-size:16px;line-height:16px}
+.sellaigo-order-cell .sellaigo-order-icon[disabled]{opacity:.55;cursor:default}
+/* Resync is the quieter of the two: the order is already through, so
+   it should not compete with the un-synced state beside it. */
+.sellaigo-order-cell .sellaigo-order-icon.is-resync{color:var(--sellaigo-wp-muted)}
+.sellaigo-order-cell .sellaigo-order-icon.is-resync:hover:not([disabled]){color:var(--sellaigo-wp-link)}
+.sellaigo-order-synced{display:inline-flex;align-items:center;justify-content:center;
+	width:24px;height:24px;color:var(--sellaigo-num-ok);flex:0 0 auto}
+.sellaigo-order-synced .dashicons{width:18px;height:18px;font-size:18px;line-height:18px}
+/* In flight: the arrows turn, so a slow push looks like work rather
+   than a dead button. */
+.sellaigo-order-icon.is-busy .dashicons{animation:sellaigo-spin 1s linear infinite}
+@keyframes sellaigo-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+	.sellaigo-order-cell .sellaigo-order-icon{transition:none}
+	.sellaigo-order-icon.is-busy .dashicons{animation:none;opacity:.6}
+}
+/* Below 782px WordPress stacks the orders table into cards and the
+   cell gets the full row — and 24px is well under a usable tap
+   target, which WCAG 2.5.5 puts at 44px. */
+@media (max-width:782px),(pointer:coarse){
+	.sellaigo-order-cell{gap:6px}
+	.sellaigo-order-cell .sellaigo-order-icon{width:40px;min-width:40px;height:40px}
+	.sellaigo-order-cell .sellaigo-order-icon .dashicons{width:20px;height:20px;font-size:20px;line-height:20px}
+	/* The synced mark is a state, not a control — nobody taps it, so
+	   it keeps its small box. A touch target belongs on things you
+	   press, and inflating this one only widened the column. */
+	.sellaigo-order-synced .dashicons{width:20px;height:20px;font-size:20px;line-height:20px}
+}

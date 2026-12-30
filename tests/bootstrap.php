@@ -4,7 +4,7 @@
  * present) and this plugin, and install WooCommerce's tables so the
  * order-mapper tests can build real WC_Order objects.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 $_tests_dir = getenv( 'WP_TESTS_DIR' );
@@ -20,17 +20,17 @@ if ( ! file_exists( "{$_tests_dir}/includes/functions.php" ) ) {
 require_once "{$_tests_dir}/includes/functions.php";
 
 /** Load WooCommerce (optional) then this plugin as a must-use plugin. */
-function _aisooq_manually_load_plugins() {
+function _sellaigo_manually_load_plugins() {
 	$wc = WP_PLUGIN_DIR . '/woocommerce/woocommerce.php';
 	if ( file_exists( $wc ) ) {
 		require $wc;
 	}
-	require dirname( __DIR__ ) . '/aisooq-connector.php';
+	require dirname( __DIR__ ) . '/sellaigo-for-woocommerce.php';
 }
-tests_add_filter( 'muplugins_loaded', '_aisooq_manually_load_plugins' );
+tests_add_filter( 'muplugins_loaded', '_sellaigo_manually_load_plugins' );
 
 /** Create WooCommerce's DB tables so WC_Order / WC_Product work in tests. */
-function _aisooq_install_woocommerce() {
+function _sellaigo_install_woocommerce() {
 	if ( ! class_exists( 'WC_Install' ) ) {
 		return;
 	}
@@ -39,6 +39,6 @@ function _aisooq_install_woocommerce() {
 	$GLOBALS['wp_roles'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	wp_roles();
 }
-tests_add_filter( 'setup_theme', '_aisooq_install_woocommerce' );
+tests_add_filter( 'setup_theme', '_sellaigo_install_woocommerce' );
 
 require "{$_tests_dir}/includes/bootstrap.php";

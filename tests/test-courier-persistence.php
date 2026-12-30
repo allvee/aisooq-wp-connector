@@ -11,12 +11,12 @@
  * These tests go through the real table, because "it survives a re-render" is
  * exactly the property that was broken.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Courier_Persistence extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Abandoned_Sync */
+	/** @var SellAIGo_Abandoned_Sync */
 	private $sync;
 
 	/** Full-fat response from the widened `GET /connect/courier`. */
@@ -36,12 +36,12 @@ class Test_Courier_Persistence extends WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		AI_Sooq_Install::create_table();
-		$settings   = new AI_Sooq_Settings();
-		$logger     = new AI_Sooq_Logger( $settings );
-		$this->sync = new AI_Sooq_Abandoned_Sync(
+		SellAIGo_Install::create_table();
+		$settings   = new SellAIGo_Settings();
+		$logger     = new SellAIGo_Logger( $settings );
+		$this->sync = new SellAIGo_Abandoned_Sync(
 			$settings,
-			new AI_Sooq_Api_Client( $settings, $logger ),
+			new SellAIGo_Api_Client( $settings, $logger ),
 			$logger
 		);
 	}
@@ -51,7 +51,7 @@ class Test_Courier_Persistence extends WP_UnitTestCase {
 		global $wpdb;
 		$key = 'sess_' . wp_generate_password( 12, false );
 		$wpdb->insert( // phpcs:ignore WordPress.DB
-			AI_Sooq_Abandoned_Sync::table_name(),
+			SellAIGo_Abandoned_Sync::table_name(),
 			array(
 				'session_key' => $key,
 				'phone'       => $phone,
@@ -134,7 +134,7 @@ class Test_Courier_Persistence extends WP_UnitTestCase {
 
 		// The beacon lands the completed number.
 		$wpdb->update( // phpcs:ignore WordPress.DB
-			AI_Sooq_Abandoned_Sync::table_name(),
+			SellAIGo_Abandoned_Sync::table_name(),
 			array( 'phone' => '+8801712345678' ),
 			array( 'session_key' => $key )
 		);

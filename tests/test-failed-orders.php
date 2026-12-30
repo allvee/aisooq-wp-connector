@@ -17,12 +17,12 @@
  * constraint" — so the inversion is one missing line away, and it would show
  * the whole pile beside a button offering to retry all of it.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Failed_Orders extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Order_Sync */
+	/** @var SellAIGo_Order_Sync */
 	private $sync;
 
 	public function set_up() {
@@ -31,12 +31,12 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 			$this->markTestSkipped( 'WooCommerce not loaded.' );
 		}
 		$this->sync = $this->sync_with();
-		AI_Sooq_Order_Sync::flush_failed_count();
+		SellAIGo_Order_Sync::flush_failed_count();
 	}
 
 	private function sync_with( array $overrides = array() ) {
 		update_option(
-			AISOOQ_OPTION,
+			SELLAIGO_OPTION,
 			array_merge(
 				array(
 					'active'         => 1,
@@ -50,9 +50,9 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 				$overrides
 			)
 		);
-		$settings = new AI_Sooq_Settings();
-		$logger   = new AI_Sooq_Logger( $settings );
-		return new AI_Sooq_Order_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$settings = new SellAIGo_Settings();
+		$logger   = new SellAIGo_Logger( $settings );
+		return new SellAIGo_Order_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 	}
 
 	/**
@@ -74,7 +74,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$order->save();
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
 			foreach ( array( 0, 1 ) as $b ) {
-				as_unschedule_all_actions( AISOOQ_SYNC_ACTION, array( $order->get_id(), $b ), AISOOQ_AS_GROUP );
+				as_unschedule_all_actions( SELLAIGO_SYNC_ACTION, array( $order->get_id(), $b ), SELLAIGO_AS_GROUP );
 			}
 		}
 		return wc_get_order( $order->get_id() );
@@ -82,7 +82,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 
 	/** Drive the private handle_failure(). */
 	private function fail_once( WC_Order $order, WP_Error $err ) {
-		$m = new ReflectionMethod( 'AI_Sooq_Order_Sync', 'handle_failure' );
+		$m = new ReflectionMethod( 'SellAIGo_Order_Sync', 'handle_failure' );
 		$m->setAccessible( true );
 		$m->invoke( $this->sync, $order, $err, false );
 	}
@@ -93,8 +93,8 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 *                     say it; the default keeps the older tests reading the
 	 *                     way they were written.
 	 */
-	private function exhaust( WC_Order $order, $message = 'Server error', $code = 'aisooq_http_500' ) {
-		$order->update_meta_data( AISOOQ_META_ATTEMPTS, AI_Sooq_Order_Sync::MAX_ATTEMPTS - 1 );
+	private function exhaust( WC_Order $order, $message = 'Server error', $code = 'sellaigo_http_500' ) {
+		$order->update_meta_data( SELLAIGO_META_ATTEMPTS, SellAIGo_Order_Sync::MAX_ATTEMPTS - 1 );
 		$order->save();
 		$this->fail_once( wc_get_order( $order->get_id() ), new WP_Error( $code, $message, array( 'status' => 500 ) ) );
 		return wc_get_order( $order->get_id() );
@@ -106,7 +106,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 */
 	private function exhaust_without_code( WC_Order $order, $message = 'Server error' ) {
 		$order = $this->exhaust( $order, $message );
-		$order->delete_meta_data( AISOOQ_META_ERROR_CODE );
+		$order->delete_meta_data( SELLAIGO_META_ERROR_CODE );
 		$order->save();
 		return wc_get_order( $order->get_id() );
 	}
@@ -120,7 +120,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 * message wins has to set the times or it is asserting alphabetical order.
 	 */
 	private function last_try_at( WC_Order $order, $stamp ) {
-		$order->update_meta_data( AISOOQ_META_LAST_TRY, $stamp );
+		$order->update_meta_data( SELLAIGO_META_LAST_TRY, $stamp );
 		$order->save();
 		return wc_get_order( $order->get_id() );
 	}
@@ -155,13 +155,13 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 * @return string
 	 */
 	private function term( $tag ) {
-		return 'aisooq' . substr( md5( $this->getName() . '|' . $tag ), 0, 10 );
+		return 'sellaigo' . substr( md5( $this->getName() . '|' . $tag ), 0, 10 );
 	}
 
 	/** The cause rollup keyed by code, which is how every assertion reads it. */
 	private function causes_by_code( $fresh = true ) {
 		$by_code = array();
-		foreach ( AI_Sooq_Order_Sync::failed_by_cause( $fresh ) as $cause ) {
+		foreach ( SellAIGo_Order_Sync::failed_by_cause( $fresh ) as $cause ) {
 			$by_code[ $cause['code'] ] = $cause;
 		}
 		return $by_code;
@@ -169,7 +169,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 
 	/** Every order the screen would list for these filters. */
 	private function listed_ids( array $filters = array() ) {
-		$args = AI_Sooq_Order_Sync::failed_query_args( array( 'limit' => -1, 'return' => 'ids' ), $filters );
+		$args = SellAIGo_Order_Sync::failed_query_args( array( 'limit' => -1, 'return' => 'ids' ), $filters );
 		return array_map( 'intval', (array) wc_get_orders( $args ) );
 	}
 
@@ -178,21 +178,21 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 *
 	 * Which orders a bulk retry actually touched cannot be read off the counts
 	 * it returns, and with Action Scheduler present nothing is pushed
-	 * synchronously either. But retry() clears AISOOQ_META_HASH on every order
+	 * synchronously either. But retry() clears SELLAIGO_META_HASH on every order
 	 * it accepts and on no other (see test_a_retry_clears_the_unchanged_hash),
 	 * so a hash planted here and gone afterwards is proof this order was
 	 * retried, and one still holding its hash is proof it was left alone.
 	 */
 	private function plant_hashes( array $orders ) {
 		foreach ( $orders as $order ) {
-			$order->update_meta_data( AISOOQ_META_HASH, 'stale-hash' );
+			$order->update_meta_data( SELLAIGO_META_HASH, 'stale-hash' );
 			$order->save();
 		}
 	}
 
 	/** @return bool Whether a retry was accepted for this order. */
 	private function was_retried( $order_id ) {
-		return '' === (string) wc_get_order( $order_id )->get_meta( AISOOQ_META_HASH );
+		return '' === (string) wc_get_order( $order_id )->get_meta( SELLAIGO_META_HASH );
 	}
 
 	// ── Recording the reason ────────────────────────────────────────────────
@@ -204,9 +204,9 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	public function test_a_failure_records_why_and_when() {
 		$order = $this->exhaust( $this->make_order(), 'Missing Store SID.' );
 
-		$this->assertSame( 'Missing Store SID.', $order->get_meta( AISOOQ_META_ERROR ) );
-		$this->assertSame( 'aisooq_http_500', $order->get_meta( AISOOQ_META_ERROR_CODE ) );
-		$this->assertNotSame( '', (string) $order->get_meta( AISOOQ_META_LAST_TRY ) );
+		$this->assertSame( 'Missing Store SID.', $order->get_meta( SELLAIGO_META_ERROR ) );
+		$this->assertSame( 'sellaigo_http_500', $order->get_meta( SELLAIGO_META_ERROR_CODE ) );
+		$this->assertNotSame( '', (string) $order->get_meta( SELLAIGO_META_LAST_TRY ) );
 	}
 
 	/** A Bangla platform error must survive being stored. */
@@ -214,7 +214,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$bangla = str_repeat( 'প্ল্যাটফর্ম ত্রুটি ', 40 );
 		$order  = $this->exhaust( $this->make_order(), $bangla );
 
-		$stored = (string) $order->get_meta( AISOOQ_META_ERROR );
+		$stored = (string) $order->get_meta( SELLAIGO_META_ERROR );
 		$this->assertNotSame( '', $stored );
 		$this->assertSame( $stored, wp_check_invalid_utf8( $stored ), 'The reason must stay valid UTF-8.' );
 	}
@@ -223,15 +223,15 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 
 	public function test_an_exhausted_order_is_counted() {
 		$this->exhaust( $this->make_order() );
-		AI_Sooq_Order_Sync::flush_failed_count();
-		$this->assertSame( 1, AI_Sooq_Order_Sync::failed_count( true ) );
+		SellAIGo_Order_Sync::flush_failed_count();
+		$this->assertSame( 1, SellAIGo_Order_Sync::failed_count( true ) );
 	}
 
 	public function test_an_order_still_retrying_is_not_counted() {
 		$order = $this->make_order();
-		$this->fail_once( $order, new WP_Error( 'aisooq_http_500', 'x', array( 'status' => 500 ) ) );
-		AI_Sooq_Order_Sync::flush_failed_count();
-		$this->assertSame( 0, AI_Sooq_Order_Sync::failed_count( true ) );
+		$this->fail_once( $order, new WP_Error( 'sellaigo_http_500', 'x', array( 'status' => 500 ) ) );
+		SellAIGo_Order_Sync::flush_failed_count();
+		$this->assertSame( 0, SellAIGo_Order_Sync::failed_count( true ) );
 	}
 
 	/**
@@ -241,11 +241,11 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 */
 	public function test_the_count_does_not_query_on_a_cold_cache_unless_asked() {
 		$this->exhaust( $this->make_order() );
-		AI_Sooq_Order_Sync::flush_failed_count();
+		SellAIGo_Order_Sync::flush_failed_count();
 
-		$this->assertSame( 0, AI_Sooq_Order_Sync::failed_count(), 'A cold cache must not trigger the query.' );
-		$this->assertSame( 1, AI_Sooq_Order_Sync::failed_count( true ), '…but asking for it fresh must.' );
-		$this->assertSame( 1, AI_Sooq_Order_Sync::failed_count(), 'and it is cached afterwards.' );
+		$this->assertSame( 0, SellAIGo_Order_Sync::failed_count(), 'A cold cache must not trigger the query.' );
+		$this->assertSame( 1, SellAIGo_Order_Sync::failed_count( true ), '…but asking for it fresh must.' );
+		$this->assertSame( 1, SellAIGo_Order_Sync::failed_count(), 'and it is cached afterwards.' );
 	}
 
 	// ── Why they gave up ────────────────────────────────────────────────────
@@ -279,7 +279,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 			$this->exhaust( $this->make_order( 'processing', $age_hours ), 'Common', $common );
 		}
 
-		$causes = AI_Sooq_Order_Sync::failed_by_cause( true );
+		$causes = SellAIGo_Order_Sync::failed_by_cause( true );
 
 		$this->assertSame( $common, $causes[0]['code'], 'The cause with the most orders behind it must lead.' );
 		$this->assertSame( $rare, $causes[1]['code'] );
@@ -331,8 +331,8 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 
 		$causes = $this->causes_by_code();
 
-		$this->assertArrayHasKey( AI_Sooq_Order_Sync::CAUSE_NONE, $causes );
-		$this->assertSame( 1, $causes[ AI_Sooq_Order_Sync::CAUSE_NONE ]['count'] );
+		$this->assertArrayHasKey( SellAIGo_Order_Sync::CAUSE_NONE, $causes );
+		$this->assertSame( 1, $causes[ SellAIGo_Order_Sync::CAUSE_NONE ]['count'] );
 		$this->assertSame( 1, $causes[ $code ]['count'] );
 	}
 
@@ -353,11 +353,11 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$still_going = $this->make_order( 'processing', 5 );
 		$this->fail_once( $still_going, new WP_Error( $code, 'x', array( 'status' => 500 ) ) );
 
-		AI_Sooq_Order_Sync::flush_failed_count();
-		$total = array_sum( wp_list_pluck( AI_Sooq_Order_Sync::failed_by_cause( true ), 'count' ) );
+		SellAIGo_Order_Sync::flush_failed_count();
+		$total = array_sum( wp_list_pluck( SellAIGo_Order_Sync::failed_by_cause( true ), 'count' ) );
 
 		$this->assertSame( 3, $total, 'A trashed order and one still retrying are on nobody\'s screen.' );
-		$this->assertSame( AI_Sooq_Order_Sync::failed_count( true ), $total );
+		$this->assertSame( SellAIGo_Order_Sync::failed_count( true ), $total );
 	}
 
 	/**
@@ -369,11 +369,11 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 */
 	public function test_the_rollup_does_not_query_on_a_cold_cache_unless_asked() {
 		$this->exhaust( $this->make_order() );
-		AI_Sooq_Order_Sync::flush_failed_count();
+		SellAIGo_Order_Sync::flush_failed_count();
 
-		$this->assertSame( array(), AI_Sooq_Order_Sync::failed_by_cause(), 'A cold cache must not trigger the query.' );
-		$this->assertCount( 1, AI_Sooq_Order_Sync::failed_by_cause( true ), '…but asking for it fresh must.' );
-		$this->assertCount( 1, AI_Sooq_Order_Sync::failed_by_cause(), 'and it is cached afterwards.' );
+		$this->assertSame( array(), SellAIGo_Order_Sync::failed_by_cause(), 'A cold cache must not trigger the query.' );
+		$this->assertCount( 1, SellAIGo_Order_Sync::failed_by_cause( true ), '…but asking for it fresh must.' );
+		$this->assertCount( 1, SellAIGo_Order_Sync::failed_by_cause(), 'and it is cached afterwards.' );
 	}
 
 	/**
@@ -389,9 +389,9 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$this->assertSame( 1, $causes[ $code ]['count'] );
 
 		$this->exhaust( $this->make_order( 'processing', 2 ), 'Server error', $code );
-		AI_Sooq_Order_Sync::flush_failed_count();
+		SellAIGo_Order_Sync::flush_failed_count();
 
-		$this->assertSame( array(), AI_Sooq_Order_Sync::failed_by_cause(), 'The count and the rollup share one flush.' );
+		$this->assertSame( array(), SellAIGo_Order_Sync::failed_by_cause(), 'The count and the rollup share one flush.' );
 
 		$causes = $this->causes_by_code();
 		$this->assertSame( 2, $causes[ $code ]['count'] );
@@ -402,7 +402,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$order = $this->make_order();
 		$this->fail_once( $order, new WP_Error( $this->term( 'code' ), 'x', array( 'status' => 500 ) ) );
 
-		$this->assertSame( array(), AI_Sooq_Order_Sync::failed_by_cause( true ) );
+		$this->assertSame( array(), SellAIGo_Order_Sync::failed_by_cause( true ) );
 	}
 
 	// ── Narrowing the pile ──────────────────────────────────────────────────
@@ -417,7 +417,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$this->assertEqualSets( array( $a->get_id(), $b->get_id() ), $this->listed_ids( array( 'code' => $wanted ) ) );
 		$this->assertSame(
 			2,
-			AI_Sooq_Order_Sync::failed_count_matching( array( 'code' => $wanted ) ),
+			SellAIGo_Order_Sync::failed_count_matching( array( 'code' => $wanted ) ),
 			'The heading counts what the rows show, or the operator is told to retry a set they cannot see.'
 		);
 	}
@@ -430,7 +430,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 
 		$this->assertSame(
 			array( $old->get_id() ),
-			$this->listed_ids( array( 'code' => AI_Sooq_Order_Sync::CAUSE_NONE ) )
+			$this->listed_ids( array( 'code' => SellAIGo_Order_Sync::CAUSE_NONE ) )
 		);
 	}
 
@@ -504,8 +504,8 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$filters = array( 'search' => $this->term( 'nobody' ) );
 
 		$this->assertSame( array(), $this->listed_ids( $filters ) );
-		$this->assertSame( 0, AI_Sooq_Order_Sync::failed_count_matching( $filters ) );
-		$this->assertSame( 2, AI_Sooq_Order_Sync::failed_count( true ), 'and the pile itself is untouched.' );
+		$this->assertSame( 0, SellAIGo_Order_Sync::failed_count_matching( $filters ) );
+		$this->assertSame( 2, SellAIGo_Order_Sync::failed_count( true ), 'and the pile itself is untouched.' );
 	}
 
 	/**
@@ -516,7 +516,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	public function test_a_search_only_ever_reaches_orders_that_gave_up() {
 		$name  = $this->term( 'name' );
 		$still = $this->with_billing( $this->make_order( 'processing', 1 ), array( 'first' => $name ) );
-		$this->fail_once( wc_get_order( $still->get_id() ), new WP_Error( 'aisooq_http_500', 'x', array( 'status' => 500 ) ) );
+		$this->fail_once( wc_get_order( $still->get_id() ), new WP_Error( 'sellaigo_http_500', 'x', array( 'status' => 500 ) ) );
 		$given_up = $this->with_billing( $this->exhaust( $this->make_order( 'processing', 2 ) ), array( 'first' => $name ) );
 
 		$this->assertSame( array( $given_up->get_id() ), $this->listed_ids( array( 'search' => $name ) ) );
@@ -531,14 +531,14 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 */
 	public function test_a_retry_does_not_reset_the_attempt_count() {
 		$order = $this->exhaust( $this->make_order() );
-		$this->assertSame( AI_Sooq_Order_Sync::MAX_ATTEMPTS, (int) $order->get_meta( AISOOQ_META_ATTEMPTS ) );
+		$this->assertSame( SellAIGo_Order_Sync::MAX_ATTEMPTS, (int) $order->get_meta( SELLAIGO_META_ATTEMPTS ) );
 
 		$this->sync->retry( $order->get_id() );
 
 		$fresh = wc_get_order( $order->get_id() );
 		$this->assertSame(
-			AI_Sooq_Order_Sync::MAX_ATTEMPTS,
-			(int) $fresh->get_meta( AISOOQ_META_ATTEMPTS ),
+			SellAIGo_Order_Sync::MAX_ATTEMPTS,
+			(int) $fresh->get_meta( SELLAIGO_META_ATTEMPTS ),
 			'A retry must leave the order visible until it actually succeeds.'
 		);
 	}
@@ -550,27 +550,27 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 */
 	public function test_a_retry_does_not_re_arm_the_rate_limit_ceiling() {
 		$order = $this->exhaust( $this->make_order() );
-		$order->update_meta_data( AISOOQ_META_RATE_DEFERRALS, AI_Sooq_Order_Sync::MAX_RATE_DEFERRALS );
+		$order->update_meta_data( SELLAIGO_META_RATE_DEFERRALS, SellAIGo_Order_Sync::MAX_RATE_DEFERRALS );
 		$order->save();
 
 		$this->sync->retry( $order->get_id() );
 
 		$fresh = wc_get_order( $order->get_id() );
 		$this->assertSame(
-			AI_Sooq_Order_Sync::MAX_RATE_DEFERRALS,
-			(int) $fresh->get_meta( AISOOQ_META_RATE_DEFERRALS )
+			SellAIGo_Order_Sync::MAX_RATE_DEFERRALS,
+			(int) $fresh->get_meta( SELLAIGO_META_RATE_DEFERRALS )
 		);
 	}
 
 	/** Without clearing the hash, push_order() would decide nothing changed. */
 	public function test_a_retry_clears_the_unchanged_hash() {
 		$order = $this->exhaust( $this->make_order() );
-		$order->update_meta_data( AISOOQ_META_HASH, 'stale-hash' );
+		$order->update_meta_data( SELLAIGO_META_HASH, 'stale-hash' );
 		$order->save();
 
 		$this->sync->retry( $order->get_id() );
 
-		$this->assertSame( '', (string) wc_get_order( $order->get_id() )->get_meta( AISOOQ_META_HASH ) );
+		$this->assertSame( '', (string) wc_get_order( $order->get_id() )->get_meta( SELLAIGO_META_HASH ) );
 	}
 
 	public function test_an_order_in_an_unselected_status_reports_why_it_cannot_retry() {
@@ -654,8 +654,8 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$this->sync->retry_orders( array( $order->get_id() ) );
 
 		$this->assertSame(
-			AI_Sooq_Order_Sync::MAX_ATTEMPTS,
-			(int) wc_get_order( $order->get_id() )->get_meta( AISOOQ_META_ATTEMPTS ),
+			SellAIGo_Order_Sync::MAX_ATTEMPTS,
+			(int) wc_get_order( $order->get_id() )->get_meta( SELLAIGO_META_ATTEMPTS ),
 			'A bulk retry must leave every order visible until it actually succeeds.'
 		);
 	}
@@ -667,14 +667,14 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 */
 	public function test_retrying_a_selection_does_not_re_arm_the_rate_limit_ceiling() {
 		$order = $this->exhaust( $this->make_order() );
-		$order->update_meta_data( AISOOQ_META_RATE_DEFERRALS, AI_Sooq_Order_Sync::MAX_RATE_DEFERRALS );
+		$order->update_meta_data( SELLAIGO_META_RATE_DEFERRALS, SellAIGo_Order_Sync::MAX_RATE_DEFERRALS );
 		$order->save();
 
 		$this->sync->retry_orders( array( $order->get_id() ) );
 
 		$this->assertSame(
-			AI_Sooq_Order_Sync::MAX_RATE_DEFERRALS,
-			(int) wc_get_order( $order->get_id() )->get_meta( AISOOQ_META_RATE_DEFERRALS )
+			SellAIGo_Order_Sync::MAX_RATE_DEFERRALS,
+			(int) wc_get_order( $order->get_id() )->get_meta( SELLAIGO_META_RATE_DEFERRALS )
 		);
 	}
 
@@ -707,22 +707,22 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 		$this->sync->retry_by_cause( $code );
 
 		$this->assertSame(
-			AI_Sooq_Order_Sync::MAX_ATTEMPTS,
-			(int) wc_get_order( $order->get_id() )->get_meta( AISOOQ_META_ATTEMPTS )
+			SellAIGo_Order_Sync::MAX_ATTEMPTS,
+			(int) wc_get_order( $order->get_id() )->get_meta( SELLAIGO_META_ATTEMPTS )
 		);
 	}
 
 	public function test_retrying_a_cause_does_not_re_arm_the_rate_limit_ceiling() {
 		$code  = $this->term( 'code' );
 		$order = $this->exhaust( $this->make_order( 'processing', 1 ), 'Rate limited', $code );
-		$order->update_meta_data( AISOOQ_META_RATE_DEFERRALS, AI_Sooq_Order_Sync::MAX_RATE_DEFERRALS );
+		$order->update_meta_data( SELLAIGO_META_RATE_DEFERRALS, SellAIGo_Order_Sync::MAX_RATE_DEFERRALS );
 		$order->save();
 
 		$this->sync->retry_by_cause( $code );
 
 		$this->assertSame(
-			AI_Sooq_Order_Sync::MAX_RATE_DEFERRALS,
-			(int) wc_get_order( $order->get_id() )->get_meta( AISOOQ_META_RATE_DEFERRALS )
+			SellAIGo_Order_Sync::MAX_RATE_DEFERRALS,
+			(int) wc_get_order( $order->get_id() )->get_meta( SELLAIGO_META_RATE_DEFERRALS )
 		);
 	}
 
@@ -751,7 +751,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 * not reach comes back so the caller can send it again.
 	 */
 	public function test_a_selection_larger_than_the_ceiling_hands_back_the_rest() {
-		$ceiling = AI_Sooq_Order_Sync::MAX_BULK_RETRY;
+		$ceiling = SellAIGo_Order_Sync::MAX_BULK_RETRY;
 		// Ids that resolve to nothing: this is about the bound, and building a
 		// ceiling's worth of real orders to prove it costs seconds per run.
 		$ids = range( 900001, 900001 + $ceiling + 4 );
@@ -787,7 +787,7 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 
 		$this->assertSame(
 			array(),
-			AI_Sooq_Order_Sync::failed_by_cause(),
+			SellAIGo_Order_Sync::failed_by_cause(),
 			'The rail must be rebuilt after a retry, not served from before it.'
 		);
 	}
@@ -796,9 +796,9 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 
 	/** The dashboard tile and the screen must describe the same set. */
 	public function test_the_count_and_the_list_use_one_query_shape() {
-		$args = AI_Sooq_Order_Sync::failed_query_args();
-		$this->assertSame( AISOOQ_META_ATTEMPTS, $args['meta_key'] );
-		$this->assertSame( AI_Sooq_Order_Sync::MAX_ATTEMPTS, $args['meta_value'] );
+		$args = SellAIGo_Order_Sync::failed_query_args();
+		$this->assertSame( SELLAIGO_META_ATTEMPTS, $args['meta_key'] );
+		$this->assertSame( SellAIGo_Order_Sync::MAX_ATTEMPTS, $args['meta_value'] );
 		$this->assertSame( '>=', $args['meta_compare'] );
 		$this->assertSame( 'NUMERIC', $args['meta_type'] );
 	}
@@ -809,10 +809,10 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 * orders that never failed under a heading that says they did.
 	 */
 	public function test_a_filtered_query_keeps_the_shared_shape() {
-		$args = AI_Sooq_Order_Sync::failed_query_args( array(), array( 'code' => $this->term( 'code' ) ) );
+		$args = SellAIGo_Order_Sync::failed_query_args( array(), array( 'code' => $this->term( 'code' ) ) );
 
-		$this->assertSame( AISOOQ_META_ATTEMPTS, $args['meta_key'] );
-		$this->assertSame( AI_Sooq_Order_Sync::MAX_ATTEMPTS, $args['meta_value'] );
+		$this->assertSame( SELLAIGO_META_ATTEMPTS, $args['meta_key'] );
+		$this->assertSame( SellAIGo_Order_Sync::MAX_ATTEMPTS, $args['meta_value'] );
 		$this->assertSame( '>=', $args['meta_compare'] );
 		$this->assertSame( 'NUMERIC', $args['meta_type'] );
 	}
@@ -824,14 +824,14 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 	 * them silently becomes the other.
 	 */
 	public function test_an_unfiltered_query_constrains_nothing() {
-		$this->assertArrayNotHasKey( 'post__in', AI_Sooq_Order_Sync::failed_query_args() );
+		$this->assertArrayNotHasKey( 'post__in', SellAIGo_Order_Sync::failed_query_args() );
 	}
 
 	// ── Success forgets the failure ─────────────────────────────────────────
 
 	public function test_a_successful_push_clears_the_recorded_reason() {
 		$order = $this->exhaust( $this->make_order() );
-		$this->assertNotSame( '', (string) $order->get_meta( AISOOQ_META_ERROR ) );
+		$this->assertNotSame( '', (string) $order->get_meta( SELLAIGO_META_ERROR ) );
 
 		add_filter( 'pre_http_request', function () {
 			return array(
@@ -842,13 +842,13 @@ class Test_Failed_Orders extends WP_UnitTestCase {
 				'filename' => null,
 			);
 		} );
-		set_transient( AISOOQ_TOKEN_TRANSIENT, 'test-token', HOUR_IN_SECONDS );
+		set_transient( SELLAIGO_TOKEN_TRANSIENT, 'test-token', HOUR_IN_SECONDS );
 
 		$this->sync->sync_one( $order->get_id() );
 
 		$fresh = wc_get_order( $order->get_id() );
-		$this->assertSame( '', (string) $fresh->get_meta( AISOOQ_META_ERROR ) );
-		$this->assertSame( '', (string) $fresh->get_meta( AISOOQ_META_ERROR_CODE ) );
-		$this->assertSame( '', (string) $fresh->get_meta( AISOOQ_META_ATTEMPTS ) );
+		$this->assertSame( '', (string) $fresh->get_meta( SELLAIGO_META_ERROR ) );
+		$this->assertSame( '', (string) $fresh->get_meta( SELLAIGO_META_ERROR_CODE ) );
+		$this->assertSame( '', (string) $fresh->get_meta( SELLAIGO_META_ATTEMPTS ) );
 	}
 }

@@ -9,12 +9,12 @@
  * test here is "every setting still has an input", derived from defaults()
  * rather than from a list someone has to remember to update.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Settings_Page extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Settings */
+	/** @var SellAIGo_Settings */
 	private $settings;
 
 	/**
@@ -38,14 +38,14 @@ class Test_Settings_Page extends WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		update_option( AISOOQ_OPTION, array(
+		update_option( SELLAIGO_OPTION, array(
 			'active'        => 1,
 			'api_base'      => 'https://api.example.test',
 			'sid'           => 'store1',
 			'client_id'     => 'cid',
 			'client_secret' => 'csecret',
 		) );
-		$this->settings = new AI_Sooq_Settings();
+		$this->settings = new SellAIGo_Settings();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 	}
 
@@ -70,7 +70,7 @@ class Test_Settings_Page extends WP_UnitTestCase {
 				continue;
 			}
 			// order_statuses posts as an array.
-			$needles = array( 'aisooq[' . $key . ']', 'aisooq[' . $key . '][]' );
+			$needles = array( 'sellaigo[' . $key . ']', 'sellaigo[' . $key . '][]' );
 			$found   = false;
 			foreach ( $needles as $n ) {
 				if ( false !== strpos( $html, 'name="' . $n . '"' ) ) {
@@ -93,20 +93,20 @@ class Test_Settings_Page extends WP_UnitTestCase {
 	public function test_the_secret_field_is_never_prefilled_with_the_secret() {
 		$html = $this->render();
 		$this->assertStringNotContainsString( 'csecret', $html, 'The stored client secret must not be echoed into the page source.' );
-		$this->assertStringContainsString( 'name="aisooq[client_secret]"', $html );
+		$this->assertStringContainsString( 'name="sellaigo[client_secret]"', $html );
 	}
 
 	// ── The tab layout ──────────────────────────────────────────────────────
 
 	public function test_every_section_renders_a_tab_and_a_panel() {
 		$html = $this->render();
-		$secs = new ReflectionMethod( 'AI_Sooq_Settings', 'sections' );
+		$secs = new ReflectionMethod( 'SellAIGo_Settings', 'sections' );
 		$secs->setAccessible( true );
 
 		foreach ( array_keys( $secs->invoke( $this->settings ) ) as $key ) {
-			$this->assertStringContainsString( 'id="aisooq-tab-' . $key . '"', $html, "Missing tab: {$key}" );
-			$this->assertStringContainsString( 'id="aisooq-panel-' . $key . '"', $html, "Missing panel: {$key}" );
-			$this->assertStringContainsString( 'aria-controls="aisooq-panel-' . $key . '"', $html, "Tab {$key} is not wired to its panel." );
+			$this->assertStringContainsString( 'id="sellaigo-tab-' . $key . '"', $html, "Missing tab: {$key}" );
+			$this->assertStringContainsString( 'id="sellaigo-panel-' . $key . '"', $html, "Missing panel: {$key}" );
+			$this->assertStringContainsString( 'aria-controls="sellaigo-panel-' . $key . '"', $html, "Tab {$key} is not wired to its panel." );
 		}
 	}
 
@@ -117,15 +117,15 @@ class Test_Settings_Page extends WP_UnitTestCase {
 		$html = $this->render();
 		$this->assertSame(
 			0,
-			preg_match_all( '/<section class="aisooq-panel[^>]*\bhidden\b/', $html ),
+			preg_match_all( '/<section class="sellaigo-panel[^>]*\bhidden\b/', $html ),
 			'Panels must be hidden by the script, never by the server.'
 		);
 	}
 
 	public function test_the_form_carries_one_nonce_and_one_save_button() {
 		$html = $this->render();
-		$this->assertSame( 1, substr_count( $html, 'name="aisooq_save"' ), 'Two submit buttons would double-post the form.' );
-		$this->assertStringContainsString( 'id="aisooq-settings-form"', $html );
+		$this->assertSame( 1, substr_count( $html, 'name="sellaigo_save"' ), 'Two submit buttons would double-post the form.' );
+		$this->assertStringContainsString( 'id="sellaigo-settings-form"', $html );
 		$this->assertStringContainsString( '_wpnonce', $html );
 	}
 
@@ -135,7 +135,7 @@ class Test_Settings_Page extends WP_UnitTestCase {
 		$html  = $this->render();
 		$panel = $this->panel( $html, 'fraud' );
 
-		$this->assertStringContainsString( 'name="aisooq[auto_courier_check]"', $panel, 'Courier auto-check belongs with the other courier settings.' );
+		$this->assertStringContainsString( 'name="sellaigo[auto_courier_check]"', $panel, 'Courier auto-check belongs with the other courier settings.' );
 		$this->assertStringContainsString( 'billed lookup', $panel, 'A setting that spends money must say so where it is switched on.' );
 	}
 
@@ -151,7 +151,7 @@ class Test_Settings_Page extends WP_UnitTestCase {
 	/** @dataProvider placements */
 	public function test_a_setting_lives_in_the_section_an_operator_would_look_in( $section, $field ) {
 		$this->assertStringContainsString(
-			'name="aisooq[' . $field . ']"',
+			'name="sellaigo[' . $field . ']"',
 			$this->panel( $this->render(), $section ),
 			"{$field} is not on the {$section} panel."
 		);
@@ -175,9 +175,9 @@ class Test_Settings_Page extends WP_UnitTestCase {
 
 	/** Slice one panel out of the page so a placement assertion means something. */
 	private function panel( $html, $key ) {
-		$start = strpos( $html, 'id="aisooq-panel-' . $key . '"' );
+		$start = strpos( $html, 'id="sellaigo-panel-' . $key . '"' );
 		$this->assertNotFalse( $start, "No panel: {$key}" );
-		$end = strpos( $html, '<section class="aisooq-panel', $start + 1 );
+		$end = strpos( $html, '<section class="sellaigo-panel', $start + 1 );
 		return false === $end ? substr( $html, $start ) : substr( $html, $start, $end - $start );
 	}
 }

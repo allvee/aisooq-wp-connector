@@ -8,22 +8,22 @@
  * code comes from — that URL is rebuilt from hard-coded parts. A tampered
  * manifest must at worst point at a different genuine release of this plugin.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Self_Update extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Updater */
+	/** @var SellAIGo_Updater */
 	private $updater;
 
 	public function set_up() {
 		parent::set_up();
-		$this->updater = AI_Sooq_Updater::instance();
+		$this->updater = SellAIGo_Updater::instance();
 		$this->updater->forget();
-		update_option( AISOOQ_OPTION, array( 'enable_updates' => 1 ) );
+		update_option( SELLAIGO_OPTION, array( 'enable_updates' => 1 ) );
 		// manifest() will not reach out on a front-end request; these tests are
 		// not admin requests, so open the gate explicitly.
-		add_filter( 'aisooq_update_may_fetch', '__return_true' );
+		add_filter( 'sellaigo_update_may_fetch', '__return_true' );
 		// …and then make sure nothing actually leaves the machine. Every test
 		// here stubs what it needs; anything unstubbed must fail loudly rather
 		// than quietly asking GitHub what the latest release is, which would
@@ -42,12 +42,12 @@ class Test_Self_Update extends WP_UnitTestCase {
 		if ( false !== $pre ) {
 			return $pre;
 		}
-		return new WP_Error( 'aisooq_test_no_network', 'Unstubbed HTTP request in a unit test: ' . $url );
+		return new WP_Error( 'sellaigo_test_no_network', 'Unstubbed HTTP request in a unit test: ' . $url );
 	}
 
 	public function tear_down() {
 		remove_filter( 'pre_http_request', array( $this, 'block_unstubbed_http' ), 99 );
-		remove_filter( 'aisooq_update_may_fetch', '__return_true' );
+		remove_filter( 'sellaigo_update_may_fetch', '__return_true' );
 		$this->updater->forget();
 		parent::tear_down();
 	}
@@ -92,11 +92,16 @@ class Test_Self_Update extends WP_UnitTestCase {
 	 * an update and overwrite it.
 	 */
 	public function test_the_plugin_declares_an_update_uri() {
-		$main = (string) file_get_contents( AISOOQ_DIR . 'aisooq-connector.php' );
-		$this->assertMatchesRegularExpression(
-			'/^\s*\*\s*Update URI:\s*https:\/\/github\.com\/allvee\/aisooq-wp-connector\s*$/m',
-			$main,
-			'The Update URI header is what stops wordpress.org answering for this slug.'
+		$build = (string) file_get_contents( SELLAIGO_DIR . 'bin/build-zip.sh' );
+		$this->assertStringContainsString(
+			'Update URI:           https://github.com/allvee/aisooq-wp-connector',
+			$build,
+			'The Update URI header is what stops wordpress.org answering for the GitHub copy.'
+		);
+		$this->assertStringNotContainsString(
+			'Update URI',
+			(string) file_get_contents( SELLAIGO_DIR . 'sellaigo-for-woocommerce.php' ),
+			'WordPress.org refuses a plugin that names another update server.'
 		);
 	}
 
@@ -116,20 +121,20 @@ class Test_Self_Update extends WP_UnitTestCase {
 
 	public function test_the_offer_pins_the_supported_floors() {
 		$this->stub_release( $this->good_release( '9.9.9' ) );
-		$offer = $this->updater->update( false, array(), AISOOQ_BASENAME );
+		$offer = $this->updater->update( false, array(), SELLAIGO_BASENAME );
 
 		$this->assertIsArray( $offer );
 		// Omitting these lets WP_Automatic_Updater treat the release as
 		// compatible with any PHP, so a future version that raises the floor
 		// could install itself on an old one and fatal the store.
 		$this->assertSame( '7.4', $offer['requires_php'] );
-		$this->assertSame( '5.8', $offer['requires'] );
+		$this->assertSame( '6.2', $offer['requires'] );
 		$this->assertSame( '9.9.9', $offer['new_version'] );
 	}
 
 	public function test_an_older_or_equal_release_is_not_offered() {
 		$this->stub_release( $this->good_release( '0.0.1' ) );
-		$this->assertFalse( $this->updater->update( false, array(), AISOOQ_BASENAME ) );
+		$this->assertFalse( $this->updater->update( false, array(), SELLAIGO_BASENAME ) );
 	}
 
 	public function test_another_plugin_is_left_alone() {
@@ -185,7 +190,7 @@ class Test_Self_Update extends WP_UnitTestCase {
 		$this->stub_release( array(), 500 );
 		$this->assertFalse( $this->updater->manifest( true ) );
 		// Silence means core sees no update at all — not a broken offer.
-		$this->assertFalse( $this->updater->update( false, array(), AISOOQ_BASENAME ) );
+		$this->assertFalse( $this->updater->update( false, array(), SELLAIGO_BASENAME ) );
 	}
 
 	// ── The transient guard ─────────────────────────────────────────────────
@@ -197,51 +202,51 @@ class Test_Self_Update extends WP_UnitTestCase {
 	public function test_an_offer_from_a_foreign_host_is_stripped_from_the_transient() {
 		$t = (object) array(
 			'response' => array(
-				AISOOQ_BASENAME => (object) array(
+				SELLAIGO_BASENAME => (object) array(
 					'new_version' => '9.9.9',
 					'package'     => 'https://evil.example/payload.zip',
 				),
 			),
 		);
 		$out = $this->updater->guard( $t );
-		$this->assertArrayNotHasKey( AISOOQ_BASENAME, $out->response );
+		$this->assertArrayNotHasKey( SELLAIGO_BASENAME, $out->response );
 	}
 
 	public function test_a_github_offer_survives_the_guard() {
 		$t = (object) array(
 			'response' => array(
-				AISOOQ_BASENAME => (object) array(
+				SELLAIGO_BASENAME => (object) array(
 					'new_version' => '9.9.9',
 					'package'     => 'https://github.com/allvee/aisooq-wp-connector/releases/download/v9.9.9/aisooq-connector-9.9.9.zip',
 				),
 			),
 		);
 		$out = $this->updater->guard( $t );
-		$this->assertArrayHasKey( AISOOQ_BASENAME, $out->response );
+		$this->assertArrayHasKey( SELLAIGO_BASENAME, $out->response );
 	}
 
 	public function test_a_plain_http_package_is_stripped() {
 		$t = (object) array(
 			'response' => array(
-				AISOOQ_BASENAME => (object) array( 'package' => 'http://github.com/allvee/x.zip' ),
+				SELLAIGO_BASENAME => (object) array( 'package' => 'http://github.com/allvee/x.zip' ),
 			),
 		);
-		$this->assertArrayNotHasKey( AISOOQ_BASENAME, $this->updater->guard( $t )->response );
+		$this->assertArrayNotHasKey( SELLAIGO_BASENAME, $this->updater->guard( $t )->response );
 	}
 
 	// ── Switched off ────────────────────────────────────────────────────────
 
 	public function test_turning_updates_off_stops_the_offer() {
-		update_option( AISOOQ_OPTION, array( 'enable_updates' => 0 ) );
+		update_option( SELLAIGO_OPTION, array( 'enable_updates' => 0 ) );
 		$this->stub_release( $this->good_release( '9.9.9' ) );
-		$this->assertFalse( $this->updater->update( false, array(), AISOOQ_BASENAME ) );
+		$this->assertFalse( $this->updater->update( false, array(), SELLAIGO_BASENAME ) );
 	}
 
 	/** A store that has never seen this setting still gets updates. */
 	public function test_updates_are_on_by_default() {
-		delete_option( AISOOQ_OPTION );
+		delete_option( SELLAIGO_OPTION );
 		$this->stub_release( $this->good_release( '9.9.9' ) );
-		$this->assertIsArray( $this->updater->update( false, array(), AISOOQ_BASENAME ) );
+		$this->assertIsArray( $this->updater->update( false, array(), SELLAIGO_BASENAME ) );
 	}
 
 	// ── The details modal ───────────────────────────────────────────────────
@@ -262,7 +267,7 @@ class Test_Self_Update extends WP_UnitTestCase {
 
 		$this->assertIsObject( $info );
 		$this->assertSame( 'aisooq-connector', $info->slug );
-		$this->assertSame( AISOOQ_VERSION, $info->version );
+		$this->assertSame( SELLAIGO_VERSION, $info->version );
 		$this->assertTrue( $info->external );
 	}
 

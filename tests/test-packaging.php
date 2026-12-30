@@ -12,7 +12,7 @@
  * working tree, so it can prove a file is committed but never that it reached
  * the package.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Packaging extends WP_UnitTestCase {
@@ -20,19 +20,19 @@ class Test_Packaging extends WP_UnitTestCase {
 	/** Courier logos are the carriers' trademarks — see NOTICE.md. */
 	public function test_no_courier_artwork_is_bundled() {
 		$this->assertFalse(
-			is_dir( AISOOQ_DIR . 'assets/img/couriers' ),
-			'Courier artwork must not be bundled: the logos are the carriers\' trademarks, and shipping them in a GPL zip puts a redistribution question on every store. Couriers render as a monogram instead — see AI_Sooq_Order_Courier::COURIER_BRAND.'
+			is_dir( SELLAIGO_DIR . 'assets/img/couriers' ),
+			'Courier artwork must not be bundled: the logos are the carriers\' trademarks, and shipping them in a GPL zip puts a redistribution question on every store. Couriers render as a monogram instead — see SellAIGo_Order_Courier::COURIER_BRAND.'
 		);
 		$this->assertSame(
 			array(),
-			glob( AISOOQ_DIR . 'assets/img/couriers/*' ) ?: array()
+			glob( SELLAIGO_DIR . 'assets/img/couriers/*' ) ?: array()
 		);
 	}
 
 	/** The plugin's own marks stay — they are ours. */
 	public function test_the_plugins_own_artwork_is_still_there() {
 		foreach ( array( 'logo-horizontal.svg', 'logo-reversed.svg', 'symbol.svg', 'icon-512.png' ) as $file ) {
-			$this->assertFileExists( AISOOQ_DIR . 'assets/img/' . $file );
+			$this->assertFileExists( SELLAIGO_DIR . 'assets/img/' . $file );
 		}
 	}
 
@@ -41,10 +41,10 @@ class Test_Packaging extends WP_UnitTestCase {
 	 * the distribution.
 	 */
 	public function test_the_licence_and_notices_are_present() {
-		$this->assertFileExists( AISOOQ_DIR . 'LICENSE' );
-		$this->assertFileExists( AISOOQ_DIR . 'NOTICE.md' );
+		$this->assertFileExists( SELLAIGO_DIR . 'LICENSE' );
+		$this->assertFileExists( SELLAIGO_DIR . 'NOTICE.md' );
 
-		$licence = (string) file_get_contents( AISOOQ_DIR . 'LICENSE' );
+		$licence = (string) file_get_contents( SELLAIGO_DIR . 'LICENSE' );
 		$this->assertStringContainsString( 'GNU GENERAL PUBLIC LICENSE', $licence );
 		$this->assertStringContainsString( 'Version 2, June 1991', $licence );
 	}
@@ -55,15 +55,15 @@ class Test_Packaging extends WP_UnitTestCase {
 	 * catches it at the commit that introduces it rather than at release.
 	 */
 	public function test_every_version_spot_agrees() {
-		$main = (string) file_get_contents( AISOOQ_DIR . 'aisooq-connector.php' );
+		$main = (string) file_get_contents( SELLAIGO_DIR . 'sellaigo-for-woocommerce.php' );
 
 		preg_match( '/^\s*\*\s*Version:\s*(.+)$/m', $main, $header );
 		$this->assertNotEmpty( $header, 'The plugin header must declare a Version.' );
 		$header_version = trim( $header[1] );
 
-		$this->assertSame( $header_version, AISOOQ_VERSION, 'AISOOQ_VERSION must match the plugin header.' );
+		$this->assertSame( $header_version, SELLAIGO_VERSION, 'SELLAIGO_VERSION must match the plugin header.' );
 
-		$readme = (string) file_get_contents( AISOOQ_DIR . 'readme.txt' );
+		$readme = (string) file_get_contents( SELLAIGO_DIR . 'readme.txt' );
 		preg_match( '/^Stable tag:\s*(.+)$/m', $readme, $stable );
 		$this->assertNotEmpty( $stable, 'readme.txt must declare a Stable tag.' );
 		$this->assertSame( $header_version, trim( $stable[1] ), 'readme.txt Stable tag must match the plugin header.' );
@@ -76,13 +76,13 @@ class Test_Packaging extends WP_UnitTestCase {
 	 * is reachable by URL and its capability check works — but it never appears
 	 * in the menu. So the screen tests fine, the code looks right, and the only
 	 * symptom is that nobody can find it. Two screens shipped that way: the
-	 * top-level slug is `aisooq-connector` and they declared `aisooq`.
+	 * top-level slug is `sellaigo-for-woocommerce` and they declared `sellaigo`.
 	 */
 	public function test_every_screen_hangs_off_the_real_menu() {
-		foreach ( array( 'AI_Sooq_Blocklist_Admin', 'AI_Sooq_Failed_Admin', 'AI_Sooq_Abandoned_Admin' ) as $class ) {
+		foreach ( array( 'SellAIGo_Blocklist_Admin', 'SellAIGo_Failed_Admin', 'SellAIGo_Abandoned_Admin' ) as $class ) {
 			$this->assertTrue( class_exists( $class ), "{$class} should be loaded." );
 			$this->assertSame(
-				AI_Sooq_Settings::PAGE_SLUG,
+				SellAIGo_Settings::PAGE_SLUG,
 				constant( $class . '::PARENT_SLUG' ),
 				"{$class}::PARENT_SLUG must be the settings page's slug, or its menu entry silently never renders."
 			);
@@ -92,10 +92,10 @@ class Test_Packaging extends WP_UnitTestCase {
 	/** Each screen needs its own slug, or one shadows another. */
 	public function test_every_screen_has_a_distinct_slug() {
 		$slugs = array(
-			AI_Sooq_Settings::PAGE_SLUG,
-			AI_Sooq_Blocklist_Admin::PAGE_SLUG,
-			AI_Sooq_Failed_Admin::PAGE_SLUG,
-			AI_Sooq_Abandoned_Admin::PAGE_SLUG,
+			SellAIGo_Settings::PAGE_SLUG,
+			SellAIGo_Blocklist_Admin::PAGE_SLUG,
+			SellAIGo_Failed_Admin::PAGE_SLUG,
+			SellAIGo_Abandoned_Admin::PAGE_SLUG,
 		);
 		$this->assertSame( $slugs, array_unique( $slugs ) );
 	}
@@ -103,17 +103,17 @@ class Test_Packaging extends WP_UnitTestCase {
 	/**
 	 * A hook the documentation names but the code does not fire is worse than
 	 * no documentation: it silently does nothing for whoever wrote against it.
-	 * README documented `aisooq_connector_order_payload`, which never existed.
+	 * README documented `sellaigo_connector_order_payload`, which never existed.
 	 */
 	public function test_every_filter_the_readme_documents_actually_exists() {
-		$readme = (string) file_get_contents( AISOOQ_DIR . 'README.md' );
+		$readme = (string) file_get_contents( SELLAIGO_DIR . 'README.md' );
 
 		$source = '';
-		foreach ( (array) glob( AISOOQ_DIR . 'includes/*.php' ) as $file ) {
+		foreach ( (array) glob( SELLAIGO_DIR . 'includes/*.php' ) as $file ) {
 			$source .= (string) file_get_contents( $file );
 		}
 
-		preg_match_all( '/`(aisooq_[a-z0-9_]+)`/', $readme, $m );
+		preg_match_all( '/`(sellaigo_[a-z0-9_]+)`/', $readme, $m );
 		$documented = array_unique( $m[1] );
 		$this->assertNotEmpty( $documented, 'precondition: the README documents at least one hook' );
 

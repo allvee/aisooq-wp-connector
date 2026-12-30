@@ -10,16 +10,16 @@
  * Driven through `screen_classic()`, the hook WooCommerce actually calls, so
  * these test the behaviour a shopper meets rather than a private helper.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Fraud_Duplicate extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Fraud */
+	/** @var SellAIGo_Fraud */
 	private $fraud;
 
 	private function configure( array $overrides = array() ) {
-		update_option( AISOOQ_OPTION, array_merge( array(
+		update_option( SELLAIGO_OPTION, array_merge( array(
 			'active'                 => 1,
 			'api_base'               => 'https://api.example.test',
 			'sid'                    => 'store1',
@@ -33,9 +33,9 @@ class Test_Fraud_Duplicate extends WP_UnitTestCase {
 			'dup_order_window_hours' => 24,
 		), $overrides ) );
 
-		$settings    = new AI_Sooq_Settings();
-		$logger      = new AI_Sooq_Logger( $settings );
-		$this->fraud = new AI_Sooq_Fraud( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$settings    = new SellAIGo_Settings();
+		$logger      = new SellAIGo_Logger( $settings );
+		$this->fraud = new SellAIGo_Fraud( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 	}
 
 	/**
@@ -78,11 +78,11 @@ class Test_Fraud_Duplicate extends WP_UnitTestCase {
 	}
 
 	private function assertBlocked( WP_Error $errors, $message = '' ) {
-		$this->assertContains( 'aisooq_duplicate', $errors->get_error_codes(), $message ?: 'expected a duplicate block' );
+		$this->assertContains( 'sellaigo_duplicate', $errors->get_error_codes(), $message ?: 'expected a duplicate block' );
 	}
 
 	private function assertAllowed( WP_Error $errors, $message = '' ) {
-		$this->assertNotContains( 'aisooq_duplicate', $errors->get_error_codes(), $message ?: 'expected the checkout to pass' );
+		$this->assertNotContains( 'sellaigo_duplicate', $errors->get_error_codes(), $message ?: 'expected the checkout to pass' );
 	}
 
 	public function set_up() {
@@ -179,7 +179,7 @@ class Test_Fraud_Duplicate extends WP_UnitTestCase {
 		$this->make_order( '01711000000', '', 1 );
 		$errors = $this->screen( '01711000000' );
 		$this->assertBlocked( $errors );
-		$this->assertSame( 'Already ordered — wait 6 hours.', $errors->get_error_message( 'aisooq_duplicate' ) );
+		$this->assertSame( 'Already ordered — wait 6 hours.', $errors->get_error_message( 'sellaigo_duplicate' ) );
 	}
 
 	/**

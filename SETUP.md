@@ -33,7 +33,7 @@ Copy three things:
 
 ## 2. Install the plugin (on WooCommerce)
 
-Upload `aisooq-connector.zip` under *Plugins → Add New → Upload Plugin* and
+Upload `sellaigo-for-woocommerce.zip` under *Plugins → Add New → Upload Plugin* and
 activate it. (WooCommerce must be active.)
 
 ## 3. Configure
@@ -61,7 +61,7 @@ Then:
 
 ## 5. Show platform content (optional)
 
-The `[aisooq_content]` and `[aisooq_content_list]` shortcodes read public content
+The `[sellaigo_content]` and `[sellaigo_content_list]` shortcodes read public content
 from the storefront API. They need the Store SID and the API address, not the
 OAuth app.
 
@@ -87,7 +87,7 @@ URL** and leave **Storefront API base URL** blank.
   handle it.
 - Fraud screening **fails open**: if the platform is unreachable, checkout
   proceeds so sales aren't blocked.
-- Logs: *WooCommerce → Status → Logs*, source `aisooq-connector` (enable
+- Logs: *WooCommerce → Status → Logs*, source `sellaigo-for-woocommerce` (enable
   **Debug logging** in settings for verbose output).
 
 See [README.md](./README.md) for the full architecture and endpoint reference.

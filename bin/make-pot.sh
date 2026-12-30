@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Regenerate languages/aisooq-connector.pot — the template translators work from.
+# Regenerate languages/sellaigo-for-woocommerce.pot — the template translators work from.
 #
 # Run this whenever you add, change or delete a translatable string:
 #
@@ -26,8 +26,8 @@ cd "$ROOT"
 # `--exclude` MERGES with wp-cli's built-in list (node_modules, vendor, tests,
 # .*, *.min.js are already excluded), so only dist and bin need naming here.
 ARGS=(
-	i18n make-pot . languages/aisooq-connector.pot
-	--slug=aisooq-connector
+	i18n make-pot . languages/sellaigo-for-woocommerce.pot
+	--slug=sellaigo-for-woocommerce
 	--exclude=dist,bin
 	--no-location
 	'--headers={"Report-Msgid-Bugs-To":"https://github.com/allvee/aisooq-wp-connector/issues","Language-Team":"SellAIGo <https://github.com/allvee/aisooq-wp-connector>","POT-Creation-Date":"","X-Generator":""}'
@@ -46,4 +46,4 @@ else
 	exit 1
 fi
 
-echo "regenerated: languages/aisooq-connector.pot ($(grep -c '^msgid "' languages/aisooq-connector.pot || true) strings)"
+echo "regenerated: languages/sellaigo-for-woocommerce.pot ($(grep -c '^msgid "' languages/sellaigo-for-woocommerce.pot || true) strings)"

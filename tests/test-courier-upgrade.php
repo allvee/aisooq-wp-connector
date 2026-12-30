@@ -8,13 +8,13 @@
  * their captured carts on update — the worst possible outcome for a change
  * whose whole point is not losing data.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Courier_Upgrade extends WP_UnitTestCase {
 
 	private function table() {
-		return AI_Sooq_Abandoned_Sync::table_name();
+		return SellAIGo_Abandoned_Sync::table_name();
 	}
 
 	private function columns() {
@@ -88,7 +88,7 @@ class Test_Courier_Upgrade extends WP_UnitTestCase {
 	public function test_upgrade_adds_the_courier_columns() {
 		$this->make_legacy_table();
 
-		AI_Sooq_Install::create_table();
+		SellAIGo_Install::create_table();
 
 		$cols = $this->columns();
 		foreach ( array( 'courier_ratio', 'courier_parcels', 'courier_json', 'courier_checked_at' ) as $c ) {
@@ -100,7 +100,7 @@ class Test_Courier_Upgrade extends WP_UnitTestCase {
 		$this->make_legacy_table();
 		$key = $this->seed_legacy_cart();
 
-		AI_Sooq_Install::create_table();
+		SellAIGo_Install::create_table();
 
 		$sync = $this->make_sync();
 		$row  = $sync->get_row( $key );
@@ -113,7 +113,7 @@ class Test_Courier_Upgrade extends WP_UnitTestCase {
 	public function test_carts_carried_through_the_upgrade_start_unchecked() {
 		$this->make_legacy_table();
 		$key = $this->seed_legacy_cart();
-		AI_Sooq_Install::create_table();
+		SellAIGo_Install::create_table();
 
 		$sync = $this->make_sync();
 		$this->assertNull(
@@ -125,7 +125,7 @@ class Test_Courier_Upgrade extends WP_UnitTestCase {
 	public function test_an_upgraded_table_can_store_a_lookup() {
 		$this->make_legacy_table();
 		$key = $this->seed_legacy_cart();
-		AI_Sooq_Install::create_table();
+		SellAIGo_Install::create_table();
 
 		$sync = $this->make_sync();
 		$this->assertTrue( $sync->save_courier( $key, '+8801712345678', array(
@@ -144,11 +144,11 @@ class Test_Courier_Upgrade extends WP_UnitTestCase {
 	}
 
 	public function test_create_table_is_idempotent() {
-		AI_Sooq_Install::create_table();
+		SellAIGo_Install::create_table();
 		$key = $this->seed_legacy_cart( 'sess_idem' );
 
-		AI_Sooq_Install::create_table();
-		AI_Sooq_Install::create_table();
+		SellAIGo_Install::create_table();
+		SellAIGo_Install::create_table();
 
 		$this->assertNotNull( $this->make_sync()->get_row( 'sess_idem' ) );
 		$this->assertContains( 'courier_ratio', $this->columns() );
@@ -157,17 +157,17 @@ class Test_Courier_Upgrade extends WP_UnitTestCase {
 	public function test_version_bump_triggers_the_upgrade_on_files_replaced() {
 		$this->make_legacy_table();
 		// What an update-in-place looks like: new files, old stored version.
-		update_option( 'aisooq_version', '2.0.0', false );
+		update_option( 'sellaigo_version', '2.0.0', false );
 
-		AI_Sooq_Install::maybe_upgrade();
+		SellAIGo_Install::maybe_upgrade();
 
 		$this->assertContains( 'courier_ratio', $this->columns() );
-		$this->assertSame( AISOOQ_VERSION, get_option( 'aisooq_version' ) );
+		$this->assertSame( SELLAIGO_VERSION, get_option( 'sellaigo_version' ) );
 	}
 
 	private function make_sync() {
-		$settings = new AI_Sooq_Settings();
-		$logger   = new AI_Sooq_Logger( $settings );
-		return new AI_Sooq_Abandoned_Sync( $settings, new AI_Sooq_Api_Client( $settings, $logger ), $logger );
+		$settings = new SellAIGo_Settings();
+		$logger   = new SellAIGo_Logger( $settings );
+		return new SellAIGo_Abandoned_Sync( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
 	}
 }

@@ -1,144 +1,101 @@
 #!/usr/bin/env bash
 #
-# Build an installable WordPress plugin zip for the current version.
+# Build the plugin's installable zips. One source, two packages:
 #
-# The version is read from the plugin header in aisooq-connector.php,
-# so bumping the version there is the ONLY thing you edit per release — this
-# script always packages "the latest version".
+#   directory  dist/sellaigo-for-woocommerce-<version>.zip
+#              for WordPress.org. No updater: WordPress delivers the updates.
+#   github     dist/aisooq-connector-<version>.zip
+#              for shops that installed the plugin from GitHub under its earlier
+#              name. It keeps that folder and main file, or WordPress would
+#              deactivate the plugin on update, and brings its own updater.
 #
-# Output: dist/aisooq-connector-<version>.zip, with a single top-level
-# folder "aisooq-connector/" (what WordPress expects on upload).
+# The version is read from the plugin header in sellaigo-for-woocommerce.php,
+# so the header, SELLAIGO_VERSION and readme.txt's Stable tag are what a release
+# edits; the build refuses when they disagree.
 #
 # Usage:
-#   bin/build-zip.sh          # build dist/aisooq-connector-<version>.zip
-#   composer build            # same, via the composer script alias
+#   bin/build-zip.sh              # both
+#   bin/build-zip.sh directory    # only one of them
+#   bin/build-zip.sh github
 #
 set -euo pipefail
 
-SLUG="aisooq-connector"
+SLUG="sellaigo-for-woocommerce"
+OLD_SLUG="aisooq-connector"
 MAIN_FILE="${SLUG}.php"
+UPDATER="class-sellaigo-updater.php"
 
-# Repo root = parent of this script's dir, regardless of where it's called from.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-if [[ ! -f "$MAIN_FILE" ]]; then
-	echo "error: $MAIN_FILE not found in $ROOT" >&2
-	exit 1
-fi
+fail() { echo "error: $*" >&2; exit 1; }
 
-# Pull "Version: X.Y.Z" from the plugin header.
-VERSION="$(grep -m1 -Eo '^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*[0-9A-Za-z.\-]+' "$MAIN_FILE" \
-	| grep -Eo '[0-9A-Za-z.\-]+$' || true)"
-if [[ -z "${VERSION:-}" ]]; then
-	echo "error: could not read Version from $MAIN_FILE header" >&2
-	exit 1
-fi
+VERSION="$(grep -m1 -Eo '^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*[0-9A-Za-z.\-]+' "$MAIN_FILE" | grep -Eo '[0-9A-Za-z.\-]+$' || true)"
+[[ -n "${VERSION:-}" ]] || fail "could not read Version from the $MAIN_FILE header"
+CONST_VERSION="$(grep -m1 -Eo "define\\( 'SELLAIGO_VERSION', '[^']+'" "$MAIN_FILE" | grep -Eo "[0-9A-Za-z.\\-]+'$" | tr -d "'" || true)"
+[[ "$CONST_VERSION" == "$VERSION" ]] || fail "plugin header says $VERSION but SELLAIGO_VERSION says ${CONST_VERSION:-<unset>}"
+README_VERSION="$(grep -m1 -Eo '^Stable tag:[[:space:]]*[0-9A-Za-z.\-]+' readme.txt | grep -Eo '[0-9A-Za-z.\-]+$' || true)"
+[[ "$README_VERSION" == "$VERSION" ]] || fail "plugin header says $VERSION but readme.txt Stable tag says ${README_VERSION:-<unset>}"
 
-# The version lives in four places and WordPress reads three of them. A
-# mismatch is silent and nasty: the header drives the installed version, the
-# constant drives asset cache-busting and the upgrade routine, and readme.txt's
-# Stable tag drives what an update checker offers. Fail the build rather than
-# ship a zip whose parts disagree.
-CONST_VERSION="$(grep -m1 -Eo "define\\( 'AISOOQ_VERSION', '[^']+'" "$MAIN_FILE" | grep -Eo "[0-9A-Za-z.\\-]+'$" | tr -d "'" || true)"
-if [[ "$CONST_VERSION" != "$VERSION" ]]; then
-	echo "error: plugin header says $VERSION but AISOOQ_VERSION says ${CONST_VERSION:-<unset>}" >&2
-	exit 1
-fi
-
-if [[ -f readme.txt ]]; then
-	README_VERSION="$(grep -m1 -Eo '^Stable tag:[[:space:]]*[0-9A-Za-z.\-]+' readme.txt | grep -Eo '[0-9A-Za-z.\-]+$' || true)"
-	if [[ "$README_VERSION" != "$VERSION" ]]; then
-		echo "error: plugin header says $VERSION but readme.txt Stable tag says ${README_VERSION:-<unset>}" >&2
-		exit 1
-	fi
-fi
-
-OUT_DIR="$ROOT/dist"
-OUT="$OUT_DIR/${SLUG}-${VERSION}.zip"
-mkdir -p "$OUT_DIR"
-rm -f "$OUT"
-
-# Stage runtime files under a folder named exactly $SLUG so the zip unpacks to
-# wp-content/plugins/aisooq-connector/.
 STAGE_ROOT="$(mktemp -d)"
-STAGE="$STAGE_ROOT/$SLUG"
-mkdir -p "$STAGE"
+trap 'rm -rf -- "${STAGE_ROOT:?}"' EXIT
+mkdir -p dist
 
-# Ship only what runs. Everything dev/build/VCS is excluded.
-#
-# Note for anyone adding an --exclude: put the reason HERE, not between the
-# flags. A `#` line inside the backslash-continued list is spliced into the same
-# logical line, so it comments out every remaining flag AND the source and
-# destination — rsync then runs with no paths and the rest execute as commands.
-# `bash -n` does not catch it, because it parses fine.
-#
-# design-preview.html and design-tokens.json are design-system build artifacts,
-# generated from the stylesheet for authoring. DESIGN.md ships (it is
-# documentation, like README.md); those two should not sit web-accessible in
-# every merchant's plugin folder.
-#
-# The `--filter` line applies .gitignore to the copy. rsync reads the working
-# tree, not git, so without it ANY ignored file a developer happens to have
-# lying around ships inside the plugin zip — `.phpunit.result.cache` did
-# exactly that after a local test run. Ignoring it here means the ignore list
-# only has to be maintained in one place.
-rsync -a \
-	--filter=':- .gitignore' \
-	--exclude='.git' \
-	--exclude='.github' \
-	--exclude='.gitignore' \
-	--exclude='.gitattributes' \
-	--exclude='tests' \
-	--exclude='bin' \
-	--exclude='dist' \
-	--exclude='vendor' \
-	--exclude='node_modules' \
-	--exclude='composer.json' \
-	--exclude='composer.lock' \
-	--exclude='phpunit.xml.dist' \
-	--exclude='*.zip' \
-	--exclude='.DS_Store' \
-	--exclude='.idea' \
-	--exclude='.vscode' \
-	--exclude='*.log' \
-	--exclude='design-preview.html' \
-	--exclude='design-tokens.json' \
-	./ "$STAGE/"
+# Ship only what runs, by name: a file nobody listed stays out. The main file is
+# written by each package itself.
+#   $1 folder name, then extra rsync flags
+stage() {
+	local dir="$STAGE_ROOT/$1"
+	shift
+	mkdir -p "$dir"
+	rsync -a --exclude='.DS_Store' --exclude='languages/README.md' "$@" \
+		assets includes languages LICENSE NOTICE.md readme.txt uninstall.php "$dir/"
+	for required in \
+		assets/css/sellaigo-admin.css \
+		assets/css/sellaigo-app.css \
+		assets/js/sellaigo-daterange.js \
+		assets/img/menu-icon.svg \
+		includes/class-sellaigo-icons.php \
+		includes/class-sellaigo-admin-shell.php \
+		includes/class-sellaigo-settings-fields.php; do
+		[[ -f "$dir/$required" ]] || fail "$required is missing from the package"
+	done
+	# Courier logos are the carriers' trademarks and are not shipped (NOTICE.md).
+	[[ ! -d "$dir/assets/img/couriers" ]] || fail "courier artwork is in the package, see NOTICE.md"
+}
 
-# Gate the PACKAGE, not the repo.
-#
-# The test suite runs against the working tree, so it can assert a file is in
-# git but never that it reached the zip — and the zip is what a merchant
-# installs. These checks run in both release workflows, so nothing publishes
-# without them.
-# The two stylesheets and the icon table are listed because the settings screen
-# cannot render without them and their absence is SILENT: rsync includes them by
-# default, so the only way they go missing is a future --exclude that is wider
-# than its author meant. A zip that installs cleanly and paints an unstyled form
-# is worse than one that fails to build.
-for required in LICENSE NOTICE.md readme.txt \
-	assets/css/aisooq-admin.css \
-	assets/css/aisooq-app.css \
-	assets/js/aisooq-daterange.js \
-	includes/class-aisooq-icons.php \
-	includes/class-aisooq-admin-shell.php \
-	includes/class-aisooq-settings-fields.php; do
-	if [[ ! -f "$STAGE/$required" ]]; then
-		echo "error: $required is missing from the package" >&2
-		exit 1
+pack() {
+	local name="$1-$VERSION.zip"
+	( cd "$STAGE_ROOT" && zip -rqX "$name" "$1" )
+	mv -f "$STAGE_ROOT/$name" "$ROOT/dist/$name"
+	echo "built: dist/$name ($(unzip -Z1 "dist/$name" | grep -c -v '/$') files)"
+}
+
+build_directory() {
+	stage "$SLUG" --exclude="$UPDATER"
+	local dir="$STAGE_ROOT/$SLUG"
+	sed '/^\/\/ github-build:start$/,/^\/\/ github-build:end$/d' "$MAIN_FILE" > "$dir/$MAIN_FILE"
+	if grep -rqE 'SellAIGo_Updater|update_plugins_|Update URI|github-build' "$dir" --include='*.php'; then
+		fail "the directory package still holds part of the updater"
 	fi
-done
+	php -l "$dir/$MAIN_FILE" >/dev/null
+	pack "$SLUG"
+}
 
-# Courier logos are the carriers' trademarks and are deliberately not shipped
-# (see NOTICE.md). If a directory of them reappears, stop before publishing.
-if [[ -d "$STAGE/assets/img/couriers" ]]; then
-	echo "error: courier artwork is in the package — see NOTICE.md" >&2
-	exit 1
-fi
+build_github() {
+	stage "$OLD_SLUG"
+	local dir="$STAGE_ROOT/$OLD_SLUG"
+	# Update URI stops WordPress.org from answering for this folder's name.
+	awk '{ print } /^ \* Plugin URI:/ && !done { print " * Update URI:           https://github.com/allvee/aisooq-wp-connector"; done = 1 }' \
+		"$MAIN_FILE" > "$dir/$OLD_SLUG.php"
+	grep -q '^ \* Update URI:' "$dir/$OLD_SLUG.php" || fail "the GitHub package has no Update URI"
+	php -l "$dir/$OLD_SLUG.php" >/dev/null
+	pack "$OLD_SLUG"
+}
 
-( cd "$STAGE_ROOT" && zip -rq "$OUT" "$SLUG" )
-rm -rf "$STAGE_ROOT"
-
-echo "built: dist/${SLUG}-${VERSION}.zip"
-echo "files: $(unzip -Z1 "$OUT" | grep -c -v '/$')"
+case "${1:-both}" in
+	directory) build_directory ;;
+	github)    build_github ;;
+	both)      build_directory; build_github ;;
+	*)         fail "unknown package '$1' (directory, github)" ;;
+esac

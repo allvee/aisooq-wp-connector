@@ -1,5 +1,5 @@
 {
-  "name": "aisooq/wp-connector",
+  "name": "sellaigo/wp-connector",
   "description": "SellAIGo Connector \u2014 WooCommerce integration test suite.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",

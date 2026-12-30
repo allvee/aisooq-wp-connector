@@ -3,13 +3,13 @@
  * How the connector behaves when the platform says 429.
  *
  * Before this, a rate limit was indistinguishable from a broken order: it came
- * back as a generic `aisooq_http_429`, so the order push counted it against
+ * back as a generic `sellaigo_http_429`, so the order push counted it against
  * MAX_ATTEMPTS and stacked its own exponential backoff on top. A busy hour
  * could therefore permanently abandon orders that were never wrong, and the
  * plugin would retry on a schedule unrelated to the window the platform had
  * actually opened.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Rate_Limit extends WP_UnitTestCase {
@@ -18,7 +18,7 @@ class Test_Rate_Limit extends WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		update_option( AISOOQ_OPTION, array(
+		update_option( SELLAIGO_OPTION, array(
 			'active'          => 1,
 			'api_base'        => 'https://api.example.test',
 			'storefront_base' => 'https://shop.example.test',
@@ -26,15 +26,15 @@ class Test_Rate_Limit extends WP_UnitTestCase {
 			'client_id'       => 'cid',
 			'client_secret'   => 'csecret',
 		) );
-		$settings = new AI_Sooq_Settings();
+		$settings = new SellAIGo_Settings();
 		// Settings memoises `all()` for the request and the plugin booted
 		// before this fixture wrote the option; same invalidation the other
 		// fixtures do, or `send()` answers "Missing Store SID" forever.
-		$cache = new ReflectionProperty( 'AI_Sooq_Settings', 'cache' );
+		$cache = new ReflectionProperty( 'SellAIGo_Settings', 'cache' );
 		$cache->setAccessible( true );
-		$cache->setValue( AI_Sooq_Plugin::instance()->settings(), null );
+		$cache->setValue( SellAIGo_Plugin::instance()->settings(), null );
 
-		$this->client = new AI_Sooq_Api_Client( $settings, new AI_Sooq_Logger( $settings ) );
+		$this->client = new SellAIGo_Api_Client( $settings, new SellAIGo_Logger( $settings ) );
 	}
 
 	/** Stub every outbound request with one status/body/header triple. */
@@ -56,9 +56,9 @@ class Test_Rate_Limit extends WP_UnitTestCase {
 		$res = $this->client->public_post( '/connect/orders', array( 'externalId' => '1' ) );
 
 		$this->assertWPError( $res );
-		// Not `aisooq_http_429`: the caller has to be able to tell a rate limit
+		// Not `sellaigo_http_429`: the caller has to be able to tell a rate limit
 		// apart from a real failure without string-matching a message.
-		$this->assertSame( 'aisooq_rate_limited', $res->get_error_code() );
+		$this->assertSame( 'sellaigo_rate_limited', $res->get_error_code() );
 		$data = $res->get_error_data();
 		$this->assertSame( 42, $data['retry_after'], 'The server`s own Retry-After must be used verbatim.' );
 	}

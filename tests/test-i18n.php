@@ -16,15 +16,15 @@
  *
  * Regenerate with `bin/make-pot.sh` (or `composer i18n`).
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_I18n extends WP_UnitTestCase {
 
-	const DOMAIN = 'aisooq-connector';
+	const DOMAIN = 'sellaigo-for-woocommerce';
 
 	private static function pot_path() {
-		return AISOOQ_DIR . 'languages/aisooq-connector.pot';
+		return SELLAIGO_DIR . 'languages/sellaigo-for-woocommerce.pot';
 	}
 
 	/** Every msgid in the template, unescaped. */
@@ -61,8 +61,8 @@ class Test_I18n extends WP_UnitTestCase {
 	private static function source_strings() {
 		$found = array();
 		$files = array_merge(
-			(array) glob( AISOOQ_DIR . 'includes/*.php' ),
-			array( AISOOQ_DIR . 'aisooq-connector.php' )
+			(array) glob( SELLAIGO_DIR . 'includes/*.php' ),
+			array( SELLAIGO_DIR . 'sellaigo-for-woocommerce.php' )
 		);
 		$fn = '(?:__|_e|_x|_n|esc_html__|esc_html_e|esc_attr__|esc_attr_e|esc_html_x|esc_attr_x)';
 
@@ -117,7 +117,7 @@ class Test_I18n extends WP_UnitTestCase {
 		$this->assertSame(
 			array(),
 			$missing,
-			"These strings are translatable in the source but absent from languages/aisooq-connector.pot.\n"
+			"These strings are translatable in the source but absent from languages/sellaigo-for-woocommerce.pot.\n"
 			. "Regenerate it with bin/make-pot.sh and commit the result.\n  "
 			. implode( "\n  ", $missing )
 		);
@@ -131,8 +131,8 @@ class Test_I18n extends WP_UnitTestCase {
 	public function test_no_gettext_call_takes_a_variable_or_concatenation() {
 		$offenders = array();
 		$files     = array_merge(
-			(array) glob( AISOOQ_DIR . 'includes/*.php' ),
-			array( AISOOQ_DIR . 'aisooq-connector.php' )
+			(array) glob( SELLAIGO_DIR . 'includes/*.php' ),
+			array( SELLAIGO_DIR . 'sellaigo-for-woocommerce.php' )
 		);
 		$fn = '(?:__|_e|esc_html__|esc_html_e|esc_attr__|esc_attr_e)';
 
@@ -154,8 +154,8 @@ class Test_I18n extends WP_UnitTestCase {
 	public function test_no_foreign_text_domain_is_used() {
 		$wrong = array();
 		$files = array_merge(
-			(array) glob( AISOOQ_DIR . 'includes/*.php' ),
-			array( AISOOQ_DIR . 'aisooq-connector.php' )
+			(array) glob( SELLAIGO_DIR . 'includes/*.php' ),
+			array( SELLAIGO_DIR . 'sellaigo-for-woocommerce.php' )
 		);
 		$fn = '(?:__|_e|esc_html__|esc_html_e|esc_attr__|esc_attr_e)';
 

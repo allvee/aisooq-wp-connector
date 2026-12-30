@@ -4,7 +4,7 @@
  *
  * Blocked, Failed syncs and Abandoned carts each used to draw their own header,
  * their own table and — in two cases — their own palette in inline `style=`
- * attributes. They now share AI_Sooq_Admin_Shell, and the failure this file
+ * attributes. They now share SellAIGo_Admin_Shell, and the failure this file
  * guards is the one that split brings: a shared frame drifts apart one screen
  * at a time, and nothing about a page that renders is obviously wrong.
  *
@@ -17,17 +17,17 @@
  * Deliberately has NO WooCommerce guard for the parts that do not need it. The
  * two screens that build WC_Order objects say so individually.
  *
- * @package AISooq
+ * @package SellAIGo
  */
 
 class Test_Admin_Screens extends WP_UnitTestCase {
 
-	/** @var AI_Sooq_Settings */
+	/** @var SellAIGo_Settings */
 	private $settings;
 
 	public function set_up() {
 		parent::set_up();
-		update_option( AISOOQ_OPTION, array(
+		update_option( SELLAIGO_OPTION, array(
 			'active'           => 1,
 			'api_base'         => 'https://api.example.test',
 			'sid'              => 'store1',
@@ -35,19 +35,19 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 			'client_secret'    => 'csecret',
 			'enable_abandoned' => 1,
 		) );
-		$this->settings = new AI_Sooq_Settings();
+		$this->settings = new SellAIGo_Settings();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 	}
 
-	/** Every screen, built the way AI_Sooq_Plugin builds it. */
+	/** Every screen, built the way SellAIGo_Plugin builds it. */
 	private function screens() {
-		$logger = new AI_Sooq_Logger( $this->settings );
-		$api    = new AI_Sooq_Api_Client( $this->settings, $logger );
+		$logger = new SellAIGo_Logger( $this->settings );
+		$api    = new SellAIGo_Api_Client( $this->settings, $logger );
 
 		return array(
-			AI_Sooq_Blocklist_Admin::PAGE_SLUG => new AI_Sooq_Blocklist_Admin( $logger, $this->settings ),
-			AI_Sooq_Failed_Admin::PAGE_SLUG    => new AI_Sooq_Failed_Admin( $this->settings, new AI_Sooq_Order_Sync( $this->settings, $api, $logger ), $logger ),
-			AI_Sooq_Abandoned_Admin::PAGE_SLUG => new AI_Sooq_Abandoned_Admin( $this->settings, new AI_Sooq_Abandoned_Sync( $this->settings, $api, $logger ), $logger ),
+			SellAIGo_Blocklist_Admin::PAGE_SLUG => new SellAIGo_Blocklist_Admin( $logger, $this->settings ),
+			SellAIGo_Failed_Admin::PAGE_SLUG    => new SellAIGo_Failed_Admin( $this->settings, new SellAIGo_Order_Sync( $this->settings, $api, $logger ), $logger ),
+			SellAIGo_Abandoned_Admin::PAGE_SLUG => new SellAIGo_Abandoned_Admin( $this->settings, new SellAIGo_Abandoned_Sync( $this->settings, $api, $logger ), $logger ),
 		);
 	}
 
@@ -76,10 +76,10 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 		foreach ( $this->screens() as $slug => $screen ) {
 			$html = $this->render( $screen );
 
-			$this->assertStringContainsString( 'aisooq-app', $html, "{$slug} is not using the shared shell." );
-			$this->assertStringContainsString( 'aisooq-appbar', $html, "{$slug} has no app bar." );
-			$this->assertStringContainsString( 'aisooq-side', $html, "{$slug} has no sidebar." );
-			$this->assertStringContainsString( 'aisooq-footer', $html, "{$slug} has no footer — close() was not reached." );
+			$this->assertStringContainsString( 'sellaigo-app', $html, "{$slug} is not using the shared shell." );
+			$this->assertStringContainsString( 'sellaigo-appbar', $html, "{$slug} has no app bar." );
+			$this->assertStringContainsString( 'sellaigo-side', $html, "{$slug} has no sidebar." );
+			$this->assertStringContainsString( 'sellaigo-footer', $html, "{$slug} has no footer — close() was not reached." );
 
 			$this->assertSame(
 				substr_count( $html, '<div' ) + substr_count( $html, '<aside' ) + substr_count( $html, '<main' ),
@@ -119,11 +119,11 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 			 * the screen, and asserting over the whole document would have
 			 * called them bugs.
 			 */
-			foreach ( array( 'aisooq-side__links', 'aisooq-main__links' ) as $nav ) {
+			foreach ( array( 'sellaigo-side__links', 'sellaigo-main__links' ) as $nav ) {
 				$block = self::slice( $html, $nav );
 				$this->assertNotSame( '', $block, "{$slug} is missing its {$nav} nav." );
 
-				foreach ( array_keys( AI_Sooq_Admin_Shell::screens() ) as $other ) {
+				foreach ( array_keys( SellAIGo_Admin_Shell::screens() ) as $other ) {
 					$this->assertSame(
 						$other === $slug ? 0 : 1,
 						substr_count( $block, 'page=' . $other . '"' ),
@@ -153,7 +153,7 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 
 	/**
 	 * The design these screens implement loaded its icons from a CDN. None of
-	 * them may, for the reasons in includes/class-aisooq-icons.php.
+	 * them may, for the reasons in includes/class-sellaigo-icons.php.
 	 */
 	public function test_no_list_screen_loads_an_external_resource() {
 		foreach ( $this->screens() as $slug => $screen ) {
@@ -168,7 +168,7 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 	/**
 	 * A glyph that resolves to nothing paints nothing and says nothing.
 	 *
-	 * AI_Sooq_Icons::svg() returns '' for a name it does not have, so a typo in
+	 * SellAIGo_Icons::svg() returns '' for a name it does not have, so a typo in
 	 * one of these screens costs an icon and no error. `_doing_it_wrong` fires,
 	 * and WP_UnitTestCase turns that into a failure only for tests that declare
 	 * it — which is what makes this assertion work at all.
@@ -182,7 +182,7 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 			// against the <svg>s that came out.
 			$this->assertGreaterThan(
 				3,
-				substr_count( $html, '<svg class="aisooq-i"' ),
+				substr_count( $html, '<svg class="sellaigo-i"' ),
 				"{$slug} rendered almost no icons, which means the names it asks for are not resolving."
 			);
 		}
@@ -192,20 +192,20 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 
 	public function test_blocked_offers_both_of_its_halves_and_the_compose_form() {
 		$screens = $this->screens();
-		$screen  = $screens[ AI_Sooq_Blocklist_Admin::PAGE_SLUG ];
+		$screen  = $screens[ SellAIGo_Blocklist_Admin::PAGE_SLUG ];
 
 		$html = $this->render( $screen );
 		$this->assertStringContainsString( 'tab=log', $html, 'The refusals half is not reachable.' );
 		$this->assertStringContainsString( 'tab=list', $html, 'The block-list half is not reachable.' );
 
 		// The compose form only belongs on the list half.
-		$this->assertStringNotContainsString( 'id="aisooq-b-add"', $html, 'The add form belongs on the list tab, not the log.' );
+		$this->assertStringNotContainsString( 'id="sellaigo-b-add"', $html, 'The add form belongs on the list tab, not the log.' );
 
 		$_GET['tab'] = 'list';
 		$list        = $this->render( $screen );
 		unset( $_GET['tab'] );
 
-		foreach ( array( 'aisooq-b-type', 'aisooq-b-value', 'aisooq-b-mode', 'aisooq-b-days', 'aisooq-b-reason', 'aisooq-b-add' ) as $id ) {
+		foreach ( array( 'sellaigo-b-type', 'sellaigo-b-value', 'sellaigo-b-mode', 'sellaigo-b-days', 'sellaigo-b-reason', 'sellaigo-b-add' ) as $id ) {
 			$this->assertStringContainsString( 'id="' . $id . '"', $list, "The add form lost #{$id}, which its script drives." );
 		}
 	}
@@ -221,14 +221,14 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 		}
 
 		$screens = $this->screens();
-		$html    = $this->render( $screens[ AI_Sooq_Abandoned_Admin::PAGE_SLUG ] );
+		$html    = $this->render( $screens[ SellAIGo_Abandoned_Admin::PAGE_SLUG ] );
 
 		$ids = array(
-			'aisooq-search', 'aisooq-product', 'aisooq-from', 'aisooq-to', 'aisooq-clear',
-			'aisooq-spin', 'aisooq-count', 'aisooq-query-error',
-			'aisooq-bulk-op', 'aisooq-bulk-apply', 'aisooq-bulk-count', 'aisooq-bulk-msg',
-			'aisooq-cb-all', 'aisooq-rows', 'aisooq-modal-root',
-			'aisooq-resync-all', 'aisooq-resync-msg',
+			'sellaigo-search', 'sellaigo-product', 'sellaigo-from', 'sellaigo-to', 'sellaigo-clear',
+			'sellaigo-spin', 'sellaigo-count', 'sellaigo-query-error',
+			'sellaigo-bulk-op', 'sellaigo-bulk-apply', 'sellaigo-bulk-count', 'sellaigo-bulk-msg',
+			'sellaigo-cb-all', 'sellaigo-rows', 'sellaigo-modal-root',
+			'sellaigo-resync-all', 'sellaigo-resync-msg',
 		);
 		foreach ( $ids as $id ) {
 			$this->assertStringContainsString( 'id="' . $id . '"', $html, "The worklist lost #{$id}." );
@@ -253,16 +253,16 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 		$_GET['from'] = '2026-09-01';
 		$_GET['to']   = '2026-09-30';
 		$screens      = $this->screens();
-		$html         = $this->render( $screens[ AI_Sooq_Abandoned_Admin::PAGE_SLUG ] );
+		$html         = $this->render( $screens[ SellAIGo_Abandoned_Admin::PAGE_SLUG ] );
 		unset( $_GET['from'], $_GET['to'] );
 
 		$this->assertMatchesRegularExpression(
-			'/<input type="hidden" id="aisooq-from" value="2026-09-01"/',
+			'/<input type="hidden" id="sellaigo-from" value="2026-09-01"/',
 			$html,
 			'The start date is not reaching the input the query reads.'
 		);
 		$this->assertMatchesRegularExpression(
-			'/<input type="hidden" id="aisooq-to" value="2026-09-30"/',
+			'/<input type="hidden" id="sellaigo-to" value="2026-09-30"/',
 			$html,
 			'The end date is not reaching the input the query reads.'
 		);
@@ -287,9 +287,9 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 		}
 
 		$screens = $this->screens();
-		$html    = $this->render( $screens[ AI_Sooq_Abandoned_Admin::PAGE_SLUG ] );
+		$html    = $this->render( $screens[ SellAIGo_Abandoned_Admin::PAGE_SLUG ] );
 
-		$this->assertSame( 1, preg_match( '/data-aisooq-daterange="([^"]+)"/', $html, $m ), 'The picker is not on the page.' );
+		$this->assertSame( 1, preg_match( '/data-sellaigo-daterange="([^"]+)"/', $html, $m ), 'The picker is not on the page.' );
 		$config = json_decode( html_entity_decode( $m[1], ENT_QUOTES ), true );
 		$this->assertIsArray( $config, 'The picker config is not valid JSON.' );
 
@@ -310,12 +310,12 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 
 	/** The picker's script ships with the screens that can use it. */
 	public function test_the_picker_script_is_enqueued_and_local() {
-		$this->settings->enqueue_admin_assets( 'aisooq_page_' . AI_Sooq_Abandoned_Admin::PAGE_SLUG );
+		$this->settings->enqueue_admin_assets( 'sellaigo_page_' . SellAIGo_Abandoned_Admin::PAGE_SLUG );
 
-		$this->assertTrue( wp_script_is( 'aisooq-daterange', 'enqueued' ), 'The date picker would not initialise.' );
+		$this->assertTrue( wp_script_is( 'sellaigo-daterange', 'enqueued' ), 'The date picker would not initialise.' );
 
-		$src = wp_scripts()->registered['aisooq-daterange']->src;
-		$this->assertStringStartsWith( AISOOQ_URL, $src, 'The picker must be served from the plugin, not a CDN.' );
+		$src = wp_scripts()->registered['sellaigo-daterange']->src;
+		$this->assertStringStartsWith( SELLAIGO_URL, $src, 'The picker must be served from the plugin, not a CDN.' );
 	}
 
 	public function test_the_failed_screen_keeps_every_hook_its_script_drives() {
@@ -324,17 +324,17 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 		}
 
 		$screens = $this->screens();
-		$html    = $this->render( $screens[ AI_Sooq_Failed_Admin::PAGE_SLUG ] );
+		$html    = $this->render( $screens[ SellAIGo_Failed_Admin::PAGE_SLUG ] );
 
 		// With nothing failed the screen short-circuits to its empty state, and
 		// the bulk controls legitimately are not there. Assert the branch we are
 		// actually looking at rather than pretending otherwise.
-		if ( 0 === AI_Sooq_Order_Sync::failed_count( true ) ) {
-			$this->assertStringContainsString( 'aisooq-empty', $html, 'With nothing failed the screen must say so.' );
+		if ( 0 === SellAIGo_Order_Sync::failed_count( true ) ) {
+			$this->assertStringContainsString( 'sellaigo-empty', $html, 'With nothing failed the screen must say so.' );
 			return;
 		}
 
-		foreach ( array( 'aisooq-fo-search', 'aisooq-fo-retry-selected', 'aisooq-fo-retry-scope', 'aisooq-fo-msg', 'aisooq-fo-cb-all' ) as $id ) {
+		foreach ( array( 'sellaigo-fo-search', 'sellaigo-fo-retry-selected', 'sellaigo-fo-retry-scope', 'sellaigo-fo-msg', 'sellaigo-fo-cb-all' ) as $id ) {
 			$this->assertStringContainsString( 'id="' . $id . '"', $html, "The failed list lost #{$id}." );
 		}
 	}

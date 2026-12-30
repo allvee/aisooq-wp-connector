@@ -14,7 +14,7 @@ on:
     branches: [ main ]
     paths:
       # Only the file that holds the version. Nothing else can trigger a release.
-      - 'aisooq-connector.php'
+      - 'sellaigo-for-woocommerce.php'
   # Still available by hand if a release ever needs re-cutting.
   workflow_dispatch:
 
@@ -36,10 +36,10 @@ jobs:
         run: |
           # The same header bin/build-zip.sh reads, so the tag and the zip can
           # never disagree about which version this is.
-          version=$(grep -m1 -E '^\s*\*\s*Version:' aisooq-connector.php \
+          version=$(grep -m1 -E '^\s*\*\s*Version:' sellaigo-for-woocommerce.php \
             | sed -E 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')
           if [ -z "$version" ]; then
-            echo "::error::No Version header found in aisooq-connector.php"
+            echo "::error::No Version header found in sellaigo-for-woocommerce.php"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -60,16 +60,16 @@ jobs:
       - name: Check the version spots agree
         if: steps.gate.outputs.fresh == 'true'
         run: |
-          # AISOOQ_VERSION and readme.txt's Stable tag are separate from the
+          # SELLAIGO_VERSION and readme.txt's Stable tag are separate from the
           # header and have drifted before (readme sat at 2.2.0 while the
           # plugin was 2.3.0). A release is the wrong moment to find out.
           version='${{ steps.v.outputs.version }}'
-          const=$(grep -m1 "define( 'AISOOQ_VERSION'" aisooq-connector.php \
-            | sed -E "s/.*'AISOOQ_VERSION',[[:space:]]*'([^']+)'.*/\1/")
+          const=$(grep -m1 "define( 'SELLAIGO_VERSION'" sellaigo-for-woocommerce.php \
+            | sed -E "s/.*'SELLAIGO_VERSION',[[:space:]]*'([^']+)'.*/\1/")
           stable=$(grep -m1 -E '^Stable tag:' readme.txt \
             | sed -E 's/Stable tag:[[:space:]]*//' | tr -d '[:space:]')
           fail=0
-          [ "$const"  = "$version" ] || { echo "::error::AISOOQ_VERSION is $const, header says $version"; fail=1; }
+          [ "$const"  = "$version" ] || { echo "::error::SELLAIGO_VERSION is $const, header says $version"; fail=1; }
           [ "$stable" = "$version" ] || { echo "::error::readme.txt Stable tag is $stable, header says $version"; fail=1; }
           exit $fail
 
