@@ -140,7 +140,7 @@ class SellAIGo_Updater {
 		}
 
 		return array(
-			'slug'         => 'aisooq-connector',
+			'slug'         => 'sellaigo-for-woocommerce',
 			'plugin'       => SELLAIGO_BASENAME,
 			'version'      => $m['version'],
 			'new_version'  => $m['version'],
@@ -288,7 +288,7 @@ class SellAIGo_Updater {
 		$version = $m[1];
 
 		// The one URL this plugin will ever install from, assembled here.
-		$filename = 'aisooq-connector-' . $version . '.zip';
+		$filename = 'sellaigo-for-woocommerce-github-' . $version . '.zip';
 		$package  = 'https://github.com/allvee/aisooq-wp-connector/releases/download/' . rawurlencode( $tag ) . '/' . rawurlencode( $filename );
 
 		// The release must actually carry that asset. Without this we would
@@ -330,7 +330,7 @@ class SellAIGo_Updater {
 	 * @return mixed
 	 */
 	public function plugin_info( $result, $action, $args ) {
-		if ( 'plugin_information' !== $action || empty( $args->slug ) || 'aisooq-connector' !== $args->slug ) {
+		if ( 'plugin_information' !== $action || empty( $args->slug ) || 'sellaigo-for-woocommerce' !== $args->slug ) {
 			return $result;
 		}
 		if ( ! function_exists( 'get_plugin_data' ) ) {
@@ -341,7 +341,7 @@ class SellAIGo_Updater {
 
 		$info = array(
 			'name'          => isset( $data['Name'] ) ? $data['Name'] : 'SellAIGo for WooCommerce',
-			'slug'          => 'aisooq-connector',
+			'slug'          => 'sellaigo-for-woocommerce',
 			'version'       => $m ? $m['version'] : SELLAIGO_VERSION,
 			'author'        => isset( $data['Author'] ) ? $data['Author'] : 'SellAIGo',
 			'homepage'      => isset( $data['PluginURI'] ) ? $data['PluginURI'] : '',

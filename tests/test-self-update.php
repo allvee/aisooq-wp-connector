@@ -69,7 +69,7 @@ class Test_Self_Update extends WP_UnitTestCase {
 	}
 
 	private function good_release( $version = '9.9.9' ) {
-		$file = 'aisooq-connector-' . $version . '.zip';
+		$file = 'sellaigo-for-woocommerce-github-' . $version . '.zip';
 		return array(
 			'tag_name'   => 'v' . $version,
 			'draft'      => false,
@@ -114,7 +114,7 @@ class Test_Self_Update extends WP_UnitTestCase {
 		$this->assertIsArray( $m );
 		$this->assertSame( '9.9.9', $m['version'] );
 		$this->assertSame(
-			'https://github.com/allvee/aisooq-wp-connector/releases/download/v9.9.9/aisooq-connector-9.9.9.zip',
+			'https://github.com/allvee/aisooq-wp-connector/releases/download/v9.9.9/sellaigo-for-woocommerce-github-9.9.9.zip',
 			$m['package']
 		);
 	}
@@ -180,7 +180,7 @@ class Test_Self_Update extends WP_UnitTestCase {
 	 */
 	public function test_a_foreign_download_url_can_never_become_the_package() {
 		$r = $this->good_release( '9.9.9' );
-		$r['assets'][0]['browser_download_url'] = 'https://evil.example/aisooq-connector-9.9.9.zip';
+		$r['assets'][0]['browser_download_url'] = 'https://evil.example/sellaigo-for-woocommerce-github-9.9.9.zip';
 		$this->stub_release( $r );
 
 		$this->assertFalse( $this->updater->manifest( true ) );
@@ -217,7 +217,7 @@ class Test_Self_Update extends WP_UnitTestCase {
 			'response' => array(
 				SELLAIGO_BASENAME => (object) array(
 					'new_version' => '9.9.9',
-					'package'     => 'https://github.com/allvee/aisooq-wp-connector/releases/download/v9.9.9/aisooq-connector-9.9.9.zip',
+					'package'     => 'https://github.com/allvee/aisooq-wp-connector/releases/download/v9.9.9/sellaigo-for-woocommerce-github-9.9.9.zip',
 				),
 			),
 		);
@@ -263,10 +263,10 @@ class Test_Self_Update extends WP_UnitTestCase {
 		// outside the repository.
 		$this->stub_release( array(), 500 );
 
-		$info = $this->updater->plugin_info( false, 'plugin_information', (object) array( 'slug' => 'aisooq-connector' ) );
+		$info = $this->updater->plugin_info( false, 'plugin_information', (object) array( 'slug' => 'sellaigo-for-woocommerce' ) );
 
 		$this->assertIsObject( $info );
-		$this->assertSame( 'aisooq-connector', $info->slug );
+		$this->assertSame( 'sellaigo-for-woocommerce', $info->slug );
 		$this->assertSame( SELLAIGO_VERSION, $info->version );
 		$this->assertTrue( $info->external );
 	}

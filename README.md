@@ -130,7 +130,8 @@ bin/build-zip.sh          # or: composer build
 ```
 
 It reads the version from the plugin header in `sellaigo-for-woocommerce.php`
-and writes `dist/sellaigo-for-woocommerce-<version>.zip` with the single
+and writes `dist/sellaigo-for-woocommerce-<version>.zip` (WordPress.org) and
+`dist/sellaigo-for-woocommerce-github-<version>.zip` (own updater), each with the single
 top-level folder WordPress expects. **Bump the `Version:` header (and
 `SELLAIGO_VERSION`) — that's the only per-release edit;** the script always
 packages the latest.
