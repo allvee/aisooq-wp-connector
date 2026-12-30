@@ -56,13 +56,10 @@ class SellAIGo_Fraud {
 	}
 
 	public function register() {
-		$fraud   = (bool) $this->settings->get( 'enable_fraud' );
-		$courier = $this->courier_gate_enabled();
-		$dup     = $this->duplicate_gate_enabled();
-		// Nothing to enforce at checkout — stay dormant.
-		if ( ! $fraud && ! $courier && ! $dup ) {
-			return;
-		}
+		$fraud = (bool) $this->settings->get( 'enable_fraud' );
+		// Always armed: the shop's own block list has no switch of its own, so a
+		// number put on it must be refused even with every other check off. The
+		// checks that do have one ask it themselves.
 		// Classic checkout: validate posted fields; block by adding an error.
 		add_action( 'woocommerce_after_checkout_validation', array( $this, 'screen_classic' ), 20, 2 );
 		// Block/Store-API checkout: screen the order before payment.

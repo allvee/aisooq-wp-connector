@@ -606,7 +606,7 @@ class SellAIGo_Order_Sync {
 	 * causes add up to less than the header and look like a bug. They get their
 	 * own bucket instead, under a value no WP_Error code can collide with.
 	 */
-	const CAUSE_NONE = '_sellaigo_no_code';
+	const CAUSE_NONE = 'sellaigo_no_code';
 
 	/** Distinct causes worth rendering; a rollup is a shortlist, not a report. */
 	const MAX_CAUSES = 50;

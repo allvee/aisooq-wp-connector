@@ -1,6 +1,6 @@
 # Notices
 
-SellAIGo Connector
+SellAIGo for WooCommerce
 Copyright (C) 2026 SellAIGo
 
 This program is free software; you can redistribute it and/or modify it under
@@ -34,7 +34,7 @@ are redistributed here.
 
 ### Phosphor Icons
 
-`includes/class-aisooq-icons.php` bundles the path data of forty-odd glyphs from
+`includes/class-sellaigo-icons.php` bundles the path data of forty-odd glyphs from
 [Phosphor Icons](https://phosphoricons.com) 2.1.1, which is MIT licensed:
 
 > Copyright (c) 2023 Phosphor Icons

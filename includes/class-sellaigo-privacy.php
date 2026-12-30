@@ -33,7 +33,7 @@ class SellAIGo_Privacy {
 
 	public function register_exporter( $exporters ) {
 		$exporters['sellaigo-for-woocommerce'] = array(
-			'exporter_friendly_name' => __( 'SellAIGo Connector — abandoned carts', 'sellaigo-for-woocommerce' ),
+			'exporter_friendly_name' => __( 'SellAIGo for WooCommerce — abandoned carts', 'sellaigo-for-woocommerce' ),
 			'callback'               => array( $this, 'export' ),
 		);
 		// The refused-checkout log holds a name, e-mail, phone and IP for every
@@ -41,7 +41,7 @@ class SellAIGo_Privacy {
 		// data-subject request came back looking complete while silently omitting
 		// the one table that records a person being refused service.
 		$exporters['sellaigo-for-woocommerce-refusals'] = array(
-			'exporter_friendly_name' => __( 'SellAIGo Connector — refused checkouts', 'sellaigo-for-woocommerce' ),
+			'exporter_friendly_name' => __( 'SellAIGo for WooCommerce — refused checkouts', 'sellaigo-for-woocommerce' ),
 			'callback'               => array( $this, 'export_refusals' ),
 		);
 		return $exporters;
@@ -49,11 +49,11 @@ class SellAIGo_Privacy {
 
 	public function register_eraser( $erasers ) {
 		$erasers['sellaigo-for-woocommerce'] = array(
-			'eraser_friendly_name' => __( 'SellAIGo Connector — abandoned carts', 'sellaigo-for-woocommerce' ),
+			'eraser_friendly_name' => __( 'SellAIGo for WooCommerce — abandoned carts', 'sellaigo-for-woocommerce' ),
 			'callback'             => array( $this, 'erase' ),
 		);
 		$erasers['sellaigo-for-woocommerce-refusals'] = array(
-			'eraser_friendly_name' => __( 'SellAIGo Connector — refused checkouts', 'sellaigo-for-woocommerce' ),
+			'eraser_friendly_name' => __( 'SellAIGo for WooCommerce — refused checkouts', 'sellaigo-for-woocommerce' ),
 			'callback'             => array( $this, 'erase_refusals' ),
 		);
 		return $erasers;
@@ -218,7 +218,7 @@ class SellAIGo_Privacy {
 			}
 			$messages[] = sprintf(
 				/* translators: %d: number of refused-checkout records removed. */
-				__( 'Removed %d refused-checkout record(s) held by SellAIGo Connector.', 'sellaigo-for-woocommerce' ),
+				__( 'Removed %d refused-checkout record(s) held by SellAIGo for WooCommerce.', 'sellaigo-for-woocommerce' ),
 				count( $rows )
 			);
 		}
@@ -338,7 +338,7 @@ class SellAIGo_Privacy {
 			}
 			$messages[] = sprintf(
 				/* translators: %d: number of abandoned-cart records removed. */
-				__( 'Removed %d abandoned-cart record(s) held by SellAIGo Connector.', 'sellaigo-for-woocommerce' ),
+				__( 'Removed %d abandoned-cart record(s) held by SellAIGo for WooCommerce.', 'sellaigo-for-woocommerce' ),
 				count( $rows )
 			);
 			// The platform holds its own copy; erasing here cannot reach it.
@@ -359,9 +359,9 @@ class SellAIGo_Privacy {
 			return;
 		}
 		$content = '<p>' . __(
-			'This site uses SellAIGo Connector, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms.',
+			'This site uses SellAIGo for WooCommerce, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms.',
 			'sellaigo-for-woocommerce'
 		) . '</p>';
-		wp_add_privacy_policy_content( __( 'SellAIGo Connector', 'sellaigo-for-woocommerce' ), wp_kses_post( $content ) );
+		wp_add_privacy_policy_content( __( 'SellAIGo for WooCommerce', 'sellaigo-for-woocommerce' ), wp_kses_post( $content ) );
 	}
 }

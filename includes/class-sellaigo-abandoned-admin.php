@@ -713,7 +713,7 @@ class SellAIGo_Abandoned_Admin {
 			$ratio = isset( $res['successRatio'] ) && is_numeric( $res['successRatio'] ) ? round( (float) $res['successRatio'] ) . '%' : __( 'no data', 'sellaigo-for-woocommerce' );
 			wp_send_json_error( array(
 				/* translators: %s: the delivery-success ratio just looked up, e.g. "76%" */
-				'message' => sprintf( __( 'Looked up %s, but it could not be saved — it would be lost on reload. Deactivate and reactivate SellAIGo Connector to finish the database upgrade, then try again.', 'sellaigo-for-woocommerce' ), $ratio ),
+				'message' => sprintf( __( 'Looked up %s, but it could not be saved — it would be lost on reload. Deactivate and reactivate SellAIGo for WooCommerce to finish the database upgrade, then try again.', 'sellaigo-for-woocommerce' ), $ratio ),
 			) );
 		}
 

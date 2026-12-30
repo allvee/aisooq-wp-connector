@@ -767,7 +767,7 @@ class SellAIGo_Admin_Shell {
 			<span><?php
 			printf(
 				/* translators: %s: the plugin's version number. */
-				esc_html__( 'SellAIGo Connector %s', 'sellaigo-for-woocommerce' ),
+				esc_html__( 'SellAIGo for WooCommerce %s', 'sellaigo-for-woocommerce' ),
 				esc_html( $version )
 			);
 			?></span>

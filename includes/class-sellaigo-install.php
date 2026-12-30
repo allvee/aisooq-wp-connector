@@ -242,7 +242,7 @@ class SellAIGo_Install {
 		printf(
 			/* translators: %s: comma-separated list of database table names. */
 			esc_html__(
-				'SellAIGo Connector could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user\'s CREATE TABLE permission, then deactivate and reactivate the plugin.',
+				'SellAIGo for WooCommerce could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user\'s CREATE TABLE permission, then deactivate and reactivate the plugin.',
 				'sellaigo-for-woocommerce'
 			),
 			esc_html( (string) get_option( 'sellaigo_table_missing' ) )

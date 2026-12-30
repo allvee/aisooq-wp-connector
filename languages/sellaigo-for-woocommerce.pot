@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SellAIGo Connector 2.17.0\n"
+"Project-Id-Version: SellAIGo for WooCommerce 3.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/allvee/aisooq-wp-connector/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: SellAIGo <https://github.com/allvee/aisooq-wp-connector>\n"
@@ -12,10 +12,10 @@ msgstr ""
 "POT-Creation-Date: \n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: \n"
-"X-Domain: aisooq-connector\n"
+"X-Domain: sellaigo-for-woocommerce\n"
 
 #. Plugin Name of the plugin
-msgid "SellAIGo Connector"
+msgid "SellAIGo for WooCommerce"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -23,14 +23,15 @@ msgid "https://github.com/allvee/aisooq-wp-connector"
 msgstr ""
 
 #. Description of the plugin
-msgid "Mirrors WooCommerce orders, incomplete/abandoned carts and analytics into the SellAIGo platform so a store can be managed from there. Connects any WooCommerce site to one SellAIGo store via OAuth."
+msgid "Connects your WooCommerce store to your SellAIGo account: orders, unfinished carts, customers, products and analytics in one place, plus checkout checks that stop fake and repeat orders."
 msgstr ""
 
 #. Author of the plugin
 msgid "SellAIGo"
 msgstr ""
 
-msgid "SellAIGo Connector requires WooCommerce to be installed and active."
+#. Author URI of the plugin
+msgid "https://sellaigo.com"
 msgstr ""
 
 msgid "Abandoned carts"
@@ -232,7 +233,7 @@ msgstr ""
 
 #. translators: %s: the delivery-success ratio just looked up, e.g. "76%"
 #, php-format
-msgid "Looked up %s, but it could not be saved — it would be lost on reload. Deactivate and reactivate SellAIGo Connector to finish the database upgrade, then try again."
+msgid "Looked up %s, but it could not be saved — it would be lost on reload. Deactivate and reactivate SellAIGo for WooCommerce to finish the database upgrade, then try again."
 msgstr ""
 
 msgid "Missing cart reference."
@@ -595,7 +596,7 @@ msgstr ""
 
 #. translators: %s: the plugin's version number.
 #, php-format
-msgid "SellAIGo Connector %s"
+msgid "SellAIGo for WooCommerce %s"
 msgstr ""
 
 msgid "Connector is not configured (API base, SID, client id/secret required)."
@@ -998,7 +999,7 @@ msgstr ""
 
 #. translators: %s: comma-separated list of database table names.
 #, php-format
-msgid "SellAIGo Connector could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user's CREATE TABLE permission, then deactivate and reactivate the plugin."
+msgid "SellAIGo for WooCommerce could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user's CREATE TABLE permission, then deactivate and reactivate the plugin."
 msgstr ""
 
 msgid "Unknown courier"
@@ -1174,10 +1175,10 @@ msgstr ""
 msgid "Sync failed"
 msgstr ""
 
-msgid "SellAIGo Connector — abandoned carts"
+msgid "SellAIGo for WooCommerce — abandoned carts"
 msgstr ""
 
-msgid "SellAIGo Connector — refused checkouts"
+msgid "SellAIGo for WooCommerce — refused checkouts"
 msgstr ""
 
 msgid "Refused at"
@@ -1203,7 +1204,7 @@ msgstr ""
 
 #. translators: %d: number of refused-checkout records removed.
 #, php-format
-msgid "Removed %d refused-checkout record(s) held by SellAIGo Connector."
+msgid "Removed %d refused-checkout record(s) held by SellAIGo for WooCommerce."
 msgstr ""
 
 msgid "Kept this person's entry on the store block list. It is a fraud-prevention control, and removing it at their request would lift the block. Remove it under SellAIGo → Blocked if that is intended."
@@ -1226,13 +1227,13 @@ msgstr ""
 
 #. translators: %d: number of abandoned-cart records removed.
 #, php-format
-msgid "Removed %d abandoned-cart record(s) held by SellAIGo Connector."
+msgid "Removed %d abandoned-cart record(s) held by SellAIGo for WooCommerce."
 msgstr ""
 
 msgid "Carts already mirrored to the SellAIGo platform must be erased there separately."
 msgstr ""
 
-msgid "This site uses SellAIGo Connector, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms."
+msgid "This site uses SellAIGo for WooCommerce, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms."
 msgstr ""
 
 msgid "WooCommerce not available."
@@ -1253,19 +1254,36 @@ msgstr ""
 msgid "Syncs orders, carts, analytics & fraud. Uncheck to pause all syncing without losing settings."
 msgstr ""
 
+msgid "How to connect"
+msgstr ""
+
+#. translators: %s: link to the SellAIGo admin.
+#, php-format
+msgid "Sign in to your store at %s. New to SellAIGo? Create your store there first."
+msgstr ""
+
+msgid "Open Developers › Apps (OAuth), add an app for this shop and tick what it may use: orders, plus customers, products, brands, categories and collections if you will sync those."
+msgstr ""
+
+msgid "Copy the Store SID, Client ID and Client secret here, save, then press Verify."
+msgstr ""
+
+msgid "Nothing leaves your site before that. Once connected, new orders (items, totals, the buyer’s name, phone, email and address) are sent to your SellAIGo store. Unfinished carts, analytics, checkout screening and the other syncs are off until you switch them on under Sync and Fraud & courier."
+msgstr ""
+
 msgid "API"
 msgstr ""
 
 msgid "Admin URL"
 msgstr ""
 
-msgid "Host only — /api/v1 is appended. Handles OAuth + /connect/*."
+msgid "Leave as it is unless you run SellAIGo on your own server. Address only, without a path."
 msgstr ""
 
 msgid "Storefront URL"
 msgstr ""
 
-msgid "Handles analytics + fraud. Blank = same host as admin."
+msgid "Used for analytics and checkout screening. Blank = the Admin URL."
 msgstr ""
 
 msgid "Credentials"
@@ -1581,26 +1599,6 @@ msgstr ""
 msgid "Could not load platform rates — press Verify, or create shipping rates on the platform first. You can enter rate ids manually meanwhile."
 msgstr ""
 
-#. translators: %s: the version available on GitHub.
-#, php-format
-msgid "Version %s is available"
-msgstr ""
-
-msgid "Up to date"
-msgstr ""
-
-msgid "Could not reach GitHub last time it looked"
-msgstr ""
-
-msgid "Turned off"
-msgstr ""
-
-msgid "Disabled on this server"
-msgstr ""
-
-msgid "Not checked yet"
-msgstr ""
-
 msgid "Content shortcodes"
 msgstr ""
 
@@ -1626,15 +1624,6 @@ msgid "Clear content cache"
 msgstr ""
 
 msgid "Advanced"
-msgstr ""
-
-msgid "Updates from GitHub"
-msgstr ""
-
-msgid "Not on WordPress.org — without this, updates need a manual zip upload and security fixes stop reaching stores. They appear on Dashboard › Updates like any other plugin."
-msgstr ""
-
-msgid "Only a user who can install plugin updates may change this."
 msgstr ""
 
 msgid "Debug logging"
@@ -1791,4 +1780,39 @@ msgid "Updated from SellAIGo."
 msgstr ""
 
 msgid "Release notes are published on GitHub."
+msgstr ""
+
+msgid "Updates from GitHub"
+msgstr ""
+
+msgid "This copy came from GitHub. Without this, updates need a manual zip upload and security fixes stop reaching the shop. They appear on Dashboard › Updates like any other plugin."
+msgstr ""
+
+msgid "Only a user who can install plugin updates may change this."
+msgstr ""
+
+#. translators: %s: the version available on GitHub.
+#, php-format
+msgid "Version %s is available"
+msgstr ""
+
+msgid "Up to date"
+msgstr ""
+
+msgid "Could not reach GitHub last time it looked"
+msgstr ""
+
+msgid "Turned off"
+msgstr ""
+
+msgid "Disabled on this server"
+msgstr ""
+
+msgid "Not checked yet"
+msgstr ""
+
+msgid "SellAIGo for WooCommerce needs WooCommerce to be installed and active."
+msgstr ""
+
+msgid "SellAIGo for WooCommerce is waiting: the older SellAIGo Connector is still active. Deactivate the older plugin and this one takes over its settings, block list and records."
 msgstr ""

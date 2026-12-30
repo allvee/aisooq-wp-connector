@@ -1,6 +1,6 @@
 <div align="center">
 
-# SellAIGo Connector
+# SellAIGo for WooCommerce
 
 **Connect your WooCommerce store to the SellAIGo platform — two-way sync, server-side analytics, and fraud screening in one plugin.**
 
@@ -14,7 +14,7 @@
 
 ---
 
-SellAIGo Connector links a single WooCommerce store to the SellAIGo platform. It keeps customers and catalog in sync both ways, mirrors every order for reporting, pushes server-side conversion events, and screens checkouts through the platform's fraud engine — all from one admin screen.
+SellAIGo for WooCommerce links a single WooCommerce store to the SellAIGo platform. It keeps customers and catalog in sync both ways, mirrors every order for reporting, pushes server-side conversion events, and screens checkouts through the platform's fraud engine — all from one admin screen.
 
 > **This is the store-side plugin.** The platform-side connector API lives in a companion repository (`api.sellaigo.com`, under `apps/admin-api/.../connector`; see `docs/runbooks/woocommerce-connector.md`). This README covers only what runs on your WordPress site.
 

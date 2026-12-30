@@ -340,7 +340,7 @@ class SellAIGo_Updater {
 		$m    = $this->manifest();
 
 		$info = array(
-			'name'          => isset( $data['Name'] ) ? $data['Name'] : 'SellAIGo Connector',
+			'name'          => isset( $data['Name'] ) ? $data['Name'] : 'SellAIGo for WooCommerce',
 			'slug'          => 'aisooq-connector',
 			'version'       => $m ? $m['version'] : SELLAIGO_VERSION,
 			'author'        => isset( $data['Author'] ) ? $data['Author'] : 'SellAIGo',
