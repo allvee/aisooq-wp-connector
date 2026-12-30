@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 7.1
 WC tested up to: 11.4
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,10 @@ In this plugin: nothing is minified or compiled. Development is on [GitHub](http
 3. Every refused checkout, with the reason, and one press to block or allow.
 
 == Changelog ==
+
+= 3.0.1 =
+
+* The new SellAIGo logo.
 
 = 3.0.0 =
 

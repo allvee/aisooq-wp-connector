@@ -4,6 +4,16 @@ Every version, newest first. `readme.txt` carries only the recent ones: the
 WordPress.org directory reads that file. Entries before 3.0.0 use the names the
 plugin had then (AI Sooq, `aisooq_*`).
 
+## 3.0.1
+
+* The new SellAIGo logo.
+
+## 3.0.0
+
+* **New name and folder: SellAIGo for WooCommerce** (`sellaigo-for-woocommerce`).
+  The earlier settings, lists and shortcodes are carried over. The full list is in
+  `readme.txt`.
+
 ## 2.17.1
 
 * **New name: AI Sooq is now SellAIGo.** The menu, screens, logo and texts carry

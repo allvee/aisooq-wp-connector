@@ -3,7 +3,7 @@
  * Plugin Name:          SellAIGo for WooCommerce
  * Plugin URI:           https://github.com/allvee/aisooq-wp-connector
  * Description:          Connects your WooCommerce store to your SellAIGo account: orders, unfinished carts, customers, products and analytics in one place, plus checkout checks that stop fake and repeat orders.
- * Version:              3.0.0
+ * Version:              3.0.1
  * Requires at least:    6.2
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -29,7 +29,7 @@ if ( defined( 'SELLAIGO_VERSION' ) ) {
 	return;
 }
 
-define( 'SELLAIGO_VERSION', '3.0.0' );
+define( 'SELLAIGO_VERSION', '3.0.1' );
 define( 'SELLAIGO_FILE', __FILE__ );
 define( 'SELLAIGO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SELLAIGO_URL', plugin_dir_url( __FILE__ ) );

@@ -425,7 +425,7 @@ class SellAIGo_Settings {
 
 	/**
 	 * Admin-menu icon as a base64 SVG data URI — the WordPress-recommended
-	 * pattern: a single-colour 20×20 mark of filled paths, which WordPress and
+	 * pattern: a single-colour square mark of filled paths, which WordPress and
 	 * menu_icon_css() tint. A new logo only means a new assets/img/menu-icon.svg.
 	 */
 	private static function menu_icon() {
