@@ -136,15 +136,15 @@ function sellaigo_uninstall_site() {
 }
 
 if ( is_multisite() ) {
-	$site_ids = get_sites(
+	$sellaigo_site_ids = get_sites(
 		array(
 			'fields'                 => 'ids',
 			'number'                 => 0,
 			'update_site_meta_cache' => false,
 		)
 	);
-	foreach ( $site_ids as $site_id ) {
-		switch_to_blog( $site_id );
+	foreach ( $sellaigo_site_ids as $sellaigo_site_id ) {
+		switch_to_blog( $sellaigo_site_id );
 		sellaigo_uninstall_site();
 		restore_current_blog();
 	}

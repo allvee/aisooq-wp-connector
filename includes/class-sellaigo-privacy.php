@@ -264,7 +264,8 @@ class SellAIGo_Privacy {
 		}
 		return (array) $wpdb->get_results( // phpcs:ignore WordPress.DB
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE email = %s ORDER BY created_at ASC LIMIT %d OFFSET %d",
+				'SELECT * FROM %i WHERE email = %s ORDER BY created_at ASC LIMIT %d OFFSET %d',
+				$table,
 				$email,
 				self::PER_PAGE,
 				max( 0, ( (int) $page - 1 ) * self::PER_PAGE )

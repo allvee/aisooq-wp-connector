@@ -247,8 +247,9 @@ class SellAIGo_Blocklist {
 		$table = self::table_name();
 		self::$cidr_cache = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB
 			$wpdb->prepare(
-				"SELECT id, type, value, mode, reason FROM {$table}
+				"SELECT id, type, value, mode, reason FROM %i
 				  WHERE type = 'ip' AND value LIKE %s AND ( expires_at IS NULL OR expires_at > %s )",
+				$table,
 				'%/%',
 				current_time( 'mysql', true )
 			)
@@ -322,7 +323,8 @@ class SellAIGo_Blocklist {
 		// REPLACE-by-hand: changing your mind about a number should edit the
 		// entry, not fail on the unique index or silently keep the old verdict.
 		$existing = $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			'SELECT id FROM ' . self::table_name() . ' WHERE type = %s AND value = %s',
+			'SELECT id FROM %i WHERE type = %s AND value = %s',
+			self::table_name(),
 			$type,
 			$normalised
 		) );
@@ -365,7 +367,8 @@ class SellAIGo_Blocklist {
 		global $wpdb;
 		$table = self::table_name();
 		$wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			"UPDATE {$table} SET hits = hits + 1, last_hit_at = %s WHERE id = %d",
+			'UPDATE %i SET hits = hits + 1, last_hit_at = %s WHERE id = %d',
+			$table,
 			current_time( 'mysql', true ),
 			(int) $id
 		) );
@@ -487,7 +490,8 @@ class SellAIGo_Blocklist {
 		$table = self::log_table_name();
 		$since = gmdate( 'Y-m-d H:i:s', time() - max( 1, (int) $days ) * DAY_IN_SECONDS );
 		$rows  = (array) $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			"SELECT gate, COUNT(*) AS n FROM {$table} WHERE created_at >= %s GROUP BY gate",
+			'SELECT gate, COUNT(*) AS n FROM %i WHERE created_at >= %s GROUP BY gate',
+			$table,
 			$since
 		), ARRAY_A );
 
@@ -510,14 +514,16 @@ class SellAIGo_Blocklist {
 		global $wpdb;
 		$log = self::log_table_name();
 		$wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			"DELETE FROM {$log} WHERE created_at < %s LIMIT %d",
+			'DELETE FROM %i WHERE created_at < %s LIMIT %d',
+			$log,
 			gmdate( 'Y-m-d H:i:s', time() - self::LOG_RETENTION_DAYS * DAY_IN_SECONDS ),
 			self::GC_BATCH
 		) );
 
 		$list = self::table_name();
 		$wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			"DELETE FROM {$list} WHERE expires_at IS NOT NULL AND expires_at < %s LIMIT %d",
+			'DELETE FROM %i WHERE expires_at IS NOT NULL AND expires_at < %s LIMIT %d',
+			$list,
 			current_time( 'mysql', true ),
 			self::GC_BATCH
 		) );

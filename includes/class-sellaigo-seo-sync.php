@@ -105,7 +105,7 @@ class SellAIGo_Seo_Sync {
 		if ( empty( $redirects ) || ! is_array( $redirects ) ) {
 			return;
 		}
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
 		$hit  = null;
 		foreach ( array( $path, untrailingslashit( $path ), trailingslashit( $path ) ) as $candidate ) {
@@ -226,7 +226,7 @@ class SellAIGo_Seo_Sync {
 		// Rank Math — table {prefix}rank_math_redirections.
 		$rm = $wpdb->prefix . 'rank_math_redirections';
 		if ( $rm === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $rm ) ) ) { // phpcs:ignore WordPress.DB
-			$rows = $wpdb->get_results( "SELECT sources, url_to, header_code, status FROM {$rm} WHERE status = 'active'" ); // phpcs:ignore WordPress.DB
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT sources, url_to, header_code, status FROM %i WHERE status = 'active'", $rm ) ); // phpcs:ignore WordPress.DB
 			foreach ( (array) $rows as $row ) {
 				$sources = maybe_unserialize( $row->sources );
 				foreach ( (array) $sources as $src ) {
@@ -244,7 +244,7 @@ class SellAIGo_Seo_Sync {
 		// Redirection plugin — table {prefix}redirection_items.
 		$ri = $wpdb->prefix . 'redirection_items';
 		if ( $ri === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $ri ) ) ) { // phpcs:ignore WordPress.DB
-			$rows = $wpdb->get_results( "SELECT url, action_data, action_code, match_type, action_type, status FROM {$ri} WHERE status = 'enabled' AND action_type = 'url' AND match_type = 'url'" ); // phpcs:ignore WordPress.DB
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT url, action_data, action_code, match_type, action_type, status FROM %i WHERE status = 'enabled' AND action_type = 'url' AND match_type = 'url'", $ri ) ); // phpcs:ignore WordPress.DB
 			foreach ( (array) $rows as $row ) {
 				$target = is_string( $row->action_data ) ? $row->action_data : '';
 				if ( '' === $target ) {

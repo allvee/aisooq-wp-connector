@@ -550,7 +550,7 @@ class SellAIGo_Abandoned_Sync {
 	private function row_status( $session_key ) {
 		global $wpdb;
 		return (string) $wpdb->get_var( // phpcs:ignore WordPress.DB
-			$wpdb->prepare( 'SELECT status FROM ' . self::table_name() . ' WHERE session_key = %s', $session_key )
+			$wpdb->prepare( 'SELECT status FROM %i WHERE session_key = %s', self::table_name(), $session_key )
 		);
 	}
 
@@ -579,7 +579,8 @@ class SellAIGo_Abandoned_Sync {
 		// carts.
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE status = 'active' AND synced = 0 AND updated_at < %s ORDER BY updated_at ASC LIMIT %d",
+				"SELECT * FROM %i WHERE status = 'active' AND synced = 0 AND updated_at < %s ORDER BY updated_at ASC LIMIT %d",
+				$table,
 				$cutoff,
 				self::SWEEP_BATCH
 			)
@@ -608,7 +609,7 @@ class SellAIGo_Abandoned_Sync {
 			// grows with traffic. An unbounded DELETE on a store with a large
 			// backlog is a long-held lock on the table the checkout writes to.
 			// Whatever this run does not reach, the next one does.
-			$wpdb->prepare( "DELETE FROM {$table} WHERE updated_at < %s LIMIT %d", $gc_cutoff, self::GC_BATCH )
+			$wpdb->prepare( 'DELETE FROM %i WHERE updated_at < %s LIMIT %d', $table, $gc_cutoff, self::GC_BATCH )
 		);
 	}
 
@@ -761,7 +762,7 @@ class SellAIGo_Abandoned_Sync {
 		}
 		global $wpdb;
 		$row = $wpdb->get_row( // phpcs:ignore WordPress.DB
-			$wpdb->prepare( 'SELECT * FROM ' . self::table_name() . " WHERE session_key = %s AND status = 'active' AND synced = 0", $session_key )
+			$wpdb->prepare( "SELECT * FROM %i WHERE session_key = %s AND status = 'active' AND synced = 0", self::table_name(), $session_key )
 		);
 		if ( $row ) {
 			$this->push_row( $row );
@@ -784,7 +785,7 @@ class SellAIGo_Abandoned_Sync {
 		}
 		global $wpdb;
 		$row = $wpdb->get_row( // phpcs:ignore WordPress.DB
-			$wpdb->prepare( 'SELECT * FROM ' . self::table_name() . " WHERE session_key = %s AND status = 'active'", $session_key )
+			$wpdb->prepare( "SELECT * FROM %i WHERE session_key = %s AND status = 'active'", self::table_name(), $session_key )
 		);
 		return $row ? $this->push_row( $row ) : false;
 	}
@@ -807,7 +808,8 @@ class SellAIGo_Abandoned_Sync {
 		// the number beside it never moved.
 		$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB
 			$wpdb->prepare(
-				'SELECT * FROM ' . self::table_name() . " WHERE status = 'active' AND synced = 0 AND ( ( email IS NOT NULL AND email <> '' ) OR ( phone IS NOT NULL AND phone <> '' ) ) ORDER BY updated_at ASC LIMIT %d",
+				"SELECT * FROM %i WHERE status = 'active' AND synced = 0 AND ( ( email IS NOT NULL AND email <> '' ) OR ( phone IS NOT NULL AND phone <> '' ) ) ORDER BY updated_at ASC LIMIT %d",
+				self::table_name(),
 				$limit
 			)
 		);
@@ -840,7 +842,7 @@ class SellAIGo_Abandoned_Sync {
 		}
 		global $wpdb;
 		return $wpdb->get_row( // phpcs:ignore WordPress.DB
-			$wpdb->prepare( 'SELECT * FROM ' . self::table_name() . ' WHERE session_key = %s', $session_key )
+			$wpdb->prepare( 'SELECT * FROM %i WHERE session_key = %s', self::table_name(), $session_key )
 		);
 	}
 

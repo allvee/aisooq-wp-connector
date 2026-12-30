@@ -49,7 +49,7 @@ stage() {
 	shift
 	mkdir -p "$dir"
 	rsync -a --exclude='.DS_Store' --exclude='languages/README.md' "$@" \
-		assets includes languages LICENSE NOTICE.md readme.txt uninstall.php "$dir/"
+		assets includes languages LICENSE NOTICE.txt readme.txt uninstall.php "$dir/"
 	for required in \
 		assets/css/sellaigo-admin.css \
 		assets/css/sellaigo-app.css \
@@ -60,8 +60,8 @@ stage() {
 		includes/class-sellaigo-settings-fields.php; do
 		[[ -f "$dir/$required" ]] || fail "$required is missing from the package"
 	done
-	# Courier logos are the carriers' trademarks and are not shipped (NOTICE.md).
-	[[ ! -d "$dir/assets/img/couriers" ]] || fail "courier artwork is in the package, see NOTICE.md"
+	# Courier logos are the carriers' trademarks and are not shipped (NOTICE.txt).
+	[[ ! -d "$dir/assets/img/couriers" ]] || fail "courier artwork is in the package, see NOTICE.txt"
 }
 
 pack() {

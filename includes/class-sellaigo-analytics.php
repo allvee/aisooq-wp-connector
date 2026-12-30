@@ -254,7 +254,7 @@ class SellAIGo_Analytics {
 			$event['eventId'] = substr( sanitize_text_field( wp_unslash( $_POST['eventId'] ) ), 0, 64 );
 		}
 		if ( ! empty( $_POST['custom'] ) && is_scalar( $_POST['custom'] ) ) {
-			$custom = json_decode( wp_unslash( $_POST['custom'] ), true );
+			$custom = json_decode( wp_unslash( $_POST['custom'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON; sanitize_custom() cleans every value below.
 			if ( is_array( $custom ) ) {
 				$event['custom'] = $this->sanitize_custom( $custom );
 			}
@@ -289,7 +289,7 @@ class SellAIGo_Analytics {
 
 	/** Crude per-IP throttle for the public pixel proxy (120 events/min). */
 	private function rate_limited() {
-		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? preg_replace( '/[^0-9a-fA-F:.]/', '', wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '0';
+		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? preg_replace( '/[^0-9a-fA-F:.]/', '', sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) ) : '0';
 		$key = 'sellaigo_px_rl_' . md5( $ip );
 		$n   = (int) get_transient( $key );
 		if ( $n >= 120 ) {

@@ -431,12 +431,7 @@ class SellAIGo_Abandoned_Admin {
 						<span class="sellaigo-dim" title="<?php esc_attr_e( 'No BDCourier history for this number, or BDCourier is not configured for this store on the platform.', 'sellaigo-for-woocommerce' ); ?>"><?php esc_html_e( 'No data', 'sellaigo-for-woocommerce' ); ?></span>
 					<?php else : ?>
 						<?php
-						echo SellAIGo_Order_Courier::ratio_bar( // phpcs:ignore WordPress.Security.EscapeOutput -- ratio_bar() escapes.
-							$snap['ratio'],
-							$snap['parcels'],
-							$snap['success'],
-							$snap['cancelled']
-						);
+						echo SellAIGo_Order_Courier::ratio_bar( $snap['ratio'], $snap['parcels'], $snap['success'], $snap['cancelled'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ratio_bar() escapes.
 						?>
 					<?php endif; ?>
 
@@ -550,7 +545,6 @@ class SellAIGo_Abandoned_Admin {
 			list( $status_key, $status_label, $status_tone ) = $this->row_status( $row );
 			$is_active   = ( 'active' === $row->status );
 			$reachable   = ( ! empty( $row->email ) || ! empty( $row->phone ) );
-			$key_attr    = esc_attr( $row->session_key );
 			
 			$updated_ts = $row->updated_at ? strtotime( $row->updated_at . ' UTC' ) : 0;
 			if ( ! $updated_ts ) {
@@ -561,6 +555,7 @@ class SellAIGo_Abandoned_Admin {
 				$t_time = date_i18n( __( 'Y/m/d g:i:s A', 'sellaigo-for-woocommerce' ), $updated_ts );
 				
 				if ( $diff < DAY_IN_SECONDS ) {
+					/* translators: %s: a human-readable interval, e.g. "3 hours". */
 					$h_time = sprintf( __( '%s ago', 'sellaigo-for-woocommerce' ), human_time_diff( $updated_ts, $now ) );
 				} elseif ( gmdate( 'Y-m-d', $updated_ts ) === gmdate( 'Y-m-d', strtotime( '-1 day', $now ) ) ) {
 					$h_time = __( 'yesterday', 'sellaigo-for-woocommerce' );
@@ -570,8 +565,8 @@ class SellAIGo_Abandoned_Admin {
 				$updated_display = '<abbr title="' . esc_attr( $t_time ) . '">' . esc_html( ucfirst( $h_time ) ) . '</abbr>';
 			}
 ?>
-			<tr data-key="<?php echo $key_attr; ?>" data-status="<?php echo esc_attr( $row->status ); ?>">
-				<td class="sellaigo-cb-cell"><input type="checkbox" class="sellaigo-cb" value="<?php echo $key_attr; ?>" aria-label="<?php esc_attr_e( 'Select cart', 'sellaigo-for-woocommerce' ); ?>" /></td>
+			<tr data-key="<?php echo esc_attr( $row->session_key ); ?>" data-status="<?php echo esc_attr( $row->status ); ?>">
+				<td class="sellaigo-cb-cell"><input type="checkbox" class="sellaigo-cb" value="<?php echo esc_attr( $row->session_key ); ?>" aria-label="<?php esc_attr_e( 'Select cart', 'sellaigo-for-woocommerce' ); ?>" /></td>
 				<td class="sellaigo-cust-cell" data-label="<?php esc_attr_e( 'Customer', 'sellaigo-for-woocommerce' ); ?>">
 					<div class="sellaigo-td-val">
 						<div class="sellaigo-cust"><?php echo esc_html( $row->customer_name ? $row->customer_name : __( 'Anonymous', 'sellaigo-for-woocommerce' ) ); ?></div>
@@ -627,8 +622,7 @@ class SellAIGo_Abandoned_Admin {
 
 	// ── AJAX ────────────────────────────────────────────────────────────────
 
-	private function guard_ajax( $need_connection = false ) {
-		check_ajax_referer( self::NONCE, 'nonce' );
+	private function require_access( $need_connection = false ) {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'sellaigo-for-woocommerce' ) ), 403 );
 		}
@@ -642,14 +636,15 @@ class SellAIGo_Abandoned_Admin {
 			'status'  => isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : 'active', // phpcs:ignore WordPress.Security.NonceVerification
 			'search'  => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
 			'product' => isset( $_POST['product'] ) ? absint( wp_unslash( $_POST['product'] ) ) : 0, // phpcs:ignore WordPress.Security.NonceVerification
-			'from'    => isset( $_POST['from'] ) ? preg_replace( '/[^0-9\-]/', '', wp_unslash( $_POST['from'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
-			'to'      => isset( $_POST['to'] ) ? preg_replace( '/[^0-9\-]/', '', wp_unslash( $_POST['to'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
+			'from'    => isset( $_POST['from'] ) ? preg_replace( '/[^0-9\-]/', '', sanitize_text_field( wp_unslash( $_POST['from'] ) ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
+			'to'      => isset( $_POST['to'] ) ? preg_replace( '/[^0-9\-]/', '', sanitize_text_field( wp_unslash( $_POST['to'] ) ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
 		);
 	}
 
 	/** Filtered table rows (AJAX search / filter). */
 	public function ajax_query() {
-		$this->guard_ajax();
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_access();
 		$f        = $this->read_filters();
 		$currency = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'BDT';
 		$rows     = $this->rows( $f );
@@ -673,7 +668,8 @@ class SellAIGo_Abandoned_Admin {
 	 * lookup — the exact waste this whole feature exists to stop.
 	 */
 	public function ajax_courier() {
-		$this->guard_ajax( true );
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_access( true );
 		SellAIGo_Abandoned_Admin::flush_stats_cache();
 		$key = isset( $_POST['session_key'] ) ? sanitize_text_field( wp_unslash( $_POST['session_key'] ) ) : '';
 		$row = $this->abandoned->get_row( $key );
@@ -727,7 +723,8 @@ class SellAIGo_Abandoned_Admin {
 	/** Row action: convert | cancel | fake | reopen | delete. */
 	public function ajax_action() {
 		$op = isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		$this->guard_ajax( 'resync' === $op );
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_access( 'resync' === $op );
 		SellAIGo_Abandoned_Admin::flush_stats_cache();
 		$key = isset( $_POST['session_key'] ) ? sanitize_text_field( wp_unslash( $_POST['session_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( '' === $key ) {
@@ -776,7 +773,8 @@ class SellAIGo_Abandoned_Admin {
 	 */
 	public function ajax_bulk() {
 		$op = isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		$this->guard_ajax( 'resync' === $op );
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_access( 'resync' === $op );
 		SellAIGo_Abandoned_Admin::flush_stats_cache();
 		if ( 'resync' === $op && ! $this->settings->get( 'enable_abandoned' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Abandoned-cart sync is turned off in settings.', 'sellaigo-for-woocommerce' ) ) );
@@ -835,7 +833,8 @@ class SellAIGo_Abandoned_Admin {
 
 	/** Full cart detail (modal body). */
 	public function ajax_details() {
-		$this->guard_ajax();
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_access();
 		$key = isset( $_POST['session_key'] ) ? sanitize_text_field( wp_unslash( $_POST['session_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$row = $this->abandoned->get_row( $key );
 		if ( ! $row ) {
@@ -878,7 +877,7 @@ class SellAIGo_Abandoned_Admin {
 			<div class="sellaigo-dl-head">
 				<div>
 					<h3><?php echo esc_html( $row->customer_name ? $row->customer_name : __( 'Anonymous shopper', 'sellaigo-for-woocommerce' ) ); ?></h3>
-					<div class="sellaigo-dl-sub"><?php echo esc_html( sprintf( _n( '%d item', '%d items', $item_count, 'sellaigo-for-woocommerce' ), $item_count ) . ' · ' . $this->money( $row->subtotal, $currency ) ); ?></div>
+					<div class="sellaigo-dl-sub"><?php /* translators: %d: number of items in the cart. */ echo esc_html( sprintf( _n( '%d item', '%d items', $item_count, 'sellaigo-for-woocommerce' ), $item_count ) . ' · ' . $this->money( $row->subtotal, $currency ) ); ?></div>
 				</div>
 				<span class="sellaigo-badge <?php echo esc_attr( $status_tone ); ?>"><?php echo esc_html( $status_label ); ?></span>
 			</div>
@@ -952,7 +951,8 @@ class SellAIGo_Abandoned_Admin {
 	}
 
 	public function ajax_resync() {
-		$this->guard_ajax( true );
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_access( true );
 		SellAIGo_Abandoned_Admin::flush_stats_cache();
 		if ( ! $this->settings->get( 'enable_abandoned' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Abandoned-cart sync is turned off in settings.', 'sellaigo-for-woocommerce' ) ) );
@@ -987,8 +987,8 @@ class SellAIGo_Abandoned_Admin {
 			'status'  => isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : 'active', // phpcs:ignore WordPress.Security.NonceVerification
 			'search'  => isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
 			'product' => isset( $_GET['product'] ) ? absint( wp_unslash( $_GET['product'] ) ) : 0, // phpcs:ignore WordPress.Security.NonceVerification
-			'from'    => isset( $_GET['from'] ) ? preg_replace( '/[^0-9\-]/', '', wp_unslash( $_GET['from'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
-			'to'      => isset( $_GET['to'] ) ? preg_replace( '/[^0-9\-]/', '', wp_unslash( $_GET['to'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
+			'from'    => isset( $_GET['from'] ) ? preg_replace( '/[^0-9\-]/', '', sanitize_text_field( wp_unslash( $_GET['from'] ) ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
+			'to'      => isset( $_GET['to'] ) ? preg_replace( '/[^0-9\-]/', '', sanitize_text_field( wp_unslash( $_GET['to'] ) ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification
 		);
 		$allowed = array( 'all', 'active', 'pending', 'recovered', 'cancelled', 'fake' );
 		if ( ! in_array( $f['status'], $allowed, true ) ) {

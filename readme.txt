@@ -102,6 +102,12 @@ Deactivate the older plugin first. This one then takes over its settings, block 
 
 In this plugin: nothing is minified or compiled. Development is on [GitHub](https://github.com/allvee/aisooq-wp-connector).
 
+== Screenshots ==
+
+1. Connect your shop in three steps.
+2. Choose which checks run at checkout.
+3. Every refused checkout, with the reason, and one press to block or allow.
+
 == Changelog ==
 
 = 3.0.0 =

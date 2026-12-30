@@ -192,7 +192,7 @@
 	line-height: 20px;
 	-webkit-font-smoothing: antialiased;
 }
-body.toplevel_page_sellaigo-for-woocommerce,
+body.toplevel_page_sellaigo,
 body[class*="page_sellaigo-abandoned"],
 body[class*="page_sellaigo-blocked"],
 body[class*="page_sellaigo-failed"] {

@@ -103,7 +103,7 @@ class SellAIGo_Block_Beacon {
 	 */
 	private function rate_limited() {
 		$ip  = isset( $_SERVER['REMOTE_ADDR'] )
-			? preg_replace( '/[^0-9a-fA-F:.]/', '', wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
+			? preg_replace( '/[^0-9a-fA-F:.]/', '', sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) )
 			: '0';
 		$key = 'sellaigo_bcn_rl_' . md5( (string) $ip );
 		$n   = (int) get_transient( $key );

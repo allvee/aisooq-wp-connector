@@ -37,7 +37,7 @@
  * label-less icon passes a `label`, and gets `role="img"` and a <title> instead.
  *
  * Icons are Phosphor Icons (https://phosphoricons.com), MIT licensed —
- * see NOTICE.md.
+ * see NOTICE.txt.
  *
  * @package SellAIGo
  */
@@ -172,7 +172,7 @@ class SellAIGo_Icons {
 				_doing_it_wrong(
 					__METHOD__,
 					esc_html( sprintf( 'Unknown icon "%s".', $name ) ),
-					defined( 'SELLAIGO_VERSION' ) ? SELLAIGO_VERSION : '0.0.0'
+					'3.0.0'
 				);
 			}
 			return '';

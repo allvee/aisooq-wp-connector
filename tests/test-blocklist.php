@@ -393,4 +393,21 @@ class Test_Blocklist extends WP_UnitTestCase {
 	public function test_an_empty_checkout_is_not_blocked() {
 		$this->assertSame( '', SellAIGo_Blocklist::decide( '', '', '' )['decision'] );
 	}
+
+	/** The list has no switch: it must be enforced with every other check off. */
+	public function test_the_list_is_enforced_with_every_check_switched_off() {
+		update_option( SELLAIGO_OPTION, array( 'enable_fraud' => 0, 'courier_min_ratio' => 0, 'dup_order_block' => 0 ) );
+		SellAIGo_Blocklist::add( 'phone', '01712345678', 'block' );
+		SellAIGo_Blocklist::flush_caches();
+
+		$settings = new SellAIGo_Settings();
+		$logger   = new SellAIGo_Logger( $settings );
+		$fraud    = new SellAIGo_Fraud( $settings, new SellAIGo_Api_Client( $settings, $logger ), $logger );
+		$fraud->register();
+		$this->assertSame( 20, has_action( 'woocommerce_after_checkout_validation', array( $fraud, 'screen_classic' ) ) );
+
+		$errors = new WP_Error();
+		$fraud->screen_classic( array( 'billing_first_name' => 'Rahim', 'billing_phone' => '+880 1712-345678' ), $errors );
+		$this->assertContains( 'sellaigo_blocked', $errors->get_error_codes() );
+	}
 }

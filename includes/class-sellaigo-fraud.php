@@ -609,7 +609,7 @@ class SellAIGo_Fraud {
 		$listed = $this->blocklist_verdict( $name, $order->get_billing_phone(), $order->get_billing_email(), $order->get_id() );
 		if ( 'block' === $listed['decision'] ) {
 			if ( class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
-				throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'sellaigo_blocked', $this->with_contact( $listed['message'] ), 400 );
+				throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'sellaigo_blocked', $this->with_contact( $listed['message'] ), 400 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the Store API sends it as JSON text; the checkout escapes it.
 			}
 			$order->update_status( 'failed', $listed['message'] );
 			return;
@@ -629,7 +629,7 @@ class SellAIGo_Fraud {
 		if ( $dup_msg ) {
 			$this->record_block( 'duplicate', $dup_msg, $name, $order->get_billing_phone(), $order->get_billing_email(), $order->get_id() );
 			if ( class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
-				throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'sellaigo_duplicate_order', $this->with_contact( $dup_msg ), 400 );
+				throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'sellaigo_duplicate_order', $this->with_contact( $dup_msg ), 400 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the Store API sends it as JSON text; the checkout escapes it.
 			}
 			$order->update_status( 'failed', $dup_msg );
 			return;
@@ -647,7 +647,7 @@ class SellAIGo_Fraud {
 					if ( class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
 						throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
 							'sellaigo_fraud_blocked',
-							$this->with_contact( $this->message( $verdict ) ),
+							$this->with_contact( $this->message( $verdict ) ), // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the Store API sends it as JSON text; the checkout escapes it.
 							400
 						);
 					}
@@ -667,7 +667,7 @@ class SellAIGo_Fraud {
 		if ( $courier_msg ) {
 			$this->record_block( 'courier', $courier_msg, $name, $order->get_billing_phone(), $order->get_billing_email(), $order->get_id() );
 			if ( class_exists( '\Automattic\WooCommerce\StoreApi\Exceptions\RouteException' ) ) {
-				throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'sellaigo_courier_blocked', $this->with_contact( $courier_msg ), 400 );
+				throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException( 'sellaigo_courier_blocked', $this->with_contact( $courier_msg ), 400 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the Store API sends it as JSON text; the checkout escapes it.
 			}
 			$order->update_status( 'failed', $courier_msg );
 			return;
@@ -823,7 +823,7 @@ class SellAIGo_Fraud {
 	 */
 	private function preview_rate_limited() {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] )
-			? preg_replace( '/[^0-9a-fA-F:.]/', '', wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
+			? preg_replace( '/[^0-9a-fA-F:.]/', '', sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) )
 			: '0';
 		$key = 'sellaigo_fp_rl_' . md5( (string) $ip );
 		$n   = (int) get_transient( $key );

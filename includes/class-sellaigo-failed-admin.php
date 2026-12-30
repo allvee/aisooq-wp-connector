@@ -110,8 +110,7 @@ class SellAIGo_Failed_Admin {
 
 	// ── Guards ──────────────────────────────────────────────────────────────
 
-	private function guard() {
-		check_ajax_referer( self::NONCE, 'nonce' );
+	private function require_capability() {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'sellaigo-for-woocommerce' ) ), 403 );
 		}
@@ -191,7 +190,8 @@ class SellAIGo_Failed_Admin {
 	// ── Actions ─────────────────────────────────────────────────────────────
 
 	public function ajax_retry() {
-		$this->guard();
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_capability();
 		$order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
 		if ( ! $order_id ) {
 			wp_send_json_error( array( 'message' => __( 'Missing order.', 'sellaigo-for-woocommerce' ) ) );
@@ -212,7 +212,8 @@ class SellAIGo_Failed_Admin {
 	 * is exactly the blunt instrument this rebuild exists to replace.
 	 */
 	public function ajax_retry_all() {
-		$this->guard();
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_capability();
 		$offset  = isset( $_POST['offset'] ) ? absint( wp_unslash( $_POST['offset'] ) ) : 0;
 		$filters = self::read_filters( $_POST );
 		$res     = $this->sync->retry_failed( $offset, SellAIGo_Order_Sync::MAX_BULK_RETRY, $filters );
@@ -231,7 +232,8 @@ class SellAIGo_Failed_Admin {
 	 * had all been sent when only the first batch had.
 	 */
 	public function ajax_retry_selected() {
-		$this->guard();
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_capability();
 		$raw = isset( $_POST['order_ids'] ) ? (array) wp_unslash( $_POST['order_ids'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- reduced to positive integers below.
 		$ids = array();
 		foreach ( $raw as $value ) {

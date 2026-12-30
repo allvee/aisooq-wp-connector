@@ -223,7 +223,8 @@
 /* wp-admin prints its own "Thank you for creating with WordPress" bar below
    every screen. This page draws that line itself, as part of the design, so
    the stock one would say it twice. Hidden only here. */
-body.toplevel_page_sellaigo-for-woocommerce #wpfooter { display: none; }
+body.toplevel_page_sellaigo #wpfooter,
+body[class*="page_sellaigo-"] #wpfooter { display: none; }
 
 /* ── Search ─────────────────────────────────────────────────────────────── */
 .wrap.sellaigo .sellaigo-search { position: relative; }

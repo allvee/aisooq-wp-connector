@@ -17,7 +17,7 @@
 
 class Test_Packaging extends WP_UnitTestCase {
 
-	/** Courier logos are the carriers' trademarks — see NOTICE.md. */
+	/** Courier logos are the carriers' trademarks — see NOTICE.txt. */
 	public function test_no_courier_artwork_is_bundled() {
 		$this->assertFalse(
 			is_dir( SELLAIGO_DIR . 'assets/img/couriers' ),
@@ -42,7 +42,7 @@ class Test_Packaging extends WP_UnitTestCase {
 	 */
 	public function test_the_licence_and_notices_are_present() {
 		$this->assertFileExists( SELLAIGO_DIR . 'LICENSE' );
-		$this->assertFileExists( SELLAIGO_DIR . 'NOTICE.md' );
+		$this->assertFileExists( SELLAIGO_DIR . 'NOTICE.txt' );
 
 		$licence = (string) file_get_contents( SELLAIGO_DIR . 'LICENSE' );
 		$this->assertStringContainsString( 'GNU GENERAL PUBLIC LICENSE', $licence );
@@ -127,6 +127,16 @@ class Test_Packaging extends WP_UnitTestCase {
 				false !== strpos( $source, "'" . $hook . "'" ),
 				"README documents the hook `{$hook}`, but nothing in includes/ fires it."
 			);
+		}
+	}
+
+	/** Admin CSS names the settings screen by its body class, which holds the page's slug. */
+	public function test_the_stylesheets_name_the_real_settings_screen() {
+		foreach ( (array) glob( SELLAIGO_DIR . 'assets/css/*.css' ) as $file ) {
+			preg_match_all( '/toplevel_page_([a-z0-9_-]+)/', (string) file_get_contents( $file ), $m );
+			foreach ( $m[1] as $slug ) {
+				$this->assertSame( SellAIGo_Settings::PAGE_SLUG, $slug, basename( $file ) );
+			}
 		}
 	}
 }

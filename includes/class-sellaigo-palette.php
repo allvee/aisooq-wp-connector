@@ -204,7 +204,7 @@ class SellAIGo_Palette {
 					_doing_it_wrong(
 						__METHOD__,
 						esc_html( sprintf( 'Unknown palette colour "%s".', (string) $name ) ),
-						defined( 'SELLAIGO_VERSION' ) ? SELLAIGO_VERSION : '0.0.0'
+						'3.0.0'
 					);
 				}
 				continue;

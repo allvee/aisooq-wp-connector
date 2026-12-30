@@ -70,9 +70,7 @@ class SellAIGo_Blocklist_Admin {
 
 	// ── Guards ──────────────────────────────────────────────────────────────
 
-	/** Nonce + capability, in that order, before any side effect. */
-	private function guard() {
-		check_ajax_referer( self::NONCE, 'nonce' );
+	private function require_capability() {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'sellaigo-for-woocommerce' ) ), 403 );
 		}
@@ -81,7 +79,8 @@ class SellAIGo_Blocklist_Admin {
 	// ── Actions ─────────────────────────────────────────────────────────────
 
 	public function ajax_add() {
-		$this->guard();
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_capability();
 
 		$type  = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
 		$value = isset( $_POST['value'] ) && is_scalar( $_POST['value'] ) ? sanitize_text_field( wp_unslash( $_POST['value'] ) ) : '';
@@ -111,7 +110,8 @@ class SellAIGo_Blocklist_Admin {
 	}
 
 	public function ajax_remove() {
-		$this->guard();
+		check_ajax_referer( self::NONCE, 'nonce' );
+		$this->require_capability();
 		$id = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
 		if ( ! $id ) {
 			wp_send_json_error( array( 'message' => __( 'Missing entry.', 'sellaigo-for-woocommerce' ) ) );
