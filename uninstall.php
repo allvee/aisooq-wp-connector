@@ -65,7 +65,9 @@ function sellaigo_uninstall_site() {
 	foreach ( array( 'sellaigo_token', 'aisooq_token' ) as $transient ) {
 		delete_transient( $transient );
 	}
-	delete_transient( 'sellaigo_dashboard_stats' );
+	foreach ( array( 'dashboard_stats', 'ab_products', 'ab_stats', 'failed_count' ) as $cache ) {
+		delete_transient( 'sellaigo_' . $cache );
+	}
 	delete_site_transient( 'sellaigo_update_manifest' );
 	delete_site_transient( 'sellaigo_update_etag' );
 
