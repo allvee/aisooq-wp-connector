@@ -14,9 +14,10 @@ plugin had then (AI Sooq, `aisooq_*`).
 * **New: offers and limits.** Quantity offers with free delivery, a one-tick
   add-on, a button that stays on the screen, the most pieces in an order and the
   smallest order. A product can have its own or none.
-* **New: confirm by SMS.** A link after the order through SellAIGo, or a code
-  before it through an SMS plugin that answers `sellaigo_send_sms`. The order goes
-  on when no SMS can be sent.
+* **New: confirm by SMS.** A link after the order, or a code before it in the
+  order form, both with the SMS account set up in SellAIGo. An SMS plugin that
+  answers `sellaigo_send_sms` can send the code instead. The order goes on when no
+  SMS can be sent.
 * **New: couriers.** Book one order or many, follow and take back parcels, print
   labels, invoices and packing slips, show the parcel to the customer, text when
   an order is placed.

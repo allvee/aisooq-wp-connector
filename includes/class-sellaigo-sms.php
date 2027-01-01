@@ -3,9 +3,10 @@
  * SMS to the shop's customers, sent by SellAIGo from the sender the shop set up
  * there. No SMS account is typed into WordPress.
  *
- * SellAIGo texts only the number on an order it holds, never one this site
- * names. So a code for an order that does not exist yet needs another sender:
- * an SMS plugin the shop already has can offer itself with `sellaigo_send_sms`.
+ * SellAIGo writes this site's words only to the number on an order it holds,
+ * never to one this site names. A code for an order that does not exist yet is
+ * in SellAIGo's own words, or goes out through an SMS plugin the shop already
+ * has, which offers itself with `sellaigo_send_sms`.
  *
  * Every answer that is not a clear yes counts as "no SMS", and the order it
  * belonged to simply goes on.
@@ -60,12 +61,17 @@ class SellAIGo_Sms {
 		return 'yes' === $known;
 	}
 
+	/** Whether a number that has no order yet can be sent a code. */
+	public function can_send_codes() {
+		return self::can_text_strangers() || $this->ready();
+	}
+
 	/** Ask again, after the merchant changed something. */
 	public static function forget() {
 		delete_transient( self::READY_CACHE );
 	}
 
-	/** Whether something on this site can text a number that has no order yet. */
+	/** Whether an SMS plugin on this site offers to text a number that has no order yet. */
 	public static function can_text_strangers() {
 		return (bool) has_filter( 'sellaigo_send_sms' );
 	}
@@ -102,6 +108,14 @@ class SellAIGo_Sms {
 		if ( ! $order || ! $this->settings->is_active() || $order->has_status( array( 'cancelled', 'failed', 'refunded', 'trash' ) ) ) {
 			return;
 		}
+		$replaced = SellAIGo_Order_Confirm::replaces_placed_text( $order );
+		if ( null === $replaced && $try_no < self::TRIES ) {
+			$this->text_later( $order_id, $try_no );
+			return;
+		}
+		if ( $replaced ) {
+			return;
+		}
 		$text = mb_substr( self::fill( (string) SellAIGo_Parcel_Options::get( 'sms_placed_text' ), $order ), 0, self::MAX_LENGTH );
 		$res  = $this->api->post(
 			'/connect/orders/' . rawurlencode( (string) $order_id ) . '/sms',
@@ -112,8 +126,12 @@ class SellAIGo_Sms {
 			)
 		);
 		if ( is_wp_error( $res ) && $try_no < self::TRIES ) {
-			as_schedule_single_action( time() + 2 * MINUTE_IN_SECONDS * $try_no, self::PLACED_ACTION, array( (int) $order_id, $try_no + 1 ), SELLAIGO_AS_GROUP );
+			$this->text_later( $order_id, $try_no );
 		}
+	}
+
+	private function text_later( $order_id, $try_no ) {
+		as_schedule_single_action( time() + 2 * MINUTE_IN_SECONDS * $try_no, self::PLACED_ACTION, array( (int) $order_id, $try_no + 1 ), SELLAIGO_AS_GROUP );
 	}
 
 	/** Put the order's own words into `{shop}`, `{order}`, `{name}` and `{total}`. */

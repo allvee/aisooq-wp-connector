@@ -374,8 +374,12 @@ class SellAIGo_Order_Form {
 					);
 				}
 				$without_code = true;
-			} elseif ( ! $this->confirm->check_code( $input['challenge'], $input['code'], $input['phone'] ) ) {
-				return new WP_Error( 'code', SellAIGo_Order_Form_Options::text( 'code_wrong' ) );
+			} else {
+				$correct = $this->confirm->check_code( $input['challenge'], $input['code'], $input['phone'] );
+				if ( false === $correct ) {
+					return new WP_Error( 'code', SellAIGo_Order_Form_Options::text( 'code_wrong' ) );
+				}
+				$without_code = null === $correct;
 			}
 		}
 
@@ -387,7 +391,7 @@ class SellAIGo_Order_Form {
 			set_transient( $token_key, $order->get_id(), DAY_IN_SECONDS );
 		}
 		if ( $without_code ) {
-			$order->add_order_note( __( 'No SMS code was asked for: no SMS could be sent. The order went on without it.', 'sellaigo-for-woocommerce' ) );
+			$order->add_order_note( __( 'This order has no confirmed SMS code: the SMS could not be sent, or the code could not be checked. The order went on without it.', 'sellaigo-for-woocommerce' ) );
 		}
 		return array( 'redirect' => $order->get_checkout_order_received_url() );
 	}

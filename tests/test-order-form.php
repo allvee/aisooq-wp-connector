@@ -52,7 +52,7 @@ class Test_Order_Form extends WP_UnitTestCase {
 		$settings = new SellAIGo_Settings();
 		$logger   = new SellAIGo_Logger( $settings );
 		$api      = new SellAIGo_Api_Client( $settings, $logger );
-		return new SellAIGo_Order_Form( new SellAIGo_Order_Builder(), new SellAIGo_Fraud( $settings, $api, $logger ), new SellAIGo_Order_Confirm( $settings, $api ), $logger );
+		return new SellAIGo_Order_Form( new SellAIGo_Order_Builder(), new SellAIGo_Fraud( $settings, $api, $logger ), new SellAIGo_Order_Confirm( $settings, $api, new SellAIGo_Sms( $settings, $api ) ), $logger );
 	}
 
 	private function product( $price = 500, $stock = null, $name = 'Attar 6 ml' ) {
@@ -340,6 +340,86 @@ class Test_Order_Form extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A shop connected to SellAIGo, which answers as told.
+	 *
+	 * @param array $answers Path ending => status and body; filled as the test goes on.
+	 * @param array $calls   Path ending => bodies received.
+	 */
+	private function connect( array &$answers, array &$calls ) {
+		update_option( SELLAIGO_OPTION, array( 'active' => 1, 'dup_order_block' => 0, 'api_base' => 'https://api.example.test', 'sid' => 's1', 'client_id' => 'c', 'client_secret' => 's' ) );
+		set_transient( SELLAIGO_TOKEN_TRANSIENT, 'wat_test', 3600 );
+		SellAIGo_Sms::forget();
+		add_filter( 'pre_http_request', function ( $pre, $args, $url ) use ( &$answers, &$calls ) {
+			$path = preg_replace( '#^.*/api/v1#', '', (string) wp_parse_url( $url, PHP_URL_PATH ) );
+			if ( ! isset( $answers[ $path ] ) ) {
+				return $pre;
+			}
+			$calls[ $path ][] = isset( $args['body'] ) ? json_decode( $args['body'], true ) : null;
+			return array( 'response' => array( 'code' => $answers[ $path ][0], 'message' => '' ), 'headers' => array(), 'body' => wp_json_encode( $answers[ $path ][1] ) );
+		}, 20, 3 );
+	}
+
+	public function test_sellaigo_sends_and_checks_the_code_where_the_site_has_no_sms_plugin() {
+		$this->choose( array( 'confirm' => 'code' ) );
+		$calls   = array();
+		$answers = array(
+			'/connect/sms'               => array( 200, array( 'configured' => true ) ),
+			'/connect/order-codes'       => array( 200, array( 'sent' => true ) ),
+			'/connect/order-codes/check' => array( 200, array( 'correct' => false, 'message' => 'No.' ) ),
+		);
+		$this->connect( $answers, $calls );
+		$input  = $this->input( array( 'product_id' => $this->product()->get_id(), 'phone' => '01512345678' ) );
+		$before = $this->count_orders();
+
+		$asked = $this->form()->place( $input );
+		$this->assertArrayHasKey( 'challenge', $asked );
+		$this->assertSame( array( 'externalSource' => 'woocommerce', 'phone' => '01512345678', 'language' => 'en' ), $calls['/connect/order-codes'][0] );
+
+		$typed = array_merge( $input, array( 'challenge' => $asked['challenge'], 'code' => '123456' ) );
+		$this->assertSame( 'code', $this->form()->place( $typed )->get_error_code() );
+		$this->assertSame( 'code', $this->form()->place( array_merge( $typed, array( 'code' => '12' ) ) )->get_error_code() );
+		$this->assertCount( 1, $calls['/connect/order-codes/check'], 'Half a code is not worth a try.' );
+		$this->assertSame( $before, $this->count_orders(), 'Nothing is made before the code.' );
+
+		// A refusal there is not a way past the code.
+		$answers['/connect/order-codes/check'] = array( 429, array( 'message' => 'Slow down.' ) );
+		$this->assertSame( 'code', $this->form()->place( $typed )->get_error_code() );
+
+		$answers['/connect/order-codes/check'] = array( 200, array( 'correct' => true ) );
+		$this->assertArrayHasKey( 'redirect', $this->form()->place( $typed ) );
+		$this->assertSame( '123456', end( $calls['/connect/order-codes/check'] )['code'] );
+		$this->assertSame( 'code', $this->form()->place( $typed )->get_error_code(), 'Used up.' );
+	}
+
+	/** Only a number that has had its share is held back; a shop that cannot send never loses a sale. */
+	public function test_a_code_sellaigo_cannot_send_or_check_never_costs_the_order() {
+		$this->choose( array( 'confirm' => 'code' ) );
+		$calls   = array();
+		$answers = array( '/connect/sms' => array( 200, array( 'configured' => false ) ) );
+		$this->connect( $answers, $calls );
+		$place = function ( $last, array $more = array() ) {
+			return $this->form()->place( $this->input( $more + array( 'product_id' => $this->product()->get_id(), 'phone' => '0161234567' . $last ) ) );
+		};
+		$this->assertArrayHasKey( 'redirect', $place( 0 ) );
+		$this->assertArrayNotHasKey( '/connect/order-codes', $calls, 'No SMS account: nothing is asked of SellAIGo.' );
+
+		$answers['/connect/sms'] = array( 200, array( 'configured' => true ) );
+		SellAIGo_Sms::forget();
+		foreach ( array( array( 200, array( 'sent' => false, 'reason' => 'not_sent', 'message' => 'x' ) ), array( 404, array( 'message' => 'x' ) ), array( 500, array() ) ) as $i => $answer ) {
+			$answers['/connect/order-codes'] = $answer;
+			$this->assertArrayHasKey( 'redirect', $place( $i + 1 ) );
+		}
+		foreach ( array( 'wait', 'too_many' ) as $reason ) {
+			$answers['/connect/order-codes'] = array( 200, array( 'sent' => false, 'reason' => $reason, 'message' => 'Wait a minute.' ) );
+			$this->assertSame( 'Wait a minute.', $place( 5 )->get_error_message() );
+		}
+		$answers['/connect/order-codes']       = array( 200, array( 'sent' => true ) );
+		$answers['/connect/order-codes/check'] = array( 503, array( 'message' => 'x' ) );
+		$asked = $place( 6 );
+		$this->assertArrayHasKey( 'redirect', $place( 6, array( 'challenge' => $asked['challenge'], 'code' => '123456' ) ) );
+	}
+
+	/**
 	 * Confirmation is the merchant's choice. Until it is made the form carries no
 	 * trace of it, even where the site could send an SMS, and nothing is sent.
 	 */
@@ -366,6 +446,12 @@ class Test_Order_Form extends WP_UnitTestCase {
 		}
 		$this->assertArrayHasKey( 'redirect', $this->form()->place( $this->input( array( 'product_id' => $product->get_id() ) ) ) );
 		$this->assertSame( array(), $this->texts );
+		// Nor does a connected shop, with an SMS account there, ask SellAIGo for anything.
+		$calls   = array();
+		$answers = array_fill_keys( array( '/connect/sms', '/connect/order-codes' ), array( 200, array( 'configured' => true, 'sent' => true ) ) );
+		$this->connect( $answers, $calls );
+		$this->assertArrayHasKey( 'redirect', $this->form()->place( $this->input( array( 'product_id' => $product->get_id(), 'phone' => '01912345678' ) ) ) );
+		$this->assertSame( array(), $calls );
 		$id = $this->latest()->get_id();
 		$this->assertFalse( as_has_scheduled_action( SellAIGo_Order_Confirm::ASK_ACTION, array( $id, 1 ) ) );
 		$this->assertFalse( as_has_scheduled_action( SellAIGo_Sms::PLACED_ACTION, array( $id, 1 ) ) );

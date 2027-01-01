@@ -43,7 +43,7 @@ You decide whether a failed check refuses the order, puts it on hold or only add
 * See where each parcel is, take one back, show it to the customer, and mark the order completed when it is delivered.
 * Print labels, invoices and packing slips on A4, A5, A6 or a label printer.
 
-**Confirm by SMS**, if you choose: a link after the order, or a code before it where your site has an SMS plugin that sends one. When no SMS can be sent, the order goes on.
+**Confirm by SMS**, if you choose: a link after the order, or a code before it in the order form, with the SMS account you set up in SellAIGo. When no SMS can be sent, the order goes on.
 
 **Orders in your own Google Sheet**, if you choose, a row for each, through a script you paste into the sheet yourself.
 
@@ -82,6 +82,7 @@ This plugin connects to SellAIGo, the service it is made for. The connection is 
 * unfinished checkouts, if you switch that on: the cart and whatever contact details the visitor typed;
 * customers, products, categories, brands and redirects, if you switch those on;
 * which order to book with which courier, to take back, to print or to text about, when you use those. SellAIGo hands the name, phone, address and amount to the courier you chose, and the text to the SMS company you set up there;
+* the phone number typed into the order form, if you choose to ask for a code before the order. SellAIGo hands it, with the code, to the SMS company you set up there;
 * a phone number, when you ask for its courier record or switch on the courier check. SellAIGo looks it up with BDCourier and Bangladeshi courier companies.
 
 **SellAIGo storefront API** (`https://api.sellaigo.com`, or the address you enter) receives:

@@ -193,15 +193,46 @@ class Test_Parcels extends WP_UnitTestCase {
 		update_option( SellAIGo_Parcel_Options::OPTION, array( 'sms_placed' => 1, 'sms_placed_text' => '{name}, we have {order}.' ) );
 		$path = '/connect/orders/' . $order->get_id() . '/sms';
 		$this->answers[ $path ] = array( 200, array( 'queued' => true ) );
-		( new SellAIGo_Sms( new SellAIGo_Settings(), $this->api() ) )->text_placed( $order->get_id() );
+		$this->sms()->text_placed( $order->get_id() );
 		$body = $this->last_body( $path );
 		$this->assertSame( 'placed', $body['stage'] );
 		$this->assertSame( 'Karim, we have #' . $order->get_order_number() . '.', $body['text'] );
 		$this->assertArrayNotHasKey( 'to', $body );
 	}
 
+	/** A new order brings the customer one message. */
+	public function test_the_confirmation_sms_takes_the_place_of_the_placed_text() {
+		update_option( SellAIGo_Parcel_Options::OPTION, array( 'sms_placed' => 1 ) );
+		update_option( SellAIGo_Order_Form_Options::OPTION, array( 'confirm' => 'link' ) );
+		$this->answers['/sms'] = array( 200, array( 'queued' => true ) );
+		$texts = function () {
+			return count( array_filter( $this->calls, function ( $call ) {
+				return '/sms' === substr( $call['url'], -4 );
+			} ) );
+		};
+		$order = $this->order();
+		$this->sms()->text_placed( $order->get_id() );
+		$this->assertSame( 0, $texts(), 'Not settled yet.' );
+		$this->assertTrue( as_has_scheduled_action( SellAIGo_Sms::PLACED_ACTION, array( $order->get_id(), 2 ) ) );
+
+		$this->answers['/confirmation'] = array( 200, array( 'asked' => true, 'status' => 'pending' ) );
+		$this->confirm()->ask( $order->get_id() );
+		$this->sms()->text_placed( $order->get_id(), 2 );
+		$this->assertSame( 0, $texts() );
+
+		$known = $this->order();
+		$this->answers['/confirmation'] = array( 200, array( 'asked' => false, 'reason' => 'known_number' ) );
+		$this->confirm()->ask( $known->get_id() );
+		$this->sms()->text_placed( $known->get_id(), 2 );
+		$this->assertSame( 1, $texts(), 'Nobody was asked, so the order is acknowledged as usual.' );
+	}
+
+	private function sms() {
+		return new SellAIGo_Sms( new SellAIGo_Settings(), $this->api() );
+	}
+
 	private function confirm() {
-		return new SellAIGo_Order_Confirm( new SellAIGo_Settings(), $this->api() );
+		return new SellAIGo_Order_Confirm( new SellAIGo_Settings(), $this->api(), $this->sms() );
 	}
 
 	public function test_a_customer_who_cancels_from_the_link_cancels_the_order() {
@@ -231,14 +262,14 @@ class Test_Parcels extends WP_UnitTestCase {
 		$this->assertSame( 'confirmed', wc_get_order( $asked->get_id() )->get_meta( SellAIGo_Order_Confirm::META_STATE ) );
 	}
 
-	/** SellAIGo answers 400 to a WooCommerce shop until it offers this to one. */
+	/** SellAIGo refuses a shop that has its delivery module off, and one on an older server. */
 	public function test_where_the_link_is_not_offered_the_order_goes_on() {
 		$order = $this->order();
-		$this->answers[ '/connect/orders/' . $order->get_id() . '/confirmation' ] = array( 400, array( 'message' => 'Only a connected Shopify shop can ask for this.' ) );
+		$this->answers[ '/connect/orders/' . $order->get_id() . '/confirmation' ] = array( 403, array( 'message' => 'Delivery is switched off.' ) );
 		$this->confirm()->ask( $order->get_id() );
 		$order = wc_get_order( $order->get_id() );
 		$this->assertSame( 'processing', $order->get_status() );
-		$this->assertSame( '', $order->get_meta( SellAIGo_Order_Confirm::META_STATE ) );
+		$this->assertSame( 'not_asked', $order->get_meta( SellAIGo_Order_Confirm::META_STATE ) );
 		$this->assertStringContainsString( 'The order goes on as usual', $this->notes( $order ) );
 	}
 

@@ -17,9 +17,11 @@ class SellAIGo_Order_Confirm {
 
 	const ASK_ACTION = 'sellaigo_ask_confirmation';
 
-	/** Where a link stands on an order: waiting, confirmed, cancelled, no_reply. */
+	/** Where a link stands on an order: waiting, confirmed, cancelled, no_reply, or not_asked. */
 	const META_STATE = '_sellaigo_confirm_state';
 
+	/** Seconds the shopper waits for SellAIGo, which itself gives up on an SMS after five. */
+	const CODE_TIMEOUT   = 10;
 	const CODE_TTL       = 600;
 	const CODE_TRIES     = 5;
 	const CODES_PER_HOUR = 4;
@@ -32,10 +34,13 @@ class SellAIGo_Order_Confirm {
 	private $settings;
 	/** @var SellAIGo_Api_Client */
 	private $api;
+	/** @var SellAIGo_Sms */
+	private $sms;
 
-	public function __construct( SellAIGo_Settings $settings, SellAIGo_Api_Client $api ) {
+	public function __construct( SellAIGo_Settings $settings, SellAIGo_Api_Client $api, SellAIGo_Sms $sms ) {
 		$this->settings = $settings;
 		$this->api      = $api;
+		$this->sms      = $sms;
 	}
 
 	public function register() {
@@ -53,12 +58,12 @@ class SellAIGo_Order_Confirm {
 	/** Whether this number is asked for a code. */
 	public function wants_code( $phone ) {
 		return SellAIGo_Order_Form_Options::CONFIRM_CODE === SellAIGo_Order_Form_Options::get( 'confirm' )
-			&& SellAIGo_Sms::can_text_strangers()
+			&& $this->sms->can_send_codes()
 			&& ( ! SellAIGo_Order_Form_Options::get( 'confirm_new' ) || ! $this->has_kept_order( $phone ) );
 	}
 
 	/**
-	 * Send a code.
+	 * Send a code: with the SMS plugin this site has, else through SellAIGo.
 	 *
 	 * @param string $phone Canonical number.
 	 * @return string|WP_Error The challenge to answer; '' when no SMS could be
@@ -66,6 +71,34 @@ class SellAIGo_Order_Confirm {
 	 *         share of codes, which must not become a way past them.
 	 */
 	public function send_code( $phone ) {
+		return SellAIGo_Sms::can_text_strangers() ? $this->send_own_code( $phone ) : $this->send_sellaigo_code( $phone );
+	}
+
+	/** SellAIGo makes the code, keeps it and counts the tries; this site only remembers the number. */
+	private function send_sellaigo_code( $phone ) {
+		$res = $this->api->request( 'POST', '/connect/order-codes', self::code_request( $phone ), self::CODE_TIMEOUT );
+		if ( is_wp_error( $res ) ) {
+			return '';
+		}
+		if ( empty( $res['sent'] ) ) {
+			$held = isset( $res['reason'] ) && in_array( $res['reason'], array( 'wait', 'too_many' ), true );
+			return $held ? new WP_Error( $res['reason'], sanitize_text_field( $res['message'] ) ) : '';
+		}
+		$challenge = wp_generate_password( 32, false );
+		set_transient( self::challenge_key( $challenge ), array( 'phone' => $phone, 'sellaigo' => true ), self::CODE_TTL );
+		return $challenge;
+	}
+
+	private static function code_request( $phone ) {
+		return array(
+			'externalSource' => 'woocommerce',
+			'phone'          => $phone,
+			'language'       => SellAIGo_Order_Form_Options::language(),
+		);
+	}
+
+	/** @return string|WP_Error As send_code(). */
+	private function send_own_code( $phone ) {
 		$count_key = 'sellaigo_codes_' . md5( $phone );
 		$sent      = (int) get_transient( $count_key );
 		if ( $sent >= self::CODES_PER_HOUR ) {
@@ -92,11 +125,23 @@ class SellAIGo_Order_Confirm {
 	/**
 	 * Whether the code is the one sent to this number. A right answer is used
 	 * up; after too many wrong ones the code is dead.
+	 *
+	 * @return bool|null Null when SellAIGo could not be asked, which is no fault of the shopper's.
 	 */
 	public function check_code( $challenge, $code, $phone ) {
 		$key  = self::challenge_key( $challenge );
 		$kept = get_transient( $key );
-		if ( ! is_array( $kept ) || $kept['phone'] !== $phone || $kept['tries'] >= self::CODE_TRIES ) {
+		if ( ! is_array( $kept ) || $kept['phone'] !== $phone ) {
+			return false;
+		}
+		if ( ! empty( $kept['sellaigo'] ) ) {
+			$correct = $this->check_sellaigo_code( $code, $phone );
+			if ( $correct ) {
+				delete_transient( $key );
+			}
+			return $correct;
+		}
+		if ( $kept['tries'] >= self::CODE_TRIES ) {
 			return false;
 		}
 		if ( hash_equals( $kept['hash'], wp_hash( $challenge . '|' . $code ) ) ) {
@@ -106,6 +151,21 @@ class SellAIGo_Order_Confirm {
 		++$kept['tries'];
 		set_transient( $key, $kept, self::CODE_TTL );
 		return false;
+	}
+
+	/** @return bool|null As check_code(). */
+	private function check_sellaigo_code( $code, $phone ) {
+		if ( ! preg_match( '/^\d{6}$/', $code ) ) {
+			return false;
+		}
+		$res = $this->api->request( 'POST', '/connect/order-codes/check', self::code_request( $phone ) + array( 'code' => $code ), self::CODE_TIMEOUT );
+		if ( is_wp_error( $res ) ) {
+			// A refusal (4xx) must not become a way past the code; silence or a fault there may.
+			$data   = $res->get_error_data();
+			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
+			return $status >= 400 && $status < 500 ? false : null;
+		}
+		return ! empty( $res['correct'] );
 	}
 
 	private static function challenge_key( $challenge ) {
@@ -181,9 +241,11 @@ class SellAIGo_Order_Confirm {
 			as_schedule_single_action( time() + 2 * MINUTE_IN_SECONDS * $try_no, self::ASK_ACTION, array( (int) $order_id, $try_no + 1 ), SELLAIGO_AS_GROUP );
 			return;
 		}
+		$order->update_meta_data( self::META_STATE, 'not_asked' );
 		if ( 'known_number' !== $reason ) {
 			$order->add_order_note( self::not_asked_note( $reason ) );
 		}
+		$order->save();
 	}
 
 	/** `later` for a fault that may pass, `not_offered` for a clear no. */
@@ -206,6 +268,21 @@ class SellAIGo_Order_Confirm {
 			__( 'The customer was not asked by SMS to confirm: %s. The order goes on as usual.', 'sellaigo-for-woocommerce' ),
 			isset( $why[ $reason ] ) ? $why[ $reason ] : __( 'SellAIGo could not be reached', 'sellaigo-for-woocommerce' )
 		);
+	}
+
+	/**
+	 * Whether the confirmation SMS stands in for the "we have your order" one,
+	 * so that a new order brings one message.
+	 *
+	 * @return bool|null Null while it is not settled yet.
+	 */
+	public static function replaces_placed_text( WC_Order $order ) {
+		$state = $order->get_meta( self::META_STATE );
+		if ( '' !== $state ) {
+			return 'not_asked' !== $state;
+		}
+		$may_ask = SellAIGo_Order_Form_Options::CONFIRM_LINK === SellAIGo_Order_Form_Options::get( 'confirm' ) && self::is_waiting_cod( $order );
+		return $may_ask ? null : false;
 	}
 
 	private static function is_waiting_cod( WC_Order $order ) {

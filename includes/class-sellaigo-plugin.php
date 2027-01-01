@@ -163,7 +163,7 @@ class SellAIGo_Plugin {
 	 */
 	private function register_selling_tools() {
 		$sms     = new SellAIGo_Sms( $this->settings, $this->api );
-		$confirm = new SellAIGo_Order_Confirm( $this->settings, $this->api );
+		$confirm = new SellAIGo_Order_Confirm( $this->settings, $this->api, $sms );
 		$parcels = new SellAIGo_Parcels( $this->settings, $this->api, $this->order_sync, $this->logger );
 		$sheet   = new SellAIGo_Sheet( $this->logger );
 		$parts   = array(

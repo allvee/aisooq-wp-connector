@@ -25,7 +25,7 @@ class SellAIGo_Order_Form_Options {
 	const CONFIRM_LINK = 'link';
 
 	/** How long a confirmation link may work: SellAIGo's own limits. */
-	const LINK_HOURS_MIN = 1;
+	const LINK_HOURS_MIN = 2;
 	const LINK_HOURS_MAX = 168;
 
 	/** @return array<string,mixed> Every setting, off or empty. */

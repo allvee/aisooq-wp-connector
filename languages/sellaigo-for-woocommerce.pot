@@ -1301,9 +1301,6 @@ msgstr ""
 msgid "Your SMS company charges for each SMS. When none can be sent, the order goes on without it."
 msgstr ""
 
-msgid "No code is being sent: SellAIGo does not send codes for WordPress shops yet, and no SMS plugin on this site offers to (filter: sellaigo_send_sms). Orders go on as usual meanwhile."
-msgstr ""
-
 msgid "No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS. Orders go on as usual meanwhile."
 msgstr ""
 
@@ -1477,7 +1474,7 @@ msgstr ""
 msgid "Leave this empty"
 msgstr ""
 
-msgid "No SMS code was asked for: no SMS could be sent. The order went on without it."
+msgid "This order has no confirmed SMS code: the SMS could not be sent, or the code could not be checked. The order went on without it."
 msgstr ""
 
 msgid "Fee"

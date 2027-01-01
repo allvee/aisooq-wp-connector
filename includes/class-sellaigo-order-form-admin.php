@@ -176,10 +176,11 @@ class SellAIGo_Order_Form_Admin {
 			__( 'Confirm by SMS', 'sellaigo-for-woocommerce' ),
 			__( 'Your SMS company charges for each SMS. When none can be sent, the order goes on without it.', 'sellaigo-for-woocommerce' )
 		);
-		if ( SellAIGo_Order_Form_Options::CONFIRM_CODE === $o['confirm'] && ! SellAIGo_Sms::can_text_strangers() ) {
-			SellAIGo_Admin_Shell::note( 'warning-circle', __( 'No code is being sent: SellAIGo does not send codes for WordPress shops yet, and no SMS plugin on this site offers to (filter: sellaigo_send_sms). Orders go on as usual meanwhile.', 'sellaigo-for-woocommerce' ), 'warn' );
-		}
-		if ( SellAIGo_Order_Form_Options::CONFIRM_LINK === $o['confirm'] && ! $this->sms->ready() ) {
+		$can_send = array(
+			SellAIGo_Order_Form_Options::CONFIRM_CODE => array( $this->sms, 'can_send_codes' ),
+			SellAIGo_Order_Form_Options::CONFIRM_LINK => array( $this->sms, 'ready' ),
+		);
+		if ( isset( $can_send[ $o['confirm'] ] ) && ! call_user_func( $can_send[ $o['confirm'] ] ) ) {
 			SellAIGo_Admin_Shell::note( 'warning-circle', __( 'No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS. Orders go on as usual meanwhile.', 'sellaigo-for-woocommerce' ), 'warn' );
 		}
 		SellAIGo_Form_Fields::select(

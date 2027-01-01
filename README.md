@@ -57,7 +57,7 @@ SellAIGo for WooCommerce links a single WooCommerce store to the SellAIGo platfo
 
 **Parcels** (`class-sellaigo-parcels.php`) — Booking, cancelling, status and PDFs through `/connect`. Bulk booking runs in Action Scheduler and writes a refusal on its order. News is polled every ten minutes with a cursor.
 
-**Confirm by SMS** (`class-sellaigo-order-confirm.php`) — A link after the order, asked for at `/connect/orders/{id}/confirmation` and read back at `/connect/confirmations`; or a code before it, through the `sellaigo_send_sms` filter. Neither stops an order when no SMS can go out.
+**Confirm by SMS** (`class-sellaigo-order-confirm.php`) — A link after the order, asked for at `/connect/orders/{id}/confirmation` and read back at `/connect/confirmations`; or a code before it, sent and checked at `/connect/order-codes` unless an SMS plugin answers the `sellaigo_send_sms` filter. Neither stops an order when no SMS can go out.
 
 **Google Sheet** (`class-sellaigo-sheet.php`) — One row per order to an Apps Script web app the merchant publishes in their own account. The site holds the script's address and a key of its own making; rows are sent to `script.google.com` only.
 
@@ -284,6 +284,7 @@ uninstall.php                      Cleans options, token, cron, and the capture 
 | POST | `/connect/orders/print` | Labels, invoices, packing slips (PDF) | Admin |
 | GET | `/connect/sms` | Whether the store can send an SMS | Admin |
 | POST | `/connect/orders/:id/sms` | Text an order's customer | Admin |
+| POST | `/connect/order-codes`, `/connect/order-codes/check` | Send and check the order form's code | Admin |
 | POST / GET | `/connect/orders/:id/confirmation` · `/connect/confirmations` | Ask for a confirmation / read the answers | Admin |
 | POST | `/pixel/events` | Analytics events (fanned to Meta / TikTok / GA4) | Storefront |
 | POST | `/fraud/screen` | Screen a checkout | Storefront |
@@ -323,7 +324,7 @@ deprecated aliases, so a filter written against an older release keeps working.
 add_filter( 'sellaigo_trust_proxy_headers', '__return_true' );
 ```
 
-Send the order form's code with an SMS sender this site already has. Return true once the text was handed over:
+Send the order form's code with an SMS sender this site already has, in place of SellAIGo. Return true once the text was handed over:
 
 ```php
 add_filter( 'sellaigo_send_sms', function ( $sent, $phone, $text ) {
