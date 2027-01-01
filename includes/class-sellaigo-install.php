@@ -166,6 +166,7 @@ class SellAIGo_Install {
 		return array(
 			'_sellaigo_attribution',
 			'_sellaigo_cart_fingerprint',
+			'_sellaigo_confirm_state',
 			'_sellaigo_courier_checked_at',
 			'_sellaigo_courier_json',
 			'_sellaigo_courier_parcels',
@@ -174,11 +175,13 @@ class SellAIGo_Install {
 			'_sellaigo_cust_hash',
 			'_sellaigo_cust_platform_updated',
 			'_sellaigo_cust_synced_at',
+			'_sellaigo_form_offer',
 			'_sellaigo_fraud_flagged',
 			'_sellaigo_fraud_layer',
 			'_sellaigo_fraud_reason',
 			'_sellaigo_last_attempt_at',
 			'_sellaigo_order_id',
+			'_sellaigo_parcel',
 			'_sellaigo_platform_customer_id',
 			'_sellaigo_platform_id',
 			'_sellaigo_prod_hash',
@@ -265,6 +268,10 @@ class SellAIGo_Install {
 		SELLAIGO_PRODUCT_DELETE_ACTION,
 		SELLAIGO_ABANDONED_PUSH_ACTION,
 		'sellaigo_content_refresh',
+		SellAIGo_Sms::PLACED_ACTION,
+		SellAIGo_Order_Confirm::ASK_ACTION,
+		SellAIGo_Parcels::BOOK_ACTION,
+		SellAIGo_Sheet::ACTION,
 	);
 
 	public static function deactivate() {

@@ -574,6 +574,38 @@ class SellAIGo_Fraud {
 	}
 
 	/**
+	 * The same questions for an order that does not come through a checkout
+	 * page: the plugin's own order form.
+	 *
+	 * While the connection is paused only the shop's own list and the
+	 * repeat-order guard are asked. Both answer from this site alone.
+	 *
+	 * @param array $data Details named as WooCommerce's checkout names them.
+	 * @return string Why the order is refused, or '' to let it through.
+	 */
+	public function refusal_for( array $data ) {
+		if ( $this->settings->is_active() ) {
+			$errors = new WP_Error();
+			$this->screen_classic( $data, $errors );
+			return trim( wp_strip_all_tags( $errors->get_error_message() ) );
+		}
+		try {
+			$listed = $this->blocklist_verdict( $data['billing_first_name'], $data['billing_phone'], $data['billing_email'] );
+			if ( 'block' === $listed['decision'] ) {
+				return $listed['message'];
+			}
+			$repeat = 'allow' === $listed['decision'] ? '' : $this->duplicate_block_message( $data['billing_phone'], $data['billing_email'] );
+			if ( '' !== $repeat ) {
+				$this->record_block( 'duplicate', $repeat, $data['billing_first_name'], $data['billing_phone'], $data['billing_email'] );
+			}
+			return trim( wp_strip_all_tags( $repeat ) );
+		} catch ( \Throwable $e ) {
+			$this->logger->error( 'Order form screen error (allowing the order): ' . $e->getMessage() );
+			return '';
+		}
+	}
+
+	/**
 	 * Store API (block) checkout.
 	 *
 	 * @param WC_Order $order

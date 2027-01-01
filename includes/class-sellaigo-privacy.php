@@ -360,7 +360,7 @@ class SellAIGo_Privacy {
 			return;
 		}
 		$content = '<p>' . __(
-			'This site uses SellAIGo for WooCommerce, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms.',
+			'This site uses SellAIGo for WooCommerce, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms. If parcels are booked with it, the name, phone number, address and amount go to the courier. If orders are written to a Google Sheet, the same details go to Google.',
 			'sellaigo-for-woocommerce'
 		) . '</p>';
 		wp_add_privacy_policy_content( __( 'SellAIGo for WooCommerce', 'sellaigo-for-woocommerce' ), wp_kses_post( $content ) );

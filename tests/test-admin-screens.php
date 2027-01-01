@@ -43,8 +43,13 @@ class Test_Admin_Screens extends WP_UnitTestCase {
 	private function screens() {
 		$logger = new SellAIGo_Logger( $this->settings );
 		$api    = new SellAIGo_Api_Client( $this->settings, $logger );
+		$sms    = new SellAIGo_Sms( $this->settings, $api );
+		$sync   = new SellAIGo_Order_Sync( $this->settings, $api, $logger );
 
 		return array(
+			SellAIGo_Order_Form_Admin::PAGE_SLUG => new SellAIGo_Order_Form_Admin( $this->settings, $sms ),
+			SellAIGo_Parcels_Admin::PAGE_SLUG   => new SellAIGo_Parcels_Admin( $this->settings, new SellAIGo_Parcels( $this->settings, $api, $sync, $logger ), $sms ),
+			SellAIGo_Sheet_Admin::PAGE_SLUG     => new SellAIGo_Sheet_Admin( $this->settings, new SellAIGo_Sheet( $logger ) ),
 			SellAIGo_Blocklist_Admin::PAGE_SLUG => new SellAIGo_Blocklist_Admin( $logger, $this->settings ),
 			SellAIGo_Failed_Admin::PAGE_SLUG    => new SellAIGo_Failed_Admin( $this->settings, new SellAIGo_Order_Sync( $this->settings, $api, $logger ), $logger ),
 			SellAIGo_Abandoned_Admin::PAGE_SLUG => new SellAIGo_Abandoned_Admin( $this->settings, new SellAIGo_Abandoned_Sync( $this->settings, $api, $logger ), $logger ),

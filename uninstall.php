@@ -33,8 +33,12 @@ function sellaigo_uninstall_site() {
 		'sellaigo_table_missing',
 		'sellaigo_failed_count',
 		'sellaigo_blocklist_notice',
+		'sellaigo_order_form',
+		'sellaigo_parcels',
+		'sellaigo_sheet',
 		// Sync cursors and caches.
 		'sellaigo_poll_cursor',
+		'sellaigo_parcel_cursor',
 		'sellaigo_customer_cursor',
 		'sellaigo_prod_pull_cursor',
 		'sellaigo_redirect_cursor',
@@ -65,7 +69,7 @@ function sellaigo_uninstall_site() {
 	foreach ( array( 'sellaigo_token', 'aisooq_token' ) as $transient ) {
 		delete_transient( $transient );
 	}
-	foreach ( array( 'dashboard_stats', 'ab_products', 'ab_stats', 'failed_count' ) as $cache ) {
+	foreach ( array( 'dashboard_stats', 'ab_products', 'ab_stats', 'failed_count', 'sms_ready', 'couriers' ) as $cache ) {
 		delete_transient( 'sellaigo_' . $cache );
 	}
 	delete_site_transient( 'sellaigo_update_manifest' );
@@ -104,13 +108,16 @@ function sellaigo_uninstall_site() {
 	// scheduled minutes before uninstall would keep being retried against a
 	// callback that no longer exists.
 	if ( function_exists( 'as_unschedule_all_actions' ) ) {
-		foreach ( array( 'sellaigo_sync_order', 'sellaigo_sync_customer', 'sellaigo_sync_term', 'sellaigo_sync_product', 'sellaigo_delete_product', 'sellaigo_abandoned_push', 'sellaigo_content_refresh' ) as $action ) {
+		foreach ( array( 'sellaigo_sync_order', 'sellaigo_sync_customer', 'sellaigo_sync_term', 'sellaigo_sync_product', 'sellaigo_delete_product', 'sellaigo_abandoned_push', 'sellaigo_content_refresh', 'sellaigo_text_placed', 'sellaigo_ask_confirmation', 'sellaigo_book_parcel', 'sellaigo_sheet_row' ) as $action ) {
 			// Hook only, no group: with both set this fell through to an exact
 			// match on EMPTY args, and every job here carries args, so it removed
 			// nothing. See SellAIGo_Install::deactivate() for the full story.
 			as_unschedule_all_actions( $action );
 		}
 	}
+
+	// A product's own choices for the order form.
+	delete_metadata( 'post', 0, '_sellaigo_form_offer', '', true );
 
 	// Per-user sync bookkeeping. Order meta is deliberately kept (see above),
 	// but user meta maps this store's users onto a platform we're disconnecting.

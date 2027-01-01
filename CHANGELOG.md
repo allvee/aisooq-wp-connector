@@ -4,6 +4,25 @@ Every version, newest first. `readme.txt` carries only the recent ones: the
 WordPress.org directory reads that file. Entries before 3.0.0 use the names the
 plugin had then (AI Sooq, `aisooq_*`).
 
+## Unreleased
+
+* **New: an order form on the product page.** One name box, phone, full address and
+  a note; inline or in a popup, Bangla or English, or anywhere with
+  `[sellaigo_order_form product="123"]`. It makes an ordinary cash-on-delivery
+  order: the shop's prices, stock, delivery zones and fraud rules, one order for a
+  double tap. The district is read from the address.
+* **New: offers and limits.** Quantity offers with free delivery, a one-tick
+  add-on, a button that stays on the screen, the most pieces in an order and the
+  smallest order. A product can have its own or none.
+* **New: confirm by SMS.** A link after the order through SellAIGo, or a code
+  before it through an SMS plugin that answers `sellaigo_send_sms`. The order goes
+  on when no SMS can be sent.
+* **New: couriers.** Book one order or many, follow and take back parcels, print
+  labels, invoices and packing slips, show the parcel to the customer, text when
+  an order is placed.
+* **New: orders in the merchant's own Google Sheet**, through a script of theirs.
+* Every one of these is off until it is switched on.
+
 ## 3.0.2
 
 * The new SellAIGo logo and colours.

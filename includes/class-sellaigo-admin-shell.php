@@ -62,14 +62,17 @@ class SellAIGo_Admin_Shell {
 	/**
 	 * Every SellAIGo screen, in menu order.
 	 *
-	 * ONE list, because each screen has to draw links to the other three and
-	 * four hand-kept copies of that is how a renamed screen keeps its old name
-	 * on three pages. Keyed by page slug so a caller can say "everything but
+	 * ONE list, because each screen has to draw links to all the others
+	 * and hand-kept copies of that are how a renamed screen keeps its old name
+	 * on the rest. Keyed by page slug so a caller can say "everything but
 	 * me" without matching on a label.
 	 */
 	public static function screens() {
 		return array(
 			SellAIGo_Settings::PAGE_SLUG        => array( 'icon' => 'gear',                'label' => __( 'Settings', 'sellaigo-for-woocommerce' ) ),
+			SellAIGo_Order_Form_Admin::PAGE_SLUG => array( 'icon' => 'basket',             'label' => __( 'Order form', 'sellaigo-for-woocommerce' ) ),
+			SellAIGo_Parcels_Admin::PAGE_SLUG   => array( 'icon' => 'truck',               'label' => __( 'Couriers', 'sellaigo-for-woocommerce' ) ),
+			SellAIGo_Sheet_Admin::PAGE_SLUG     => array( 'icon' => 'list-checks',         'label' => __( 'Google Sheets', 'sellaigo-for-woocommerce' ) ),
 			SellAIGo_Blocklist_Admin::PAGE_SLUG => array( 'icon' => 'shield-slash',        'label' => __( 'Blocked', 'sellaigo-for-woocommerce' ) ),
 			SellAIGo_Failed_Admin::PAGE_SLUG    => array( 'icon' => 'warning-circle',      'label' => __( 'Failed syncs', 'sellaigo-for-woocommerce' ) ),
 			SellAIGo_Abandoned_Admin::PAGE_SLUG => array( 'icon' => 'shopping-cart-simple', 'label' => __( 'Abandoned carts', 'sellaigo-for-woocommerce' ) ),
@@ -77,7 +80,7 @@ class SellAIGo_Admin_Shell {
 	}
 
 	/**
-	 * The other three screens, as sidebar links.
+	 * The other screens, as sidebar links.
 	 *
 	 * @param string $current The slug of the screen asking. Omitted from the result.
 	 */

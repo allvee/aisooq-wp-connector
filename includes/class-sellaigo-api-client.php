@@ -33,6 +33,9 @@ class SellAIGo_Api_Client {
 	 */
 	const TIMEOUT_INTERACTIVE = 5;
 
+	/** A PDF of fifty labels is drawn while an operator waits for it. */
+	const TIMEOUT_FILE = 60;
+
 	/** Used when a 429 carries no `Retry-After` — matches the platform's 60s window. */
 	const RATE_LIMIT_FALLBACK = 60;
 
@@ -148,9 +151,11 @@ class SellAIGo_Api_Client {
 	 * @param array|null $body
 	 * @param bool       $auth
 	 * @param bool       $retry  internal — false on the retry pass
-	 * @return array|WP_Error
+	 * @param int        $timeout Seconds.
+	 * @param bool       $raw    Return the body as it came, for a file.
+	 * @return array|string|WP_Error
 	 */
-	private function send( $base, $method, $path, $body, $auth, $retry = true, $timeout = self::TIMEOUT ) {
+	private function send( $base, $method, $path, $body, $auth, $retry = true, $timeout = self::TIMEOUT, $raw = false ) {
 		if ( '' === $this->settings->get_sid() ) {
 			return new WP_Error( 'sellaigo_not_configured', __( 'Missing Store SID.', 'sellaigo-for-woocommerce' ) );
 		}
@@ -187,7 +192,7 @@ class SellAIGo_Api_Client {
 			// Token expired or app re-enabled — mint fresh and retry once.
 			delete_transient( SELLAIGO_TOKEN_TRANSIENT );
 			$this->get_token( true );
-			return $this->send( $base, $method, $path, $body, $auth, false, $timeout );
+			return $this->send( $base, $method, $path, $body, $auth, false, $timeout, $raw );
 		}
 
 		$decoded = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -217,6 +222,9 @@ class SellAIGo_Api_Client {
 				: 'HTTP ' . $code;
 			$this->logger->error( $method . ' ' . $path . ' -> ' . $msg );
 			return new WP_Error( 'sellaigo_http_' . $code, $msg, array( 'status' => $code, 'body' => $decoded ) );
+		}
+		if ( $raw ) {
+			return wp_remote_retrieve_body( $response );
 		}
 		return is_array( $decoded ) ? $decoded : array();
 	}
@@ -284,6 +292,15 @@ class SellAIGo_Api_Client {
 
 	public function post( $path, $body ) {
 		return $this->request( 'POST', $path, $body );
+	}
+
+	/**
+	 * A file SellAIGo makes, such as a PDF of labels. Drawn while the caller waits.
+	 *
+	 * @return string|WP_Error Its bytes.
+	 */
+	public function download( $path, $body ) {
+		return $this->send( $this->admin_base(), 'POST', $path, $body, true, true, self::TIMEOUT_FILE, true );
 	}
 
 	/**

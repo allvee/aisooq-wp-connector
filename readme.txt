@@ -28,6 +28,27 @@ SellAIGo for WooCommerce connects your shop to your own store on [SellAIGo](http
 
 You decide whether a failed check refuses the order, puts it on hold or only adds a note. Every check is off until you switch it on. Your own list and the repeat-order check work inside your shop and send nothing anywhere. If SellAIGo cannot be reached, the order goes through: a problem on our side never closes your checkout.
 
+**An order form on the product page**
+
+* **Four things and nothing else:** name, phone number, full address and a note. The customer pays on delivery, and the order is an ordinary WooCommerce order.
+* On the page or in a popup, in Bangla or English, with an order button that stays on the screen if you want one. Put it anywhere with `[sellaigo_order_form product="123"]`.
+* **Delivery charge from the address.** The district is read from what the customer wrote, so nobody picks one from a list.
+* **Offers:** take more and save, free delivery from a number of pieces, and one more product with one tick.
+* **Limits:** the most pieces of a product in one order, and the smallest order you accept.
+* Prices, stock, your block list and your fraud rules are checked by your shop when the order is placed, and a double tap makes one order.
+
+**Couriers**
+
+* Book one order or many from the orders list, with the courier accounts you connected in SellAIGo.
+* See where each parcel is, take one back, show it to the customer, and mark the order completed when it is delivered.
+* Print labels, invoices and packing slips on A4, A5, A6 or a label printer.
+
+**Confirm by SMS**, if you choose: a link after the order, or a code before it where your site has an SMS plugin that sends one. When no SMS can be sent, the order goes on.
+
+**Orders in your own Google Sheet**, if you choose, a row for each, through a script you paste into the sheet yourself.
+
+All of these are off until you switch them on.
+
 **Your shop in SellAIGo**
 
 * **Orders** appear in SellAIGo as they come in, and are updated, not doubled, when something changes.
@@ -38,7 +59,7 @@ You decide whether a failed check refuses the order, puts it on hold or only add
 
 Sending happens in the background with automatic retries, so your checkout never waits for it.
 
-**You need a SellAIGo account** for everything except your own list and the repeat-order check.
+**You need a SellAIGo account** for everything except your own list, the repeat-order check, the order form and the Google Sheet.
 
 == Installation ==
 
@@ -52,7 +73,7 @@ Nothing leaves your site before step 4. Once you are connected, new orders are s
 
 == External services ==
 
-This plugin connects to SellAIGo, the service it is made for. It contacts no other service. The connection is made only after you enter your own credentials.
+This plugin connects to SellAIGo, the service it is made for. The connection is made only after you enter your own credentials. It contacts one other service, Google, and only if you set up the Google Sheet.
 
 **SellAIGo admin API** (`https://api.admin.sellaigo.com`, or the address you enter) receives:
 
@@ -60,6 +81,7 @@ This plugin connects to SellAIGo, the service it is made for. It contacts no oth
 * each new or changed order, if order sending is on: items, prices, notes, payment and delivery method, the customer's name, phone, email and addresses, IP address, browser, and how the visitor reached your shop (landing page, referrer, campaign tags and ad click ids from first-party cookies);
 * unfinished checkouts, if you switch that on: the cart and whatever contact details the visitor typed;
 * customers, products, categories, brands and redirects, if you switch those on;
+* which order to book with which courier, to take back, to print or to text about, when you use those. SellAIGo hands the name, phone, address and amount to the courier you chose, and the text to the SMS company you set up there;
 * a phone number, when you ask for its courier record or switch on the courier check. SellAIGo looks it up with BDCourier and Bangladeshi courier companies.
 
 **SellAIGo storefront API** (`https://api.sellaigo.com`, or the address you enter) receives:
@@ -67,6 +89,8 @@ This plugin connects to SellAIGo, the service it is made for. It contacts no oth
 * the name, phone and address typed at checkout, with the visitor's IP address and browser, if you switch on checkout screening;
 * shop events (page view, product view, add to cart, checkout, purchase) with the visitor's IP address, browser and ad cookies, if you switch on analytics. SellAIGo passes these to the ad and analytics accounts you connected there, such as Meta, TikTok and Google;
 * requests for the content you show with the shortcodes. These carry your Store SID and nothing about the visitor.
+
+**Google Apps Script** (`https://script.google.com`, which answers from `https://script.googleusercontent.com`) receives, only if you switch the sheet on: each order's number, date, status, products, amounts, note and parcel, with the customer's name, phone and address. They go to a script you published in your own Google account. Google's [terms](https://policies.google.com/terms) and [privacy policy](https://policies.google.com/privacy).
 
 SellAIGo's [terms of service](https://sellaigo.com/en/terms) and [privacy policy](https://sellaigo.com/en/privacy).
 
@@ -76,11 +100,15 @@ The plugin adds a suggested text to your site's privacy policy guide, and takes 
 
 = Does it work without a SellAIGo account? =
 
-Partly. Your own block and allow list and the repeat-order check run inside your shop. Everything else needs a SellAIGo store.
+Partly. Your own block and allow list, the repeat-order check, the order form and the Google Sheet run inside your shop. Everything else needs a SellAIGo store.
 
 = Can it turn away a real customer? =
 
 Any rule can. Each one is off until you switch it on, a refused customer always sees how to reach you, every refusal is recorded with its reason, and a number on your allow list passes all the checks. Choose "on hold" instead of "refuse" while you are learning which rules suit your shop.
+
+= Can the order form take part of the money in advance? =
+
+No. WooCommerce's payment methods charge an order's whole total, and the plugin does not work around that. A customer who wants to pay first can use your ordinary checkout.
 
 = Do my products have to match the ones in SellAIGo? =
 

@@ -129,6 +129,8 @@ class SellAIGo_Plugin {
 		$this->abandoned_admin->register();
 		$this->order_courier->register();
 
+		$this->register_selling_tools();
+
 		if ( $this->settings->is_active() ) {
 			// Attribution was constructed but never registered, so its
 			// enqueue + checkout-snapshot hooks never bound and every order
@@ -150,6 +152,34 @@ class SellAIGo_Plugin {
 
 		// Self-heal cron schedules after a plugin update (activation may not run).
 		SellAIGo_Install::schedule_crons();
+	}
+
+	/**
+	 * The order form, parcels, texts and the sheet.
+	 *
+	 * Registered whether or not the connection is active: each is off until
+	 * switched on, the form and the sheet need no connection at all, and the
+	 * rest ask for it themselves and say so when it is missing.
+	 */
+	private function register_selling_tools() {
+		$sms     = new SellAIGo_Sms( $this->settings, $this->api );
+		$confirm = new SellAIGo_Order_Confirm( $this->settings, $this->api );
+		$parcels = new SellAIGo_Parcels( $this->settings, $this->api, $this->order_sync, $this->logger );
+		$sheet   = new SellAIGo_Sheet( $this->logger );
+		$parts   = array(
+			$sms,
+			$confirm,
+			$parcels,
+			$sheet,
+			new SellAIGo_Offers(),
+			new SellAIGo_Order_Form( new SellAIGo_Order_Builder(), $this->fraud, $confirm, $this->logger ),
+			new SellAIGo_Order_Form_Admin( $this->settings, $sms ),
+			new SellAIGo_Parcels_Admin( $this->settings, $parcels, $sms ),
+			new SellAIGo_Sheet_Admin( $this->settings, $sheet ),
+		);
+		foreach ( $parts as $part ) {
+			$part->register();
+		}
 	}
 
 	/** @return SellAIGo_Api_Client */

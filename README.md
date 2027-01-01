@@ -53,6 +53,14 @@ SellAIGo for WooCommerce links a single WooCommerce store to the SellAIGo platfo
 
 **SEO redirects + robots** — Platform-managed 301/302 redirects are applied on the storefront via `template_redirect` (exact and trailing-slash match), and robots disallow rules are appended through the `robots_txt` filter.
 
+**Order form** (`class-sellaigo-order-form.php`) — Name, phone, address and note on the product page or through `[sellaigo_order_form]`; off by default and independent of the connection. `SellAIGo_Order_Builder` works the price out from WooCommerce's products, zones and the offers in `class-sellaigo-offers.php`, once for the figures shown and again when the order is placed, and makes the order without touching the shopper's cart. `SellAIGo_Fraud::refusal_for()` asks the same questions as the checkout. A database lock per phone number and a token per page make one order of a double tap.
+
+**Parcels** (`class-sellaigo-parcels.php`) — Booking, cancelling, status and PDFs through `/connect`. Bulk booking runs in Action Scheduler and writes a refusal on its order. News is polled every ten minutes with a cursor.
+
+**Confirm by SMS** (`class-sellaigo-order-confirm.php`) — A link after the order, asked for at `/connect/orders/{id}/confirmation` and read back at `/connect/confirmations`; or a code before it, through the `sellaigo_send_sms` filter. Neither stops an order when no SMS can go out.
+
+**Google Sheet** (`class-sellaigo-sheet.php`) — One row per order to an Apps Script web app the merchant publishes in their own account. The site holds the script's address and a key of its own making; rows are sent to `script.google.com` only.
+
 ### Sync matrix
 
 | Entity | WC → Platform | Platform → WC | SEO fields |
@@ -270,6 +278,13 @@ uninstall.php                      Cleans options, token, cron, and the capture 
 | POST / GET | `/connect/products` | Two-way product / variant sync | Admin |
 | GET | `/connect/redirects` | Fetch managed 301/302 redirects | Admin |
 | GET | `/connect/robots` | Fetch robots disallow rules | Admin |
+| GET | `/connect/couriers` | Couriers the store can book with | Admin |
+| POST | `/connect/orders/:id/ship` · `/cancel-parcel` | Book a parcel / take it back | Admin |
+| GET | `/connect/shipments` | Parcel news | Admin |
+| POST | `/connect/orders/print` | Labels, invoices, packing slips (PDF) | Admin |
+| GET | `/connect/sms` | Whether the store can send an SMS | Admin |
+| POST | `/connect/orders/:id/sms` | Text an order's customer | Admin |
+| POST / GET | `/connect/orders/:id/confirmation` · `/connect/confirmations` | Ask for a confirmation / read the answers | Admin |
 | POST | `/pixel/events` | Analytics events (fanned to Meta / TikTok / GA4) | Storefront |
 | POST | `/fraud/screen` | Screen a checkout | Storefront |
 | GET | `/content/:type[/:handle]` | Content for the shortcodes (no OAuth token) | Storefront |
@@ -306,6 +321,14 @@ deprecated aliases, so a filter written against an older release keeps working.
 ```php
 // Example: a store behind Cloudflare, where the real client IP is in a header.
 add_filter( 'sellaigo_trust_proxy_headers', '__return_true' );
+```
+
+Send the order form's code with an SMS sender this site already has. Return true once the text was handed over:
+
+```php
+add_filter( 'sellaigo_send_sms', function ( $sent, $phone, $text ) {
+    return my_sms_plugin_send( $phone, $text );
+}, 10, 3 );
 ```
 
 ## Notes

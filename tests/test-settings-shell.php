@@ -132,6 +132,9 @@ class Test_Settings_Shell extends WP_UnitTestCase {
 		$this->assertSame(
 			array(
 				SellAIGo_Settings::PAGE_SLUG,
+				SellAIGo_Order_Form_Admin::PAGE_SLUG,
+				SellAIGo_Parcels_Admin::PAGE_SLUG,
+				SellAIGo_Sheet_Admin::PAGE_SLUG,
 				SellAIGo_Blocklist_Admin::PAGE_SLUG,
 				SellAIGo_Failed_Admin::PAGE_SLUG,
 				SellAIGo_Abandoned_Admin::PAGE_SLUG,
@@ -151,7 +154,7 @@ class Test_Settings_Shell extends WP_UnitTestCase {
 		foreach ( array_keys( SellAIGo_Admin_Shell::screens() ) as $slug ) {
 			$others = SellAIGo_Admin_Shell::other_screens( $slug );
 
-			$this->assertCount( 3, $others, "{$slug} should see exactly the other three screens." );
+			$this->assertCount( count( SellAIGo_Admin_Shell::screens() ) - 1, $others, "{$slug} should see every other screen." );
 			foreach ( $others as $link ) {
 				$this->assertStringEndsNotWith(
 					'page=' . $slug,

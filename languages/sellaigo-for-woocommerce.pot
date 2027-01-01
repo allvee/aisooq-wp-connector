@@ -1,4 +1,4 @@
-# Copyright (C) 2026 SellAIGo
+# Copyright (C) 2027 SellAIGo
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -480,6 +480,15 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+msgid "Order form"
+msgstr ""
+
+msgid "Couriers"
+msgstr ""
+
+msgid "Google Sheets"
+msgstr ""
+
 msgid "Blocked"
 msgstr ""
 
@@ -951,6 +960,24 @@ msgstr ""
 msgid "%1$d queued, %2$d could not be retried. Reloading…"
 msgstr ""
 
+msgid "Search for a product"
+msgstr ""
+
+msgid "Pieces"
+msgstr ""
+
+msgid "Saving"
+msgstr ""
+
+msgid "Counted in"
+msgstr ""
+
+msgid "Free delivery"
+msgstr ""
+
+msgid "Percent"
+msgstr ""
+
 msgid "Need help completing your order? Reach us:"
 msgstr ""
 
@@ -1000,6 +1027,50 @@ msgstr ""
 #. translators: %s: comma-separated list of database table names.
 #, php-format
 msgid "SellAIGo for WooCommerce could not create these database tables: %s. The features that depend on them are disabled until this is fixed — check the database user's CREATE TABLE permission, then deactivate and reactivate the plugin."
+msgstr ""
+
+msgid "Ordered with the SellAIGo order form. Payment to be made upon delivery."
+msgstr ""
+
+msgid "Cash on delivery"
+msgstr ""
+
+msgid "SellAIGo asked the customer by SMS to confirm this order."
+msgstr ""
+
+msgid "no SMS sender is set up in SellAIGo"
+msgstr ""
+
+msgid "this customer does not take SMS"
+msgstr ""
+
+msgid "the order has no mobile number"
+msgstr ""
+
+msgid "the order is already confirmed in SellAIGo"
+msgstr ""
+
+msgid "SellAIGo does not offer it to this shop yet"
+msgstr ""
+
+#. translators: %s: reason, e.g. "the order has no mobile number".
+#, php-format
+msgid "The customer was not asked by SMS to confirm: %s. The order goes on as usual."
+msgstr ""
+
+msgid "SellAIGo could not be reached"
+msgstr ""
+
+msgid "The customer cancelled this order from the SMS link."
+msgstr ""
+
+msgid "Nobody answered the SMS link in time, so the order was cancelled."
+msgstr ""
+
+msgid "The customer confirmed this order from the SMS link."
+msgstr ""
+
+msgid "The customer did not answer the confirmation SMS."
 msgstr ""
 
 msgid "Unknown courier"
@@ -1131,6 +1202,284 @@ msgstr ""
 msgid "Order #%s — courier history"
 msgstr ""
 
+msgid "Saved."
+msgstr ""
+
+msgid "Form"
+msgstr ""
+
+msgid "The customer writes a name, a phone number, the full address and a note, and pays on delivery. It becomes an ordinary WooCommerce order."
+msgstr ""
+
+msgid "Show the order form on product pages"
+msgstr ""
+
+msgid "Hide the \"Add to cart\" button where the form is shown"
+msgstr ""
+
+msgid "Keep an order button at the bottom of the screen"
+msgstr ""
+
+msgid "Where"
+msgstr ""
+
+msgid "On the page, under the product"
+msgstr ""
+
+msgid "In a popup, behind a button"
+msgstr ""
+
+msgid "Anywhere else: [sellaigo_order_form product=\"123\"]"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Same as the site"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Button"
+msgstr ""
+
+msgid "Button colour"
+msgstr ""
+
+msgid "Delivery charge"
+msgstr ""
+
+msgid "Worked out from the address"
+msgstr ""
+
+msgid "The customer chooses, when there are several"
+msgstr ""
+
+msgid "Charges come from WooCommerce, Settings, Shipping. The district is read from the address."
+msgstr ""
+
+msgid "Quantity offers"
+msgstr ""
+
+msgid "For every product ordered with the form. A product can have its own, or none, under Product data, Order form."
+msgstr ""
+
+msgid "One-tick add-on"
+msgstr ""
+
+msgid "Product to offer"
+msgstr ""
+
+msgid "Shown only while it is in stock."
+msgstr ""
+
+msgid "Percent off"
+msgstr ""
+
+msgid "Limits"
+msgstr ""
+
+msgid "0 means no limit."
+msgstr ""
+
+msgid "Most pieces of one product in an order"
+msgstr ""
+
+msgid "Holds in the ordinary cart too."
+msgstr ""
+
+msgid "Smallest order, before delivery"
+msgstr ""
+
+msgid "How often one person may order is set under Settings, Fraud & courier (repeat orders)."
+msgstr ""
+
+msgid "Confirm by SMS"
+msgstr ""
+
+msgid "Your SMS company charges for each SMS. When none can be sent, the order goes on without it."
+msgstr ""
+
+msgid "No code is being sent: SellAIGo does not send codes for WordPress shops yet, and no SMS plugin on this site offers to (filter: sellaigo_send_sms). Orders go on as usual meanwhile."
+msgstr ""
+
+msgid "No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS. Orders go on as usual meanwhile."
+msgstr ""
+
+msgid "Ask the customer"
+msgstr ""
+
+msgid "Do not ask"
+msgstr ""
+
+msgid "For a code, before the order (order form only)"
+msgstr ""
+
+msgid "With a link, after the order (every cash-on-delivery order)"
+msgstr ""
+
+msgid "Only numbers with no earlier order that went ahead"
+msgstr ""
+
+msgid "Hours the link works"
+msgstr ""
+
+msgid "Cancel the order when nobody answers the link in that time"
+msgstr ""
+
+msgid "Same as the shop"
+msgstr ""
+
+msgid "Its own, below"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Most pieces in an order"
+msgstr ""
+
+msgid "0 follows the shop."
+msgstr ""
+
+msgid "Order now, pay when you receive it"
+msgstr ""
+
+msgid "Order now"
+msgstr ""
+
+msgid "Your name"
+msgstr ""
+
+msgid "Full address"
+msgstr ""
+
+msgid "House, road, area and district"
+msgstr ""
+
+msgid "Order note (optional)"
+msgstr ""
+
+msgid "Choose an option"
+msgstr ""
+
+msgid "Quantity"
+msgstr ""
+
+msgid "One less"
+msgstr ""
+
+msgid "One more"
+msgstr ""
+
+msgid "Delivery"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "Discount"
+msgstr ""
+
+msgid "Pay in cash when your parcel arrives."
+msgstr ""
+
+msgid "Placing your order…"
+msgstr ""
+
+#. translators: 1: quantity, 2: saving, e.g. "10%" or "৳100".
+#, php-format
+msgid "Take %1$d, save %2$s"
+msgstr ""
+
+#. translators: %d: quantity.
+#, php-format
+msgid "Take %d, free delivery"
+msgstr ""
+
+#. translators: 1: quantity, 2: saving, e.g. "10%" or "৳100".
+#, php-format
+msgid "Take %1$d, save %2$s and get free delivery"
+msgstr ""
+
+#. translators: 1: product name, 2: price.
+#, php-format
+msgid "Add %1$s for %2$s"
+msgstr ""
+
+msgid "Please write your name."
+msgstr ""
+
+msgid "Please write a correct mobile number."
+msgstr ""
+
+msgid "Please write your full address."
+msgstr ""
+
+msgid "Please choose an option."
+msgstr ""
+
+msgid "Please choose your delivery area."
+msgstr ""
+
+msgid "This product cannot be ordered right now."
+msgstr ""
+
+#. translators: %d: pieces left.
+#, php-format
+msgid "Only %d left in stock."
+msgstr ""
+
+#. translators: %d: most pieces allowed.
+#, php-format
+msgid "You can order at most %d in one order."
+msgstr ""
+
+#. translators: %s: amount of money.
+#, php-format
+msgid "The smallest order is %s."
+msgstr ""
+
+msgid "Too many tries. Please wait a few minutes and try again."
+msgstr ""
+
+msgid "The page was open for a long time. Please reload it and try again."
+msgstr ""
+
+msgid "Your order could not be placed. Please try again."
+msgstr ""
+
+#. translators: %s: phone number, partly hidden.
+#, php-format
+msgid "We sent a code to %s. Write it here to place the order."
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Confirm order"
+msgstr ""
+
+msgid "The code is not correct."
+msgstr ""
+
+#. translators: 1: shop name, 2: code.
+#, php-format
+msgid "%1$s: your order code is %2$s. It works for 10 minutes."
+msgstr ""
+
+#. translators: 1: shop name, 2: order number, 3: amount.
+#, php-format
+msgid "%1$s: please confirm your order %2$s, %3$s cash on delivery."
+msgstr ""
+
+msgid "Leave this empty"
+msgstr ""
+
+msgid "No SMS code was asked for: no SMS could be sent. The order went on without it."
+msgstr ""
+
 msgid "Fee"
 msgstr ""
 
@@ -1173,6 +1522,219 @@ msgid "Syncing…"
 msgstr ""
 
 msgid "Sync failed"
+msgstr ""
+
+msgid "A4, one on a sheet"
+msgstr ""
+
+msgid "A4, two on a sheet"
+msgstr ""
+
+msgid "A4, four on a sheet"
+msgstr ""
+
+msgid "A4, six on a sheet"
+msgstr ""
+
+msgid "A5"
+msgstr ""
+
+msgid "A6"
+msgstr ""
+
+msgid "Label printer, 4 × 6 inch"
+msgstr ""
+
+msgid "Label printer, 75 × 100 mm"
+msgstr ""
+
+msgid "{shop}: we have your order {order}, {total} in all. Thank you."
+msgstr ""
+
+msgid "Parcel"
+msgstr ""
+
+msgid "Book"
+msgstr ""
+
+msgid "SellAIGo: book parcels (default courier)"
+msgstr ""
+
+#. translators: %s: courier name.
+#, php-format
+msgid "SellAIGo: book with %s"
+msgstr ""
+
+msgid "SellAIGo: print labels"
+msgstr ""
+
+msgid "SellAIGo: print invoices"
+msgstr ""
+
+msgid "SellAIGo: print packing slips"
+msgstr ""
+
+#. translators: %d: number of orders.
+#, php-format
+msgid "%d parcel is being booked. Reload this page in a minute; a refusal is written on its order."
+msgid_plural "%d parcels are being booked. Reload this page in a minute; a refusal is written on its order."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Track the parcel"
+msgstr ""
+
+msgid "Take the parcel back"
+msgstr ""
+
+msgid "Default courier"
+msgstr ""
+
+msgid "Label"
+msgstr ""
+
+msgid "Invoice"
+msgstr ""
+
+msgid "Packing slip"
+msgstr ""
+
+msgid "Booking…"
+msgstr ""
+
+msgid "SellAIGo could not be reached. Try again."
+msgstr ""
+
+msgid "Press again to take it back"
+msgstr ""
+
+msgid "Nothing to print."
+msgstr ""
+
+#. translators: %d: most orders in one print.
+#, php-format
+msgid "Print up to %d orders at a time."
+msgstr ""
+
+msgid "SellAIGo sent no PDF. Try again."
+msgstr ""
+
+msgid "Parcels"
+msgstr ""
+
+msgid "Book one order or many from the orders list, and see where each parcel is. News comes about every ten minutes."
+msgstr ""
+
+msgid "Book and follow parcels here"
+msgstr ""
+
+msgid "Mark the order completed when the courier delivers it"
+msgstr ""
+
+msgid "Show the parcel to the customer, on the order page and in emails"
+msgstr ""
+
+msgid "Your couriers"
+msgstr ""
+
+msgid "Your accounts with the couriers are kept in SellAIGo, never in WordPress."
+msgstr ""
+
+msgid "Not connected"
+msgstr ""
+
+msgid "In use, default"
+msgstr ""
+
+msgid "In use"
+msgstr ""
+
+msgid "Connected, switched off"
+msgstr ""
+
+msgid "Connect couriers in SellAIGo"
+msgstr ""
+
+msgid "Labels and invoices"
+msgstr ""
+
+msgid "Drawn with the template you chose in SellAIGo, under Settings, Invoice templates."
+msgstr ""
+
+msgid "Paper for labels"
+msgstr ""
+
+msgid "Paper for invoices and packing slips"
+msgstr ""
+
+msgid "Texts to the customer"
+msgstr ""
+
+msgid "Once an SMS sender is set up in SellAIGo, SellAIGo itself texts the customer when a parcel is with the courier, out for delivery, delivered or returned. Here you can add one when the order is placed. Your SMS company charges for each."
+msgstr ""
+
+msgid "No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS."
+msgstr ""
+
+msgid "Text the customer when an order is placed"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "{shop}, {order}, {name} and {total} are filled in."
+msgstr ""
+
+msgid "Waiting for the courier"
+msgstr ""
+
+msgid "Booked"
+msgstr ""
+
+msgid "With the courier"
+msgstr ""
+
+msgid "On the way"
+msgstr ""
+
+msgid "Out for delivery"
+msgstr ""
+
+msgid "Partly delivered"
+msgstr ""
+
+msgid "Parcel cancelled"
+msgstr ""
+
+msgid "On hold at the courier"
+msgstr ""
+
+msgid "Connect the shop to SellAIGo first."
+msgstr ""
+
+msgid "This order has a parcel already."
+msgstr ""
+
+msgid "This order is closed, so no parcel can be booked for it."
+msgstr ""
+
+msgid "This order has no parcel."
+msgstr ""
+
+#. translators: %s: why the courier or SellAIGo refused.
+#, php-format
+msgid "No parcel was booked: %s"
+msgstr ""
+
+#. translators: 1: courier, 2: parcel status, 3: tracking code.
+#, php-format
+msgid "Parcel, %1$s: %2$s. %3$s"
+msgstr ""
+
+msgid "The courier delivered the parcel."
+msgstr ""
+
+msgid "Choose at least one order."
 msgstr ""
 
 msgid "SellAIGo for WooCommerce — abandoned carts"
@@ -1233,7 +1795,7 @@ msgstr ""
 msgid "Carts already mirrored to the SellAIGo platform must be erased there separately."
 msgstr ""
 
-msgid "This site uses SellAIGo for WooCommerce, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms."
+msgid "This site uses SellAIGo for WooCommerce, which sends order, customer, cart and analytics data to the SellAIGo platform so the store can be managed from there. That includes names, e-mail addresses, phone numbers, delivery addresses and cart contents — for incomplete checkouts as well as completed orders. Analytics events may be forwarded on to third-party advertising platforms. If parcels are booked with it, the name, phone number, address and amount go to the courier. If orders are written to a Google Sheet, the same details go to Google."
 msgstr ""
 
 msgid "WooCommerce not available."
@@ -1774,6 +2336,57 @@ msgid "Verifying…"
 msgstr ""
 
 msgid "Queueing…"
+msgstr ""
+
+msgid "That is not the address of a published Google script. It starts with https://script.google.com/macros/s/ and ends with /exec."
+msgstr ""
+
+msgid "Saved, but the script did not answer as it should. Paste the script below again and publish it with access for \"Anyone\"."
+msgstr ""
+
+msgid "Orders in your Google Sheet"
+msgstr ""
+
+msgid "Each order becomes a row, and the row follows its status. Customer names, phone numbers and addresses go to your own Google account."
+msgstr ""
+
+msgid "Send orders to the sheet"
+msgstr ""
+
+msgid "Web app URL"
+msgstr ""
+
+msgid "Once, in the sheet"
+msgstr ""
+
+msgid "Open your sheet, then Extensions, Apps Script."
+msgstr ""
+
+msgid "Delete what is there, paste the script below and save."
+msgstr ""
+
+msgid "Press Deploy, New deployment, Web app. Run it as yourself, with access for \"Anyone\"."
+msgstr ""
+
+msgid "Copy the Web app URL into the box above."
+msgstr ""
+
+msgid "Script"
+msgstr ""
+
+msgid "The key in it belongs to this shop. Share the script with nobody."
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Payment"
+msgstr ""
+
+msgid "The address is not one of a published Google script."
+msgstr ""
+
+msgid "The script did not accept it. Paste the newest script into the sheet and publish it again with access for \"Anyone\"."
 msgstr ""
 
 msgid "Updated from SellAIGo."

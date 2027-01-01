@@ -1,0 +1,160 @@
+/* The order form on a product page. Every colour but the accent comes from the
+   theme (currentColor), so the form sits in a light shop and a dark one alike. */
+
+.sellaigo-of {
+	--sof-line: color-mix(in srgb, currentColor 22%, transparent);
+	--sof-soft: color-mix(in srgb, currentColor 6%, transparent);
+	--sof-err: #c62828;
+	--sof-gap: 12px;
+	--sof-radius: 8px;
+	margin: 16px 0;
+	clear: both;
+}
+.sellaigo-form-only form.cart { display: none; }
+
+.sellaigo-of__form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sof-gap);
+	max-width: 480px;
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var(--sof-line);
+	border-radius: var(--sof-radius);
+	box-sizing: border-box;
+}
+.sellaigo-of__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sof-gap); }
+.sellaigo-of__title { margin: 0; font-size: 1.15em; line-height: 1.4; }
+.sellaigo-of__fields { display: flex; flex-direction: column; gap: var(--sof-gap); }
+.sellaigo-of [hidden] { display: none; }
+
+.sellaigo-of__field { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sellaigo-of__field label,
+.sellaigo-of__field legend { padding: 0; font-weight: 600; font-size: .95em; }
+.sellaigo-of__field input[type="text"],
+.sellaigo-of__field input[type="number"],
+.sellaigo-of__field select,
+.sellaigo-of__field textarea {
+	width: 100%;
+	min-height: 44px;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--sof-line);
+	border-radius: var(--sof-radius);
+	background: transparent;
+	color: inherit;
+	/* Below 16px an iPhone zooms the page when a box is tapped. */
+	font: inherit;
+	font-size: 16px;
+	box-sizing: border-box;
+}
+.sellaigo-of__field textarea { resize: vertical; }
+.sellaigo-of__field [aria-invalid="true"] { border-color: var(--sof-err); }
+.sellaigo-of :focus-visible { outline: 2px solid var(--sof-accent); outline-offset: 2px; }
+.sellaigo-of__error,
+.sellaigo-of__message { color: var(--sof-err); font-size: .9em; }
+.sellaigo-of__error:empty,
+.sellaigo-of__message:empty { display: none; }
+.sellaigo-of__trap { position: absolute; left: -9999px; }
+
+.sellaigo-of__field--qty { flex-flow: row wrap; align-items: center; justify-content: space-between; }
+.sellaigo-of__field--qty .sellaigo-of__error { flex-basis: 100%; }
+.sellaigo-of__qty { display: flex; gap: 6px; }
+.sellaigo-of .sellaigo-of__qty input { width: 64px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.sellaigo-of .sellaigo-of__qty button,
+.sellaigo-of .sellaigo-of__close {
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid var(--sof-line);
+	border-radius: var(--sof-radius);
+	background: transparent;
+	color: inherit;
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.sellaigo-of__tiers { display: flex; flex-wrap: wrap; gap: 8px; }
+.sellaigo-of .sellaigo-of__tier {
+	flex: 1 1 140px;
+	min-height: 44px;
+	padding: 8px 12px;
+	border: 1px solid var(--sof-line);
+	border-radius: var(--sof-radius);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: .95em;
+	cursor: pointer;
+}
+.sellaigo-of .sellaigo-of__tier[aria-pressed="true"] { border-color: var(--sof-accent); box-shadow: inset 0 0 0 1px var(--sof-accent); }
+
+.sellaigo-of__areas label,
+.sellaigo-of__upsell { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; cursor: pointer; }
+.sellaigo-of__upsell { padding: 8px 12px; border: 1px dashed var(--sof-line); border-radius: var(--sof-radius); }
+.sellaigo-of__upsell img { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; margin: 0; }
+.sellaigo-of input[type="checkbox"],
+.sellaigo-of input[type="radio"] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--sof-accent); }
+
+.sellaigo-of__sum { margin: 0; padding: 12px; border-radius: var(--sof-radius); background: var(--sof-soft); }
+.sellaigo-of__sum > div { display: flex; justify-content: space-between; gap: var(--sof-gap); padding: 3px 0; }
+.sellaigo-of__sum dt,
+.sellaigo-of__sum dd { margin: 0; padding: 0; font-weight: 400; }
+.sellaigo-of__sum dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sellaigo-of__sum > div:last-child { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--sof-line); }
+.sellaigo-of__sum > div:last-child :is(dt, dd) { font-weight: 700; }
+.sellaigo-of__sum.is-busy { opacity: .55; }
+
+.sellaigo-of .sellaigo-of__submit,
+.sellaigo-of .sellaigo-of__open {
+	min-height: 50px;
+	padding: 12px 20px;
+	border: 0;
+	border-radius: var(--sof-radius);
+	background: var(--sof-accent);
+	color: var(--sof-on-accent);
+	font: inherit;
+	font-weight: 700;
+	font-size: 1.05em;
+	cursor: pointer;
+}
+.sellaigo-of .sellaigo-of__submit { width: 100%; }
+.sellaigo-of .sellaigo-of__submit:disabled { opacity: .6; cursor: default; }
+.sellaigo-of > .sellaigo-of__open { width: 100%; max-width: 480px; }
+.sellaigo-of__cod { margin: 0; text-align: center; font-size: .9em; }
+
+.sellaigo-of__dialog {
+	width: min(480px, calc(100vw - 24px));
+	max-height: calc(100dvh - 24px);
+	padding: 0;
+	border: 0;
+	border-radius: 12px;
+	background: Canvas;
+	color: CanvasText;
+	color-scheme: light;
+	overflow: auto;
+}
+.sellaigo-of__dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.sellaigo-of__dialog .sellaigo-of__form { border: 0; max-width: none; }
+
+.sellaigo-of__sticky {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 999;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sof-gap);
+	padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+	background: Canvas;
+	color: CanvasText;
+	color-scheme: light;
+	box-shadow: 0 -2px 12px rgb(0 0 0 / 15%);
+}
+.sellaigo-of__stickyname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.sellaigo-of .sellaigo-of__sticky .sellaigo-of__open { min-height: 44px; padding: 8px 20px; flex: none; }
+@media (max-width: 600px) {
+	.sellaigo-of__stickyname { display: none; }
+	.sellaigo-of .sellaigo-of__sticky .sellaigo-of__open { flex: 1; }
+}
