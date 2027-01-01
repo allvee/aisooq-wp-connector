@@ -15,9 +15,13 @@ plugin had then (AI Sooq, `aisooq_*`).
   add-on, a button that stays on the screen, the most pieces in an order and the
   smallest order. A product can have its own or none.
 * **New: confirm by SMS.** A link after the order, or a code before it in the
-  order form, both with the SMS account set up in SellAIGo. An SMS plugin that
+  order form, both through SellAIGo. An SMS plugin that
   answers `sellaigo_send_sms` can send the code instead. The order goes on when no
   SMS can be sent.
+* **New: an SMS screen.** SMS left, the price of one, what was sent, and the way to
+  recharge on SellAIGo's site. Each figure is SellAIGo's own, read live. Beside a
+  text stands how many SMS it is charged as. A shop with its own SMS account in
+  SellAIGo pays nothing here.
 * **New: couriers.** Book one order or many, follow and take back parcels, print
   labels, invoices and packing slips, show the parcel to the customer, text when
   an order is placed.

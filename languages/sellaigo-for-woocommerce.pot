@@ -486,6 +486,9 @@ msgstr ""
 msgid "Couriers"
 msgstr ""
 
+msgid "SMS"
+msgstr ""
+
 msgid "Google Sheets"
 msgstr ""
 
@@ -1298,10 +1301,7 @@ msgstr ""
 msgid "Confirm by SMS"
 msgstr ""
 
-msgid "Your SMS company charges for each SMS. When none can be sent, the order goes on without it."
-msgstr ""
-
-msgid "No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS. Orders go on as usual meanwhile."
+msgid "What an SMS costs is on the SMS screen; a link in Bangla is two. When none can be sent, the order goes on without it."
 msgstr ""
 
 msgid "Ask the customer"
@@ -1667,10 +1667,7 @@ msgstr ""
 msgid "Texts to the customer"
 msgstr ""
 
-msgid "Once an SMS sender is set up in SellAIGo, SellAIGo itself texts the customer when a parcel is with the courier, out for delivery, delivered or returned. Here you can add one when the order is placed. Your SMS company charges for each."
-msgstr ""
-
-msgid "No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS."
+msgid "SellAIGo texts the customer when a parcel is with the courier, out for delivery, delivered or returned. Here you can add one when the order is placed. What they cost is on the SMS screen."
 msgstr ""
 
 msgid "Text the customer when an order is placed"
@@ -1679,7 +1676,7 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-msgid "{shop}, {order}, {name} and {total} are filled in."
+msgid "{shop}, {order}, {name} and {total} are filled in. Each 70 letters in Bangla, or 160 in English, is one SMS."
 msgstr ""
 
 msgid "Waiting for the courier"
@@ -2384,6 +2381,106 @@ msgid "The address is not one of a published Google script."
 msgstr ""
 
 msgid "The script did not accept it. Paste the newest script into the sheet and publish it again with access for \"Anyone\"."
+msgstr ""
+
+msgid "Connect your shop to SellAIGo first, under Settings."
+msgstr ""
+
+msgid "SellAIGo does not answer right now. Try again in a minute."
+msgstr ""
+
+msgid "Your SMS go through the SMS account you set up in SellAIGo. That company charges you; nothing is paid to SellAIGo."
+msgstr ""
+
+msgid "No SMS can be sent yet: no SMS account is set up in SellAIGo."
+msgstr ""
+
+msgid "Your SMS are not paid from a balance. Nothing to recharge."
+msgstr ""
+
+msgid "No SMS left, so none are sent. Orders go on as usual."
+msgstr ""
+
+#. translators: %d: number of SMS.
+#, php-format
+msgid "%d SMS left."
+msgstr ""
+
+msgid "Balance"
+msgstr ""
+
+msgid "A long SMS counts as several: each holds 70 letters in Bangla, 160 in English. An SMS the phone company refuses is given back."
+msgstr ""
+
+msgid "SMS left"
+msgstr ""
+
+msgid "Free SMS"
+msgstr ""
+
+msgid "Bought"
+msgstr ""
+
+msgid "Price of one SMS"
+msgstr ""
+
+msgid "Sent this month"
+msgstr ""
+
+msgid "Recharge in SellAIGo"
+msgstr ""
+
+#. translators: %s: smallest recharge, such as ৳500.
+#, php-format
+msgid "From %s. It shows here as soon as the payment is confirmed."
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "Nothing yet."
+msgstr ""
+
+msgid "What"
+msgstr ""
+
+msgid "Amount"
+msgstr ""
+
+msgid "Left after"
+msgstr ""
+
+msgid "Recharge"
+msgstr ""
+
+msgid "Recharge refunded"
+msgstr ""
+
+msgid "Not sent, given back"
+msgstr ""
+
+msgid "Changed by SellAIGo"
+msgstr ""
+
+#. translators: 1: free SMS left, 2: money left.
+#, php-format
+msgid "%1$d free, %2$s"
+msgstr ""
+
+msgid "No SMS left, so none are sent. Recharge on the SMS screen. Orders go on as usual meanwhile."
+msgstr ""
+
+msgid "No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS. Orders go on as usual meanwhile."
+msgstr ""
+
+#. translators: %d: number of SMS.
+#, php-format
+msgid "About %d SMS."
+msgstr ""
+
+#. translators: 1: number of SMS, 2: price, such as ৳2.
+#, php-format
+msgid "About %1$d SMS, %2$s."
 msgstr ""
 
 msgid "Updated from SellAIGo."

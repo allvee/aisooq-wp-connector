@@ -72,6 +72,7 @@ class SellAIGo_Admin_Shell {
 			SellAIGo_Settings::PAGE_SLUG        => array( 'icon' => 'gear',                'label' => __( 'Settings', 'sellaigo-for-woocommerce' ) ),
 			SellAIGo_Order_Form_Admin::PAGE_SLUG => array( 'icon' => 'basket',             'label' => __( 'Order form', 'sellaigo-for-woocommerce' ) ),
 			SellAIGo_Parcels_Admin::PAGE_SLUG   => array( 'icon' => 'truck',               'label' => __( 'Couriers', 'sellaigo-for-woocommerce' ) ),
+			SellAIGo_Sms_Admin::PAGE_SLUG       => array( 'icon' => 'chats',               'label' => __( 'SMS', 'sellaigo-for-woocommerce' ) ),
 			SellAIGo_Sheet_Admin::PAGE_SLUG     => array( 'icon' => 'list-checks',         'label' => __( 'Google Sheets', 'sellaigo-for-woocommerce' ) ),
 			SellAIGo_Blocklist_Admin::PAGE_SLUG => array( 'icon' => 'shield-slash',        'label' => __( 'Blocked', 'sellaigo-for-woocommerce' ) ),
 			SellAIGo_Failed_Admin::PAGE_SLUG    => array( 'icon' => 'warning-circle',      'label' => __( 'Failed syncs', 'sellaigo-for-woocommerce' ) ),

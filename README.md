@@ -59,6 +59,8 @@ SellAIGo for WooCommerce links a single WooCommerce store to the SellAIGo platfo
 
 **Confirm by SMS** (`class-sellaigo-order-confirm.php`) — A link after the order, asked for at `/connect/orders/{id}/confirmation` and read back at `/connect/confirmations`; or a code before it, sent and checked at `/connect/order-codes` unless an SMS plugin answers the `sellaigo_send_sms` filter. Neither stops an order when no SMS can go out.
 
+**SMS** (`class-sellaigo-sms.php`, `class-sellaigo-sms-admin.php`) — What is left, what one costs and the history, all from `/connect/sms`; recharging happens on SellAIGo's site. No figure is written in the plugin. `SellAIGo_Sms::parts()` counts a text as the gateway charges it.
+
 **Google Sheet** (`class-sellaigo-sheet.php`) — One row per order to an Apps Script web app the merchant publishes in their own account. The site holds the script's address and a key of its own making; rows are sent to `script.google.com` only.
 
 ### Sync matrix
@@ -282,7 +284,7 @@ uninstall.php                      Cleans options, token, cron, and the capture 
 | POST | `/connect/orders/:id/ship` · `/cancel-parcel` | Book a parcel / take it back | Admin |
 | GET | `/connect/shipments` | Parcel news | Admin |
 | POST | `/connect/orders/print` | Labels, invoices, packing slips (PDF) | Admin |
-| GET | `/connect/sms` | Whether the store can send an SMS | Admin |
+| GET | `/connect/sms?source=woocommerce&shop=…` | Whether an SMS can go out, the balance, the price and where to recharge; the first call opens the balance | Admin |
 | POST | `/connect/orders/:id/sms` | Text an order's customer | Admin |
 | POST | `/connect/order-codes`, `/connect/order-codes/check` | Send and check the order form's code | Admin |
 | POST / GET | `/connect/orders/:id/confirmation` · `/connect/confirmations` | Ask for a confirmation / read the answers | Admin |

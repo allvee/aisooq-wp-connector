@@ -43,7 +43,9 @@ You decide whether a failed check refuses the order, puts it on hold or only add
 * See where each parcel is, take one back, show it to the customer, and mark the order completed when it is delivered.
 * Print labels, invoices and packing slips on A4, A5, A6 or a label printer.
 
-**Confirm by SMS**, if you choose: a link after the order, or a code before it in the order form, with the SMS account you set up in SellAIGo. When no SMS can be sent, the order goes on.
+**Confirm by SMS**, if you choose: a link after the order, or a code before it in the order form, through SellAIGo. When no SMS can be sent, the order goes on.
+
+**What it costs.** The plugin is free, and so is everything in it. Only SMS cost money, and only if you switch them on: some are free when you first connect, then each has a price, paid in advance on SellAIGo's site. The SMS screen shows both before you send any. With an SMS account of your own in SellAIGo you pay SellAIGo nothing; that company charges you.
 
 **Orders in your own Google Sheet**, if you choose, a row for each, through a script you paste into the sheet yourself.
 
@@ -81,8 +83,9 @@ This plugin connects to SellAIGo, the service it is made for. The connection is 
 * each new or changed order, if order sending is on: items, prices, notes, payment and delivery method, the customer's name, phone, email and addresses, IP address, browser, and how the visitor reached your shop (landing page, referrer, campaign tags and ad click ids from first-party cookies);
 * unfinished checkouts, if you switch that on: the cart and whatever contact details the visitor typed;
 * customers, products, categories, brands and redirects, if you switch those on;
-* which order to book with which courier, to take back, to print or to text about, when you use those. SellAIGo hands the name, phone, address and amount to the courier you chose, and the text to the SMS company you set up there;
-* the phone number typed into the order form, if you choose to ask for a code before the order. SellAIGo hands it, with the code, to the SMS company you set up there;
+* which order to book with which courier, to take back, to print or to text about, when you use those. SellAIGo hands the name, phone, address and amount to the courier you chose, and the text to your own SMS company there, or to the one SellAIGo uses;
+* the phone number typed into the order form, if you choose to ask for a code before the order. SellAIGo hands it, with the code, to your own SMS company there, or to the one SellAIGo uses;
+* your shop's address, when the SMS screen or a page that sends SMS asks what is left of your SMS, so that the free ones are given once;
 * a phone number, when you ask for its courier record or switch on the courier check. SellAIGo looks it up with BDCourier and Bangladeshi courier companies.
 
 **SellAIGo storefront API** (`https://api.sellaigo.com`, or the address you enter) receives:

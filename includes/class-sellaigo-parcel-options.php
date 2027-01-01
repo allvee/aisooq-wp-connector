@@ -49,7 +49,7 @@ class SellAIGo_Parcel_Options {
 
 	public static function default_text() {
 		return 'bn' === SellAIGo_Order_Form_Options::language()
-			? '{shop}: আপনার অর্ডার {order} পেয়েছি, মোট {total}। ধন্যবাদ।'
+			? '{shop}: অর্ডার {order} পেয়েছি, মোট {total}। ধন্যবাদ।'
 			: __( '{shop}: we have your order {order}, {total} in all. Thank you.', 'sellaigo-for-woocommerce' );
 	}
 

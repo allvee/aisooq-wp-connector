@@ -134,6 +134,7 @@ class Test_Settings_Shell extends WP_UnitTestCase {
 				SellAIGo_Settings::PAGE_SLUG,
 				SellAIGo_Order_Form_Admin::PAGE_SLUG,
 				SellAIGo_Parcels_Admin::PAGE_SLUG,
+				SellAIGo_Sms_Admin::PAGE_SLUG,
 				SellAIGo_Sheet_Admin::PAGE_SLUG,
 				SellAIGo_Blocklist_Admin::PAGE_SLUG,
 				SellAIGo_Failed_Admin::PAGE_SLUG,

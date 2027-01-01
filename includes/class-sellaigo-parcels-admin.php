@@ -391,11 +391,13 @@ class SellAIGo_Parcels_Admin {
 	private function sms_card() {
 		SellAIGo_Form_Fields::card_open(
 			__( 'Texts to the customer', 'sellaigo-for-woocommerce' ),
-			__( 'Once an SMS sender is set up in SellAIGo, SellAIGo itself texts the customer when a parcel is with the courier, out for delivery, delivered or returned. Here you can add one when the order is placed. Your SMS company charges for each.', 'sellaigo-for-woocommerce' )
+			__( 'SellAIGo texts the customer when a parcel is with the courier, out for delivery, delivered or returned. Here you can add one when the order is placed. What they cost is on the SMS screen.', 'sellaigo-for-woocommerce' )
 		);
 		if ( SellAIGo_Parcel_Options::get( 'sms_placed' ) && ! $this->sms->ready() ) {
-			SellAIGo_Admin_Shell::note( 'warning-circle', __( 'No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS.', 'sellaigo-for-woocommerce' ), 'warn' );
+			SellAIGo_Admin_Shell::note( 'warning-circle', $this->sms->why_not(), 'warn' );
 		}
+		$text = (string) SellAIGo_Parcel_Options::get( 'sms_placed_text' );
+		$text = '' !== $text ? $text : SellAIGo_Parcel_Options::default_text();
 		SellAIGo_Form_Fields::check( 'parcels[sms_placed]', __( 'Text the customer when an order is placed', 'sellaigo-for-woocommerce' ), SellAIGo_Parcel_Options::get( 'sms_placed' ) );
 		SellAIGo_Form_Fields::input(
 			'parcels[sms_placed_text]',
@@ -403,7 +405,7 @@ class SellAIGo_Parcels_Admin {
 			SellAIGo_Parcel_Options::get( 'sms_placed_text' ),
 			array(
 				'placeholder' => SellAIGo_Parcel_Options::default_text(),
-				'help'        => __( '{shop}, {order}, {name} and {total} are filled in.', 'sellaigo-for-woocommerce' ),
+				'help'        => $this->sms->cost( SellAIGo_Sms::example( $text ) ) . ' ' . __( '{shop}, {order}, {name} and {total} are filled in. Each 70 letters in Bangla, or 160 in English, is one SMS.', 'sellaigo-for-woocommerce' ),
 			)
 		);
 		SellAIGo_Form_Fields::card_close();

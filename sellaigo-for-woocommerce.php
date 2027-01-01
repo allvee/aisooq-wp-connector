@@ -116,6 +116,7 @@ require_once SELLAIGO_DIR . 'includes/class-sellaigo-order-form.php';
 require_once SELLAIGO_DIR . 'includes/class-sellaigo-order-form-admin.php';
 require_once SELLAIGO_DIR . 'includes/class-sellaigo-parcels.php';
 require_once SELLAIGO_DIR . 'includes/class-sellaigo-parcels-admin.php';
+require_once SELLAIGO_DIR . 'includes/class-sellaigo-sms-admin.php';
 require_once SELLAIGO_DIR . 'includes/class-sellaigo-sheet.php';
 require_once SELLAIGO_DIR . 'includes/class-sellaigo-sheet-admin.php';
 require_once SELLAIGO_DIR . 'includes/class-sellaigo-install.php';

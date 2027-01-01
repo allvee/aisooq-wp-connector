@@ -175,6 +175,7 @@ class SellAIGo_Plugin {
 			new SellAIGo_Order_Form( new SellAIGo_Order_Builder(), $this->fraud, $confirm, $this->logger ),
 			new SellAIGo_Order_Form_Admin( $this->settings, $sms ),
 			new SellAIGo_Parcels_Admin( $this->settings, $parcels, $sms ),
+			new SellAIGo_Sms_Admin( $this->settings, $sms ),
 			new SellAIGo_Sheet_Admin( $this->settings, $sheet ),
 		);
 		foreach ( $parts as $part ) {

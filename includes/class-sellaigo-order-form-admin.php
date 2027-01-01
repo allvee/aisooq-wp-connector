@@ -174,14 +174,14 @@ class SellAIGo_Order_Form_Admin {
 	private function confirm_card( array $o ) {
 		SellAIGo_Form_Fields::card_open(
 			__( 'Confirm by SMS', 'sellaigo-for-woocommerce' ),
-			__( 'Your SMS company charges for each SMS. When none can be sent, the order goes on without it.', 'sellaigo-for-woocommerce' )
+			__( 'What an SMS costs is on the SMS screen; a link in Bangla is two. When none can be sent, the order goes on without it.', 'sellaigo-for-woocommerce' )
 		);
 		$can_send = array(
 			SellAIGo_Order_Form_Options::CONFIRM_CODE => array( $this->sms, 'can_send_codes' ),
 			SellAIGo_Order_Form_Options::CONFIRM_LINK => array( $this->sms, 'ready' ),
 		);
 		if ( isset( $can_send[ $o['confirm'] ] ) && ! call_user_func( $can_send[ $o['confirm'] ] ) ) {
-			SellAIGo_Admin_Shell::note( 'warning-circle', __( 'No SMS is going out: set up an SMS sender in SellAIGo, under Plugins, SMS. Orders go on as usual meanwhile.', 'sellaigo-for-woocommerce' ), 'warn' );
+			SellAIGo_Admin_Shell::note( 'warning-circle', $this->sms->why_not(), 'warn' );
 		}
 		SellAIGo_Form_Fields::select(
 			'form[confirm]',
