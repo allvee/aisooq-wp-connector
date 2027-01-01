@@ -118,7 +118,7 @@ class SellAIGo_Parcels {
 		if ( is_array( $kept ) ) {
 			return $kept;
 		}
-		if ( ! $this->settings->is_active() ) {
+		if ( ! $this->settings->is_active() || ! $this->settings->is_configured() ) {
 			return new WP_Error( 'sellaigo_paused', __( 'Connect the shop to SellAIGo first.', 'sellaigo-for-woocommerce' ) );
 		}
 		$res = $this->api->get( '/connect/couriers', 8 );
@@ -154,7 +154,7 @@ class SellAIGo_Parcels {
 	 * @return true|WP_Error
 	 */
 	public function book( WC_Order $order, $partner = '' ) {
-		if ( ! $this->settings->is_active() ) {
+		if ( ! $this->settings->is_active() || ! $this->settings->is_configured() ) {
 			return new WP_Error( 'sellaigo_paused', __( 'Connect the shop to SellAIGo first.', 'sellaigo-for-woocommerce' ) );
 		}
 		if ( self::is_booked( self::parcel( $order ) ) ) {

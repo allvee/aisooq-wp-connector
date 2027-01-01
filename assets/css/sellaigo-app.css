@@ -1478,3 +1478,12 @@ body[class*="page_sellaigo-"] #wpfooter { display: none; }
 @media (prefers-reduced-motion: reduce) {
 	.wrap.sellaigo * { transition-duration: .001ms !important; animation-duration: .001ms !important; }
 }
+
+/* ── The order form screen ──────────────────────────────────────────────── */
+.wrap.sellaigo.sellaigo-app table.sellaigo-tiers input[type="number"] { width: 110px; }
+.wrap.sellaigo.sellaigo-app table.sellaigo-tiers :is(th, td) { padding-inline: var(--sp-2); }
+/* WooCommerce's product search, sized as the boxes beside it. */
+.wrap.sellaigo .sellaigo-field .select2-container .selection { display: block; width: 100%; }
+.wrap.sellaigo .sellaigo-field .select2-container .select2-selection { display: block; width: 100%; height: 40px; border-color: var(--line); border-radius: var(--radius-sm); }
+.wrap.sellaigo .sellaigo-field .select2-container .select2-selection__rendered { line-height: 38px; }
+.wrap.sellaigo .sellaigo-field .select2-container .select2-selection__arrow { height: 38px; }
